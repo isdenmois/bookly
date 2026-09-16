@@ -11,7 +11,6 @@ export function Checkbox({ value, onValueChange, ...props }: SwitchProps) {
     <Switch
       value={value}
       onValueChange={isWeb ? null : onValueChange}
-      activeThumbColor={color.Primary}
       thumbColor={thumbColor}
       trackColor={{ false: color.LightBackground, true: color.LightBackground }}
       {...props}

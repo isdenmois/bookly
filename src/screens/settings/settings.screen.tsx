@@ -40,7 +40,9 @@ const LINES: SettingLine[] = [
 export function SettingsScreen() {
   const isWeb = Platform.OS === 'web';
 
-  useEffect(() => saveSettings, []);
+  useEffect(() => {
+    saveSettings();
+  }, []);
 
   return (
     <Screen>

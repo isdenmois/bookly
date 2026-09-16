@@ -1,7 +1,7 @@
 import React from 'react';
 import { Q } from '@nozbe/watermelondb';
 import withObservables from '@nozbe/with-observables';
-import { sortBy, prop, isFalsy } from 'rambdax';
+import { sortBy, prop } from 'rambdax';
 
 import { FlatList, Text, View, ViewStyle, TextStyle, ImageStyle } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome5';
@@ -11,7 +11,7 @@ import { dynamicColor, getColor, boldText, lightText } from 'types/colors';
 import Book from 'store/book';
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
 import { ListItem, Thumbnail } from 'components';
-import { DynamicStyleSheet, ColorSchemeContext } from 'react-native-dynamic';
+import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
 
 interface Props {
   search: string;
@@ -30,6 +30,7 @@ const withBooks: Function = withObservables(['search'], ({ search }: Props) => (
 @withBooks
 export class BookList extends React.Component<Props> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
   color: string;
 
   sortBooks = sortBy(prop('title'));
@@ -38,7 +39,7 @@ export class BookList extends React.Component<Props> {
     const s = ds[this.context];
     this.color = getColor(this.context).Primary;
 
-    if (isFalsy(this.props.books)) {
+    if (!this.props.books || (Array.isArray(this.props.books) && !this.props.books.length)) {
       return <Text style={s.emptyText}>Нет книг</Text>;
     }
 
@@ -88,7 +89,7 @@ export class BookList extends React.Component<Props> {
       <ListItem
         key={book.id}
         style={s.listItem}
-        icon={this.thumbnail(book, s)}
+        icon={this.thumbnail(book)}
         last={index === lastIndex}
         selected={isSelected && <Icon name='check' size={18} color={this.color} />}
         testID={`bookToSelect${book.id}`}

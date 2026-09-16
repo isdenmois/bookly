@@ -1,13 +1,78 @@
 diff --git a/node_modules/react-native-locale-detector/android/build.gradle b/node_modules/react-native-locale-detector/android/build.gradle
-index 1f9f4e0..01998dc 100755
+index 1f9f4e0..33a8208 100755
 --- a/node_modules/react-native-locale-detector/android/build.gradle
 +++ b/node_modules/react-native-locale-detector/android/build.gradle
-@@ -11,7 +11,7 @@ buildscript {
+@@ -1,26 +1,14 @@
+-buildscript {
+-    repositories {
+-        jcenter()
+-    }
+-
+-    dependencies {
+-        classpath 'com.android.tools.build:gradle:1.1.3'
+-    }
+-}
+-
  apply plugin: 'com.android.library'
  
  android {
 -    compileSdkVersion 23
-+    compileSdkVersion 28
-     buildToolsVersion "23.0.1"
+-    buildToolsVersion "23.0.1"
++    namespace "com.i18n.reactnativei18n"
++    compileSdkVersion rootProject.ext.hasProperty('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 36
  
      defaultConfig {
+-        minSdkVersion 16
+-        targetSdkVersion 22
+-        versionCode 1
+-        versionName "1.0"
++        minSdkVersion rootProject.ext.hasProperty('minSdkVersion') ? rootProject.ext.minSdkVersion : 21
+     }
+-    lintOptions {
++
++    lint {
+         abortOnError false
+     }
+ }
+@@ -30,5 +18,5 @@ repositories {
+ }
+ 
+ dependencies {
+-    compile 'com.facebook.react:react-native:0.12.+'
++    implementation 'com.facebook.react:react-native:+'
+ }
+\ No newline at end of file
+diff --git a/node_modules/react-native-locale-detector/android/src/main/AndroidManifest.xml b/node_modules/react-native-locale-detector/android/src/main/AndroidManifest.xml
+index 17a0dbd..94cbbcf 100644
+--- a/node_modules/react-native-locale-detector/android/src/main/AndroidManifest.xml
++++ b/node_modules/react-native-locale-detector/android/src/main/AndroidManifest.xml
+@@ -1,4 +1 @@
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    package="com.i18n.reactnativei18n">
+-
+-</manifest>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+diff --git a/node_modules/react-native-locale-detector/android/src/main/java/com/i18n/reactnativei18n/ReactNativeI18n.java b/node_modules/react-native-locale-detector/android/src/main/java/com/i18n/reactnativei18n/ReactNativeI18n.java
+index 2a1b608..ed93887 100644
+--- a/node_modules/react-native-locale-detector/android/src/main/java/com/i18n/reactnativei18n/ReactNativeI18n.java
++++ b/node_modules/react-native-locale-detector/android/src/main/java/com/i18n/reactnativei18n/ReactNativeI18n.java
+@@ -1,7 +1,6 @@
+ package com.i18n.reactnativei18n;
+ 
+ import com.facebook.react.ReactPackage;
+-import com.facebook.react.bridge.JavaScriptModule;
+ import com.facebook.react.bridge.NativeModule;
+ import com.facebook.react.bridge.ReactApplicationContext;
+ import com.facebook.react.uimanager.ViewManager;
+@@ -20,11 +19,6 @@ public class ReactNativeI18n implements ReactPackage {
+         return modules;
+     }
+ 
+-    @Override
+-    public List<Class<? extends JavaScriptModule>> createJSModules() {
+-        return Collections.emptyList();
+-    }
+-
+     @Override
+     public List<ViewManager> createViewManagers(ReactApplicationContext reactContext) {
+         return Collections.emptyList();

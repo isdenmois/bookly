@@ -1,12 +1,12 @@
 import React, { useMemo, FC } from 'react';
-import { Text, TextInput, TouchableOpacity, TextStyle, ViewStyle, ScrollView, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity, TextStyle, ViewStyle, View } from 'react-native';
 import _ from 'lodash';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import Book from 'store/book';
 import { BookExtended } from 'types/book-extended';
 import { dynamicColor, useSColor } from 'types/colors';
 import { t } from 'services';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 
 interface Props {
   book: Book & BookExtended;

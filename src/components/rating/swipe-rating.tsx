@@ -1,7 +1,7 @@
 import React from 'react';
 import { times } from 'rambdax';
 import { View, ViewStyle, TextStyle, PanResponder } from 'react-native';
-import { DynamicStyleSheet, ColorSchemeContext } from 'react-native-dynamic';
+import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import { dynamicColor } from 'types/colors';
 import { TextM } from 'components/text';
@@ -55,6 +55,7 @@ export function formatRating(rating: any): string {
 
 export class SwipeRating extends React.PureComponent<SwipeRatingProps, SwiperRatingState> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
   static defaultProps: Partial<SwipeRatingProps> = { size: SIZE };
 
   static getDerivedStateFromProps(nextProps: SwipeRatingProps, prevState: SwiperRatingState) {

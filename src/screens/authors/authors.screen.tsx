@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { StyleSheet, ViewStyle, FlatList } from 'react-native';
 import { Q } from '@nozbe/watermelondb';
 import withObservables from '@nozbe/with-observables';
-import { ColorSchemeContext } from 'react-native-dynamic';
+import { ColorSchemeContext } from 'utils/dynamic';
 
 import { MainRoutes, MainScreenProps } from 'navigation/routes';
 import { t, database } from 'services';
@@ -26,6 +26,7 @@ const withAuthors: Function = withObservables(null, () => ({
 @withAuthors
 export class AuthorsScreen extends Component<Props, State> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   state: State = { query: '' };
 

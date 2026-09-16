@@ -3,7 +3,7 @@ import { TextInput, TextStyle, ViewStyle } from 'react-native';
 import { Dialog, Button } from 'components';
 import { dynamicColor } from 'types/colors';
 import { t, database } from 'services';
-import { DynamicStyleSheet, useDarkModeContext } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDarkModeContext } from 'utils/dynamic';
 import { createList } from 'store/list';
 import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
 

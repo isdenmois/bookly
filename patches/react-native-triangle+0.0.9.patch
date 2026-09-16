@@ -9,3 +9,16 @@ index 3bb7e6b..513f4f0 100644
 - module.exports = Triangle;
 +export default Triangle;
 +
+diff --git a/node_modules/react-native-triangle/index.d.ts b/node_modules/react-native-triangle/index.d.ts
+index 428e221..09c76e4 100644
+--- a/node_modules/react-native-triangle/index.d.ts
++++ b/node_modules/react-native-triangle/index.d.ts
+@@ -34,6 +34,8 @@ interface TriangleProps {
+    * Default value is 'up'
+    */
+   direction?: TrianglePropsDirection
++
++  style?: any
+ }
+ 
+ export default class Triangle extends Component<TriangleProps, {}> { }

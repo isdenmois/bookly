@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo } from 'react';
 import { Animated, View, Text, TouchableWithoutFeedback, TouchableOpacity, Platform } from 'react-native';
-import { DynamicStyleSheet, useDynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
 import { dynamicColor, light } from 'types/colors';
-import { getNavigation, t } from 'services';
+import { t } from 'services';
 import { confirm } from 'screens/details/tabs/details-tab/book-details-lines';
 import { useNavigation } from '@react-navigation/core';
 

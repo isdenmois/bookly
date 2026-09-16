@@ -1,5 +1,6 @@
 import 'setimmediate';
 import { AppRegistry, ToastAndroid } from 'react-native';
+// @ts-expect-error react-native-web does not export ToastAndroid
 import App from '../src/app';
 import { Workbox, messageSW } from 'workbox-window';
 
@@ -56,7 +57,10 @@ if (style.styleSheet) {
 // Inject stylesheet
 document.head.appendChild(style);
 
-ToastAndroid.show = message => alert(message);
+if (ToastAndroid) {
+  ToastAndroid.show = message => alert(message);
+  ToastAndroid.SHORT = 0;
+}
 
 AppRegistry.registerComponent(appName, () => App);
 

@@ -1,10 +1,9 @@
 import React, { FC, useEffect, useMemo, useState } from 'react';
 import { Dimensions, TextStyle, ViewStyle } from 'react-native';
 import { Portal } from '@gorhom/portal';
-import { DynamicStyleSheet } from 'react-native-dynamic';
-import Animated, { Extrapolate } from 'react-native-reanimated';
+import { DynamicStyleSheet } from 'utils/dynamic';
+import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { TabView, TabBar, Route } from 'react-native-tab-view';
-import type { Scene } from 'react-native-tab-view/src/types';
 
 import { dynamicColor, useSColor } from 'types/colors';
 import { TABS_HEIGHT, useCoordinator } from './coordinator-context';
@@ -67,7 +66,7 @@ export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, 
       </AnimatedTabBar>
     );
   };
-  const renderScene = ({ route }: Scene<Route & { component: any }>) => {
+  const renderScene = ({ route }: { route: Route & { component: any } }) => {
     const Component = route.component;
 
     return (
@@ -110,7 +109,7 @@ export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, 
 function AnimatedTabBar({ children, top }) {
   const { headerHeight, scrollY } = useCoordinator();
 
-  const style: any = useMemo(() => {
+  const style = useAnimatedStyle(() => {
     if (headerHeight === 0) {
       return {
         zIndex: 3,
@@ -121,17 +120,16 @@ function AnimatedTabBar({ children, top }) {
       };
     }
 
+    const translateY = interpolate(
+      scrollY.value,
+      [0, headerHeight - top - 1],
+      [headerHeight, top],
+      Extrapolation.CLAMP,
+    );
+
     return {
       zIndex: 3,
-      transform: [
-        {
-          translateY: scrollY.interpolate({
-            inputRange: [0, headerHeight - top - 1],
-            outputRange: [headerHeight, top],
-            extrapolate: Extrapolate.CLAMP,
-          }),
-        },
-      ],
+      transform: [{ translateY }],
       position: 'absolute',
       top: 0,
       left: 0,
@@ -148,7 +146,7 @@ function AnimatedTabBar({ children, top }) {
   );
 }
 
-function getLabelText(scene: Scene<Route>) {
+function getLabelText(scene) {
   return scene.route.title;
 }
 

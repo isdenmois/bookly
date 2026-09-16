@@ -5,7 +5,7 @@ import { dynamicColor, getColor } from 'types/colors';
 import { api } from 'services';
 import { FantlabThumnail } from 'services/api/fantlab/thumbnails';
 import { Fetcher, Thumbnail } from 'components';
-import { DynamicStyleSheet, ColorSchemeContext } from 'react-native-dynamic';
+import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
 import Book from 'store/book';
 import { BookExtended } from 'types/book-extended';
 
@@ -19,6 +19,7 @@ const OBSERVE_FIELDS = ['bookId'];
 
 export class ThumbnailList extends React.PureComponent<Props> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   additional = getAdditional(this.props.book.lid);
 

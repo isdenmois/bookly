@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, TextStyle, Insets, ViewStyle } from 'react-native';
 import { dynamicColor } from 'types/colors';
 import Icon from 'react-native-vector-icons/FontAwesome5';
-import { DynamicStyleSheet, useDynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
 import { t } from 'services';
 
 interface Props {
@@ -14,6 +14,7 @@ interface Props {
 const hitSlop: Insets = { top: 20, right: 20, bottom: 20, left: 20 };
 
 export function ExpandableText(props: Props) {
+  const { numberOfLines = 3 } = props;
   const s = useDynamicStyleSheet(ds);
 
   const [expanded, setExpanded] = useState(false);
@@ -23,7 +24,7 @@ export function ExpandableText(props: Props) {
     }
     setExpanded(!expanded);
   }, [expanded]);
-  const lines = expanded ? null : props.numberOfLines;
+  const lines = expanded ? null : numberOfLines;
   const onTextPress = expanded ? null : toggleExpanded;
 
   return (
@@ -46,10 +47,6 @@ export function ExpandableText(props: Props) {
     </View>
   );
 }
-
-ExpandableText.defaultProps = {
-  numberOfLines: 3,
-};
 
 const ds = new DynamicStyleSheet({
   container: {

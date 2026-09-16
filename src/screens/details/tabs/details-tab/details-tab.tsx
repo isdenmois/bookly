@@ -20,7 +20,7 @@ import {
 } from './book-details-lines';
 import { BookLists } from './book-lists';
 import { t, database, openModal, getNavigation } from 'services';
-import { DarkModeContext, DynamicStyleSheet } from 'react-native-dynamic';
+import { DarkModeContext, DynamicStyleSheet } from 'utils/dynamic';
 import { openInTelegram } from 'screens/book-select/book-selector';
 import { thousandsSeparator } from 'utils/number-format';
 import { MainRoutes, ModalRoutes } from 'navigation/routes';
@@ -47,6 +47,7 @@ const paths = [
 
 export class DetailsTab extends React.Component<Props> {
   static contextType = DarkModeContext;
+  declare context: 'light' | 'dark';
   shouldComponentUpdate(props, state) {
     return hasUpdates(this, props, state, paths);
   }

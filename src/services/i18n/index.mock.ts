@@ -22,4 +22,4 @@ export const i18n = {
 
 i18n.init();
 
-export const t = (key: string, options?): string => i18next.t(key, options);
+export const t = (key: string, options?): string => i18next.t(key, options) as string;

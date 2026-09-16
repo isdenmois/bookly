@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { Platform, ViewStyle, View, TextStyle } from 'react-native';
 import { Portal } from '@gorhom/portal';
-import { DynamicStyleSheet, useDynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
 
 import { dynamicColor } from 'types/colors';
 import Book from 'store/book';

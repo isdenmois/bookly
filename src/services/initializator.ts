@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import SplashScreen from 'react-native-splash-screen';
 
 import { syncService } from 'services';
 import { loadLocalSettings } from './settings-sync';
@@ -12,7 +11,6 @@ export const Initializator = ({ children }) => {
   useEffect(() => {
     init().finally(() => {
       setIniting(false);
-      SplashScreen && SplashScreen.hide();
     });
   }, []);
 

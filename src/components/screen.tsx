@@ -1,5 +1,5 @@
 import React from 'react';
-import { DynamicStyleSheet, useDynamicValue, DynamicValue } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicValue, DynamicValue } from 'utils/dynamic';
 import { color, dark } from 'types/colors';
 import { Platform, View } from 'react-native';
 

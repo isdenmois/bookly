@@ -4,7 +4,7 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
 const WorkboxPlugin = require('workbox-webpack-plugin');
-const { ESBuildMinifyPlugin } = require('esbuild-loader');
+const { EsbuildPlugin } = require('esbuild-loader');
 const VirtualModulesPlugin = require('webpack-virtual-modules');
 require('dotenv').config();
 
@@ -17,7 +17,7 @@ module.exports = {
   entry: './web/index.js',
   output: {
     path: path.resolve(rootDir, 'dist'),
-    filename: 'app-[chunkhash].bundle.js',
+    filename: 'app-[contenthash].bundle.js',
     globalObject: 'this',
   },
   devtool: !isProd && 'eval-source-map',
@@ -26,7 +26,7 @@ module.exports = {
         usedExports: true,
         minimize: true,
         minimizer: [
-          new ESBuildMinifyPlugin({
+          new EsbuildPlugin({
             target: 'es2021',
             legalComments: 'none',
           }),
@@ -50,6 +50,12 @@ module.exports = {
     : {},
   module: {
     rules: [
+      {
+        test: /\.(js|mjs|jsx|ts|tsx)$/,
+        resolve: {
+          fullySpecified: false,
+        },
+      },
       {
         test: /\.jsx?$/,
         use: [
@@ -76,14 +82,10 @@ module.exports = {
       },
       {
         test: /\.(gif|jpe?g|png|svg|ttf)$/,
-        use: {
-          loader: 'file-loader',
-          options: { name: 'assets/[name].[ext]' },
+        type: 'asset/resource',
+        generator: {
+          filename: 'assets/[name][ext]',
         },
-      },
-      {
-        test: /\.worker\.js$/,
-        use: { loader: 'worker-loader' },
       },
     ],
   },
@@ -110,7 +112,6 @@ module.exports = {
       'process.env.VERSION': JSON.stringify(require('./package.json').version),
       __DEV__: webpackEnv === 'development',
     }),
-    ...(isProd ? [] : [new webpack.HotModuleReplacementPlugin()]),
     new CopyPlugin({
       patterns: [
         { from: path.resolve(rootDir, 'web/apple-launch-750x1334.png'), to: 'assets' },
@@ -161,6 +162,7 @@ module.exports = {
     extensions: ['.web.tsx', '.web.ts', '.tsx', '.ts', '.web.jsx', '.web.js', '.jsx', '.js'],
     alias: Object.assign({
       'react-native$': 'react-native-web',
+      '@d11/react-native-fast-image$': path.resolve(__dirname, 'src/shims/fast-image.web.tsx'),
     }),
     modules: [path.resolve(__dirname, 'src'), 'node_modules'],
     fallback: {
@@ -193,6 +195,6 @@ module.exports = {
     },
   },
   stats: {
-    warningsFilter: ['./node_modules/react-native-fast-image/dist/index.js'],
+    warningsFilter: ['./node_modules/@d11/react-native-fast-image/dist/index.js'],
   },
 };

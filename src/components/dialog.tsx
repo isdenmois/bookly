@@ -1,7 +1,7 @@
 import React, { ReactNode, useCallback } from 'react';
 import { Text, View, TouchableWithoutFeedback, TextStyle, ViewStyle, Platform } from 'react-native';
-import { DynamicStyleSheet } from 'react-native-dynamic';
-import { dynamicColor, light, useSColor } from 'types/colors';
+import { DynamicStyleSheet } from 'utils/dynamic';
+import { dynamicColor, useSColor } from 'types/colors';
 import { t } from 'services';
 import { TouchIcon } from 'components/touch-icon';
 import { useNavigation } from '@react-navigation/core';

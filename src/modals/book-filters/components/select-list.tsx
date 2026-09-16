@@ -3,10 +3,11 @@ import _ from 'lodash';
 import { Text, TouchableOpacity, View, ViewStyle, TextStyle } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import { getColor, dynamicColor } from 'types/colors';
-import { ColorSchemeContext, DynamicStyleSheet } from 'react-native-dynamic';
+import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
 import { t } from 'services';
 
 interface Props {
+  children?: React.ReactNode;
   title: string;
   fields: any[];
   value: string;
@@ -17,6 +18,7 @@ interface Props {
 
 export class SelectList extends React.PureComponent<Props> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   render() {
     const s = ds[this.context];

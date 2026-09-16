@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, ViewStyle, TextStyle, View, ImageStyle, TouchableOpacity, ToastAndroid } from 'react-native';
 import Author, { createAuthor } from 'store/author';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 import { dynamicColor } from 'types/colors';
 import { Thumbnail, TouchIcon } from 'components';
 import { getNavigation, database } from 'services';

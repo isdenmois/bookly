@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { Text, View, ViewStyle, TextStyle } from 'react-native';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 
 import { openModal, settings } from 'services';
 import { BookData } from 'store/book';

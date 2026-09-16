@@ -3,7 +3,7 @@ import _ from 'lodash';
 import { TouchableOpacity, Text, View, ViewStyle, ImageStyle, TextStyle, Linking, Platform } from 'react-native';
 import withObservables from '@nozbe/with-observables';
 import { Where } from '@nozbe/watermelondb/QueryDescription';
-import { DynamicStyleSheet, useDynamicValue } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
 
 import { MainRoutes } from 'navigation/routes';
 import Book from 'store/book';
@@ -33,10 +33,10 @@ function BookSelectorComponent({ books, openFilters }: Props) {
   const list = useMemo(() => generate(books), [books]);
   const more = useCallback(() => setIndex(index < list.length - 1 ? index + 1 : 0), [index, list]);
   const openTelegram = useCallback(() => openInTelegram(list[index].title), [list, index]);
-  const openBook = useCallback(() => getNavigation().push(MainRoutes.Details, { bookId: list[index].id }), [
-    list,
-    index,
-  ]);
+  const openBook = useCallback(
+    () => getNavigation().push(MainRoutes.Details, { bookId: list[index].id }),
+    [list, index],
+  );
   const s = useDynamicValue(ds);
 
   if (!list || !list[index]) {

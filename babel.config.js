@@ -5,15 +5,14 @@ module.exports = api => {
 
   const config = {
     presets: [
-      'module:metro-react-native-babel-preset',
+      'module:@react-native/babel-preset',
       process.env.NODE_ENV === 'test' && ['@babel/preset-env', { targets: { node: 'current' } }],
     ].filter(preset => preset),
 
     plugins: [
       'module:react-native-dotenv',
-      '@babel/plugin-proposal-optional-chaining',
+      ['@babel/plugin-transform-flow-strip-types', { allowDeclareFields: true }],
       ['@babel/plugin-proposal-decorators', { legacy: true }],
-      'transform-class-properties',
       [
         'module-resolver',
         {
@@ -36,8 +35,8 @@ module.exports = api => {
     ]);
   }
 
-  // Reanimated plugin has to be listed last.
-  config.plugins.push('react-native-reanimated/plugin');
+  // Worklets plugin has to be listed last.
+  config.plugins.push('react-native-worklets/plugin');
 
   return config;
 };

@@ -5,7 +5,7 @@ import { Thumbnail } from 'components';
 import { t } from 'services';
 import { thousandsSeparator } from 'utils/number-format';
 import { Edition } from 'services/api/fantlab/editions';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 
 interface Props {
   edition: Edition;

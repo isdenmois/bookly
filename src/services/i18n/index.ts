@@ -5,7 +5,7 @@ import ruplurProcessor, { rp } from './russian-plural';
 export const i18n = {
   init() {
     return i18next
-      .use(languageDetector)
+      .use(languageDetector as any)
       .use(ruplurProcessor)
       .use(rp)
       .init({
@@ -24,4 +24,4 @@ export const i18n = {
   },
 };
 
-export const t = (key: string, options?): string => i18next.t(key, options);
+export const t = (key: string, options?): string => i18next.t(key, options) as string;

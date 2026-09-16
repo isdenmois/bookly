@@ -1,6 +1,6 @@
 import React, { memo, useMemo } from 'react';
-import { Text, TouchableOpacity, ScrollView, StyleSheet, ViewStyle, TextStyle } from 'react-native';
-import { DynamicStyleSheet, useDynamicValue } from 'react-native-dynamic';
+import { Text, TouchableOpacity, ScrollView, ViewStyle, TextStyle } from 'react-native';
+import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
 import classnames from 'rn-classnames';
 import { dynamicColor } from 'types/colors';
 import { getCurrentYear } from 'utils/date';

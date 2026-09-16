@@ -2,5 +2,6 @@
   "editor.formatOnSave": true,
   "editor.formatOnPaste": true,
   "typescript.tsdk": "node_modules\\typescript\\lib",
-  "editor.defaultFormatter": "esbenp.prettier-vscode"
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "i18n-ally.localesPaths": ["src/services/i18n"]
 }

@@ -1,8 +1,7 @@
 import React, { FC, useEffect } from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-import { LinkingOptions, NavigationContainer, Theme } from '@react-navigation/native';
-import { enableScreens } from 'react-native-screens';
-import { DynamicValue, useDynamicValue } from 'react-native-dynamic';
+import { DarkTheme, DefaultTheme, LinkingOptions, NavigationContainer, Theme } from '@react-navigation/native';
+import { DynamicValue, useDynamicValue } from 'utils/dynamic';
 
 import { light, dark } from 'types/colors';
 import { useSetting } from 'services/settings';
@@ -43,13 +42,10 @@ export const Root = () => {
   const userId = useSetting('userId');
   const theme = useDynamicValue(themeValue);
 
-  useEffect(() => {
-    enableScreens();
-  }, []);
-
   return (
     <NavigationContainer linking={linking} theme={theme}>
       <Stack.Navigator
+        id='root'
         screenOptions={{
           headerShown: false,
           cardOverlayEnabled: false,
@@ -66,8 +62,9 @@ export const Root = () => {
 
 const themeValue = new DynamicValue<Theme>(
   {
-    dark: false,
+    ...DefaultTheme,
     colors: {
+      ...DefaultTheme.colors,
       primary: light.Primary,
       background: light.Background,
       card: light.Background,
@@ -77,8 +74,9 @@ const themeValue = new DynamicValue<Theme>(
     },
   },
   {
-    dark: true,
+    ...DarkTheme,
     colors: {
+      ...DarkTheme.colors,
       primary: dark.Primary,
       background: dark.Background,
       card: dark.Background,

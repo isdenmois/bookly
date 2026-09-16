@@ -1,5 +1,5 @@
 import React from 'react';
-import Image, { ImageStyle } from 'react-native-fast-image';
+import Image, { ImageStyle } from '@d11/react-native-fast-image';
 
 interface Props {
   url: string;

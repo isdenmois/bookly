@@ -14,7 +14,7 @@ import { Model } from '@nozbe/watermelondb';
 import { dynamicColor } from 'types/colors';
 import { database } from 'store';
 import { t } from 'services';
-import { DynamicStyleSheet, useDynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
 import { Checkbox } from 'components';
 
 interface Props {
@@ -142,7 +142,7 @@ export function confirm(title: string, message?: string) {
     if (Platform.OS === 'web') {
       const fn = window.confirm(message || title) ? resolve : reject;
 
-      return fn();
+      return fn(undefined);
     }
 
     Alert.alert(message ? title : null, message || title, [

@@ -3,7 +3,7 @@ import { Text, TouchableOpacity, View, ViewStyle, ImageStyle, TextStyle, Platfor
 import withObservables from '@nozbe/with-observables';
 import { of } from 'rxjs';
 import Icon from 'react-native-vector-icons/FontAwesome5';
-import { ColorSchemeContext, DynamicStyleSheet } from 'react-native-dynamic';
+import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
 
 import { getColor, dynamicColor } from 'types/colors';
 import { getNavigation, openModal } from 'services';
@@ -46,6 +46,7 @@ export const withBook: Function = withObservables(['book'], ({ book }: Props) =>
 @withBook
 export class BookItem extends React.Component<Props> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   get nextStatus() {
     if (this.props.nextStatus) {

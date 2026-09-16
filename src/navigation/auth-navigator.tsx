@@ -6,7 +6,7 @@ const AuthStack = createStackNavigator();
 
 export const AuthNavigator = () => {
   return (
-    <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+    <AuthStack.Navigator id='auth' screenOptions={{ headerShown: false }}>
       <AuthStack.Screen name='login' component={LoginScreen} />
     </AuthStack.Navigator>
   );

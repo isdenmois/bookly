@@ -1,4 +1,4 @@
-import { DynamicValue, useDarkModeContext } from 'react-native-dynamic';
+import { DynamicValue, useDarkModeContext } from 'utils/dynamic';
 import { Platform } from 'react-native';
 
 export const color = {

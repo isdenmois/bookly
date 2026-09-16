@@ -1,6 +1,6 @@
 import React, { ReactNode } from 'react';
 import { Text, TouchableOpacity, View, ViewStyle, TextStyle, KeyboardTypeOptions, TextInput } from 'react-native';
-import { ColorSchemeContext, DynamicStyleSheet, DynamicValue } from 'react-native-dynamic';
+import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
 import classnames from 'rn-classnames';
 import { light, dark, dynamicColor } from 'types/colors';
 import { TextM } from './text';
@@ -8,6 +8,7 @@ import { TouchIcon } from './touch-icon';
 import { t } from 'services';
 
 interface Props {
+  children?: ReactNode;
   value?: string;
   label?: string;
   first?: boolean;
@@ -35,6 +36,7 @@ interface Props {
 
 export class ListItem extends React.Component<Props> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   static defaultProps = {
     border: true,

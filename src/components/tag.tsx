@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, ViewStyle, TextStyle } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome5';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 import { dynamicColor, useSColor } from 'types/colors';
 import { t } from 'services';
 

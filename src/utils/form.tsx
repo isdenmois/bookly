@@ -11,7 +11,7 @@ import React, {
   useState,
 } from 'react';
 import { View } from 'react-native';
-import { createState, State, UseValue } from './state';
+import { createState, State } from './state';
 
 const FormContext = createContext(null);
 

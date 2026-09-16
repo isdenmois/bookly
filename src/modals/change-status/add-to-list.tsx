@@ -6,12 +6,6 @@ import { database } from 'store';
 import { ListItem, Checkbox } from 'components';
 import List from 'store/list';
 
-interface Props {
-  bookLists: Set<string>;
-  color: any;
-  onChange: (lists: Set<string>) => void;
-}
-
 function getAllLists(): Promise<List[]> {
   return database.collections.get('lists').query().fetch() as any;
 }

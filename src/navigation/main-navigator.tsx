@@ -1,43 +1,38 @@
-import React from 'react';
-import { createStackNavigator, StackNavigationOptions } from '@react-navigation/stack';
-
-import { HomeScreen } from 'screens/home/home.screen';
-import { ReadListScreen } from 'screens/book-list/read-list.screen';
-import { WishListScreen } from 'screens/book-list/wish-list.screen';
-import { SearchScreen } from 'screens/search/search.screen';
-import { DetailsScreen } from 'screens/details/details.screen';
-import { EditionsListScreen } from 'screens/editions/editions.screen';
-import { BookSelectScreen } from 'screens/book-select/book-select.screen';
-import { StatScreen } from 'screens/stat/stat.screen';
-import { WorkListScreen } from 'screens/work-list/work-list.screen';
-import { TopRateScreen } from 'screens/top-rate/top-rate.screen';
-import { AuthorsScreen } from 'screens/authors/authors.screen';
-import { AuthorSearchScreen } from 'screens/authors/author-search.screen';
-import { SettingsScreen } from 'screens/settings/settings.screen';
-import { ChallengeScreen } from 'screens/challenge/challenge.screen';
-import { ListsScreen } from 'screens/lists/lists.screen';
-
-import { ChangeStatusModal } from 'modals/change-status/change-status.modal';
-import { BookSelectModal } from 'modals/book-select/book-select.modal';
-import { BookFiltersModal } from 'modals/book-filters/book-filters.modal';
-import { ThumbnailSelectModal } from 'modals/thumbnail-select/thumbnail-select.modal';
-import { ReviewWriteModal } from 'modals/review-write/review-write.modal';
-import { FantlabLoginModal } from 'modals/fantlab-login/fantlab-login.modal';
-import { BookTitleEditModal } from 'modals/book-title-edit/book-title-edit.modal';
-import { ScanIsbnModal } from 'modals/scan-isbn/scan-isbn.modal';
-import { ListAddModal } from 'modals/list-add.modal';
-import { ListEditModal } from 'modals/list-edit.modal';
-import { ListBookSelectModal } from 'modals/list-book-select.modal';
+import { createStackNavigator, type StackNavigationOptions } from '@react-navigation/stack';
+import { headerBackImage } from 'components/screen-header';
 import { BookActionsModal } from 'modals/book-actions';
 import { BookEditorModal } from 'modals/book-editor/book-editor.modal';
+import { BookFiltersModal } from 'modals/book-filters/book-filters.modal';
+import { BookSelectModal } from 'modals/book-select/book-select.modal';
+import { BookTitleEditModal } from 'modals/book-title-edit/book-title-edit.modal';
+import { ChangeStatusModal } from 'modals/change-status/change-status.modal';
+import { FantlabLoginModal } from 'modals/fantlab-login/fantlab-login.modal';
+import { ListAddModal } from 'modals/list-add.modal';
+import { ListBookSelectModal } from 'modals/list-book-select.modal';
+import { ListEditModal } from 'modals/list-edit.modal';
+import { ReviewWriteModal } from 'modals/review-write/review-write.modal';
+import { ScanIsbnModal } from 'modals/scan-isbn/scan-isbn.modal';
 import { SelectNextBook } from 'modals/select-next-book';
-
-import { ModalRoutes } from './routes';
+import { ThumbnailSelectModal } from 'modals/thumbnail-select/thumbnail-select.modal';
+import { AuthorSearchScreen } from 'screens/authors/author-search.screen';
+import { AuthorsScreen } from 'screens/authors/authors.screen';
+import { ReadListScreen } from 'screens/book-list/read-list.screen';
+import { WishListScreen } from 'screens/book-list/wish-list.screen';
+import { BookSelectScreen } from 'screens/book-select/book-select.screen';
+import { ChallengeScreen } from 'screens/challenge/challenge.screen';
+import { DetailsScreen } from 'screens/details/details.screen';
+import { EditionsListScreen } from 'screens/editions/editions.screen';
+import { HomeScreen } from 'screens/home/home.screen';
+import { ListsScreen } from 'screens/lists/lists.screen';
+import { SearchScreen } from 'screens/search/search.screen';
+import { SettingsScreen } from 'screens/settings/settings.screen';
+import { StatScreen } from 'screens/stat/stat.screen';
+import { TopRateScreen } from 'screens/top-rate/top-rate.screen';
+import { WorkListScreen } from 'screens/work-list/work-list.screen';
 
 import { t } from 'services';
-import { headerBackImage } from 'components/screen-header';
 import { useColor } from 'types/colors';
-import { MainRoutes } from './routes';
+import { MainRoutes, ModalRoutes } from './routes';
 
 export const mainScreens = {
   screens: {
@@ -52,11 +47,12 @@ export function MainNavigator() {
   const color = useColor();
 
   return (
-    <Stack.Navigator>
+    <Stack.Navigator id='main'>
       <Stack.Group
         screenOptions={{
           headerTintColor: color.PrimaryText,
           headerBackImage,
+          headerShadowVisible: false,
           cardStyle: { flex: 1, backgroundColor: color.Background },
         }}
       >
@@ -114,7 +110,6 @@ export function MainNavigator() {
 }
 
 const modalOptions: StackNavigationOptions = {
-  animationEnabled: true,
   detachPreviousScreen: false,
   presentation: 'modal',
   headerShown: false,
@@ -123,20 +118,4 @@ const modalOptions: StackNavigationOptions = {
   },
   cardOverlayEnabled: true,
   cardShadowEnabled: false,
-
-  cardStyleInterpolator: ({ current: { progress } }) => ({
-    cardStyle: {
-      opacity: progress.interpolate({
-        inputRange: [0, 0.5, 0.9, 1],
-        outputRange: [0, 0.25, 0.7, 1],
-      }),
-    },
-    overlayStyle: {
-      opacity: progress.interpolate({
-        inputRange: [0, 1],
-        outputRange: [0, 0.5],
-        extrapolate: 'clamp',
-      }),
-    },
-  }),
 };

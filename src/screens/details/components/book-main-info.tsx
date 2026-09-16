@@ -20,7 +20,7 @@ import { getAvatarBgColor } from 'components/avatar';
 import { withBook } from 'components/book-item';
 import { BookDetailsHeader } from './book-details-header';
 import { getNavigation, openModal, t } from 'services';
-import { DynamicStyleSheet, useDynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
 import { openInTelegram } from 'screens/book-select/book-selector';
 import { MainRoutes, ModalRoutes } from 'navigation/routes';
 import { CoordinatorPinned } from 'components/coordinator/coordinator-header';
@@ -80,7 +80,7 @@ function ThumbnailBackground({ children, book }) {
   );
 }
 
-function Header({ bookTitle, bookId, testID }) {
+function Header({ bookTitle, bookId, testID }: { bookTitle: string; bookId: string; testID?: boolean }) {
   const s = useDynamicStyleSheet(ds);
   const copyBookTitle = () => {
     Clipboard.setString(bookTitle);

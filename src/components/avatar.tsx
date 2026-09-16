@@ -26,7 +26,7 @@ const s = StyleSheet.create({
 
 export function getAvatarInitials(name: string): string {
   if (name) {
-    let words = name.match(CHARS_ONLY);
+    let words: string[] = name.match(CHARS_ONLY) || [];
 
     if (!words) {
       return '';

@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from 'react';
 import { Text, View, ViewStyle, TextStyle, TouchableOpacity } from 'react-native';
-import { DynamicStyleSheet, useDynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
 
 import { dynamicColor, lightText } from 'types/colors';
 import { api, getNavigation } from 'services';

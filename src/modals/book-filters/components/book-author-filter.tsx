@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useState } from 'react';
 import _ from 'lodash';
 import { TextInput, TextStyle } from 'react-native';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 import { Q } from '@nozbe/watermelondb';
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
 import { dynamicColor, useSColor } from 'types/colors';

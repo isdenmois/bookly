@@ -3,17 +3,11 @@ import { Text, View, ViewStyle, TextStyle } from 'react-native';
 import { useSColor, dynamicColor, boldText } from 'types/colors';
 import { SearchBar, TouchIcon } from 'components';
 import { t } from 'services';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 
 interface Props {
   search: string;
   onChange: (search: string) => void;
-}
-
-interface State {
-  search: string;
-  value: string;
-  opened: boolean;
 }
 
 export function BookSelectHeader(props: Props) {

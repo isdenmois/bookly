@@ -19,7 +19,7 @@ interface Props {
 
 export const BookDetails: FC<Props> = ({ tabs, book, initialTab, isExist, fantlabId, navigation }) => {
   const extraProps = useMemo(() => ({ book, isExist, fantlabId, navigation }), [book, fantlabId, isExist]);
-  const scrollRef = useRef<HTMLDivElement>();
+  const scrollRef = useRef<HTMLDivElement>(null);
   const scrollContext = useMemo<any>(
     () => ({
       scrollTo(y: number) {
@@ -43,7 +43,7 @@ export const BookDetails: FC<Props> = ({ tabs, book, initialTab, isExist, fantla
 };
 
 function Tabs({ tabs, initialTab, extraProps }) {
-  const tabsRef = useRef<HTMLDivElement>();
+  const tabsRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(initialTab);
   const route = tabs[selected];
   const Component = route.component;

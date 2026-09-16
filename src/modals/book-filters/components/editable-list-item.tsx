@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 import _ from 'lodash';
 import { Text, TextStyle } from 'react-native';
 import { dynamicColor } from 'types/colors';
 import { ListItem } from 'components';
 import { SelectList } from './select-list';
-import { DynamicStyleSheet, ColorSchemeContext } from 'react-native-dynamic';
+import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
 import { t } from 'services';
 
 interface Props {
+  children?: ReactNode;
   title: string;
   fields: any[] | Record<string, string>;
   labelKey?: string;
@@ -18,6 +19,7 @@ interface Props {
 
 export class EditableListItem extends React.Component<Props> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   state = { edit: false };
 
@@ -51,7 +53,7 @@ export class EditableListItem extends React.Component<Props> {
           <SelectList
             title={title}
             labelKey={labelKey}
-            fields={options}
+            fields={options as any[]}
             value={value}
             onChange={this.setValue}
             onClose={this.close}

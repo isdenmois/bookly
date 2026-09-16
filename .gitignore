@@ -31,6 +31,7 @@ local.properties
 *.iml
 *.hprof
 
+android/app/.cxx/
 android/app/release
 android/**/.classpath
 android/**/.project
@@ -57,7 +58,6 @@ buck-out/
 .env.*
 
 .vscode/.react
-yarn.lock
 key.jks
 android/app/key.jks
 

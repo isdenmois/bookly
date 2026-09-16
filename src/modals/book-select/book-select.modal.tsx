@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, TouchableOpacity, ViewStyle } from 'react-native';
-import { ColorSchemeContext, DynamicStyleSheet } from 'react-native-dynamic';
+import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
 
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
 import { dynamicColor, boldText } from 'types/colors';
@@ -21,6 +21,7 @@ interface State {
 
 export class BookSelectModal extends React.Component<Props, State> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   state: State = { search: '', selected: null };
 

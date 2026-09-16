@@ -1,12 +1,12 @@
 import { createContext, useContext } from 'react';
 import { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import Animated from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
 
 interface ICoordinatorContext {
   headerHeight: number;
   onHeaderLayout: (event: LayoutChangeEvent) => void;
   onTabChange: (key: string) => void;
-  scrollY: Animated.Value<number>;
+  scrollY: SharedValue<number>;
   onScroll: any;
   onScrollEnd: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   getRoot(): any;

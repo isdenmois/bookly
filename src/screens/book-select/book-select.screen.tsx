@@ -24,7 +24,7 @@ interface State {
   filters: Partial<BookFilters>;
 }
 
-const FILTERS_FIELDS = ['type', 'author', 'paper', 'list'];
+const FILTERS_FIELDS: (keyof BookFilters)[] = ['type', 'author', 'paper', 'list'];
 
 export class BookSelectScreen extends Component<Props> {
   state: State = createQueryState(defaultFilters, { field: 'date', desc: true });

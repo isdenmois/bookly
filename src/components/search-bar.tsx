@@ -3,7 +3,7 @@ import { StyleSheet, TextInput, View, ViewStyle, TextStyle } from 'react-native'
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import { dynamicColor, getColor } from 'types/colors';
 import { TouchIcon } from 'components/touch-icon';
-import { DynamicStyleSheet, ColorSchemeContext } from 'react-native-dynamic';
+import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
 
 interface Props {
   value: string;
@@ -20,6 +20,7 @@ interface Props {
 
 export class SearchBar extends React.Component<Props> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   input: TextInput;
 

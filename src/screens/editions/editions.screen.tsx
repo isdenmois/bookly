@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import { api } from 'services';
 import { Fetcher, Screen } from 'components';
-import { ColorSchemeContext } from 'react-native-dynamic';
+import { ColorSchemeContext } from 'utils/dynamic';
 import { withScroll } from 'utils/scroll-to-top';
 import { Edition } from 'services/api/fantlab/editions';
 import { EditionsSort } from './components/editions-sort';
@@ -14,6 +14,7 @@ type Props = MainScreenProps<MainRoutes.Editions>;
 @withScroll
 export class EditionsListScreen extends React.Component<Props> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   state = { sort: '-year' };
   e = this.props.route.params.editionIds.join(',');

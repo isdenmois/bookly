@@ -1,14 +1,12 @@
-import React, { FC } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
 import { useStore } from '@nanostores/react';
-
-import { $readBooksCountByChallenge } from 'entities/book';
-import { CurrentBook } from 'features/current-books';
-import { BookChallenge } from 'features/book-challenge';
-import { YearStatisticsTile } from 'features/statistics';
-import { ReadBooksTile } from 'features/read-books';
-
 import { Box } from 'components/theme';
+import { $readBooksCountByChallenge } from 'entities/book';
+import { BookChallenge } from 'features/book-challenge';
+import { CurrentBook } from 'features/current-books';
+import { ReadBooksTile } from 'features/read-books';
+import { YearStatisticsTile } from 'features/statistics';
+import type { FC } from 'react';
+import { ScrollView, StyleSheet } from 'react-native';
 import { OpenStatisticsTile } from './open-statistics-tile';
 
 export const MainScreen: FC = () => {

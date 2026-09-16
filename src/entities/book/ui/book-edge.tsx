@@ -1,7 +1,7 @@
-import React, { FC, useMemo } from 'react';
-import { Svg, Path } from 'react-native-svg';
-import { Platform, StyleSheet } from 'react-native';
 import _ from 'lodash';
+import { type FC, useMemo } from 'react';
+import { Platform, StyleSheet } from 'react-native';
+import { Path, Svg } from 'react-native-svg';
 
 const pathCreator = () =>
   _.times(
@@ -14,7 +14,7 @@ export const BookEdge: FC = () => {
 
   return (
     <Svg height={224} width={38} style={s.svg}>
-      <Path d={d} stroke='#DDD' strokeWidth={0.5} />
+      <Path d={d} fill='transparent' stroke='#DDD' strokeWidth={0.5} />
     </Svg>
   );
 };

@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { StyleSheet, ViewStyle } from 'react-native';
-import { ColorSchemeContext } from 'react-native-dynamic';
+import { ColorSchemeContext } from 'utils/dynamic';
 
 import { MainRoutes, MainScreenProps } from 'navigation/routes';
 import { api, t } from 'services';
@@ -17,6 +17,7 @@ interface State {
 
 export class AuthorSearchScreen extends Component<Props, State> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   state: State = { query: this.props.route.params.query, q: this.props.route.params.query };
 

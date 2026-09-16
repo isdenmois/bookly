@@ -1,10 +1,9 @@
 import React, { createRef, forwardRef, ReactElement, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleProp, StyleSheet, useWindowDimensions, ViewStyle } from 'react-native';
+import { ScrollView, StyleProp, useWindowDimensions, ViewStyle } from 'react-native';
 import {
   BaseScrollView,
   DataProvider,
   Dimension,
-  LayoutManager,
   LayoutProvider,
   RecyclerListView,
   WrapGridLayoutManager,
@@ -80,7 +79,7 @@ function useDataProvider<T>(data: T[]) {
   return provider;
 }
 
-function useLayoutProvider(itemHeight: number, itemWidth?: number, paddingHorizontal?: number = 0) {
+function useLayoutProvider(itemHeight: number, itemWidth?: number, paddingHorizontal: number = 0) {
   const { width } = useWindowDimensions();
 
   return useMemo(
@@ -97,7 +96,7 @@ function useLayoutProvider(itemHeight: number, itemWidth?: number, paddingHorizo
 }
 
 class VisibleLayoutProvider extends LayoutProvider {
-  newLayoutManager(renderWindowSize: Dimension, isHorizontal?: boolean, cachedLayouts?: Layout[]) {
+  newLayoutManager(renderWindowSize: Dimension, isHorizontal?: boolean, cachedLayouts?: any[]) {
     const lm = ((this as any)._lastLayoutManager = new VisibleLayoutManager(
       this,
       renderWindowSize,

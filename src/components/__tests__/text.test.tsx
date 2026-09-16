@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from 'react-native-testing-library';
+import { render } from '@testing-library/react-native';
 import { TextL, TextM, TextS, TextXL, TextXs } from '../text';
 
 describe('Text', () => {
@@ -9,8 +9,8 @@ describe('Text', () => {
     ['M', TextM, 16],
     ['L', TextL, 21],
     ['XL', TextXL, 20],
-  ])('renders %s size', (title, Component, expected) => {
-    const style = render(<Component testID='text' />).getByTestId('text').props.style;
+  ])('renders %s size', async (title, Component, expected) => {
+    const style = (await render(<Component testID='text' />)).getByTestId('text').props.style;
 
     expect(style[0].fontSize).toBe(expected);
   });

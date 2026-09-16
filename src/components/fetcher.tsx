@@ -5,7 +5,7 @@ import { ActivityIndicator, Text, View, StyleSheet, TextStyle, ViewStyle, FlatLi
 import { Q } from '@nozbe/watermelondb';
 import { color, dynamicColor } from 'types/colors';
 import { ScrollToTopContext } from 'utils/scroll-to-top';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 import { t } from 'services';
 import { database } from 'store';
 import { TextXL } from './text';
@@ -63,6 +63,7 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
   };
 
   static contextType = ScrollToTopContext;
+  declare context: { scroll: () => void; setScroll: (node: any) => void };
 
   page = 1;
 
@@ -164,7 +165,7 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
       .then(
         data =>
           new Promise(resolve =>
-            this.setState({ data: append ? this.append(data) : getSortedData(data, sort) }, resolve),
+            this.setState({ data: append ? this.append(data) : getSortedData(data, sort) }, () => resolve(undefined)),
           ),
       )
       .then(() => this.mapDatabase())

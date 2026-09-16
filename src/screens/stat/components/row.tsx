@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from 'react';
 import { Text, View, TouchableOpacity, ViewStyle, TextStyle } from 'react-native';
-import { DynamicStyleSheet, useDynamicValue } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
 import { dynamicColor } from 'types/colors';
 import { t } from 'services';
 import { IRow, TabTransition } from '../tabs/shared';

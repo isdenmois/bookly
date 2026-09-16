@@ -12,7 +12,7 @@ import { BookList } from './components/book-list';
 import { createQueryState } from './book-list.service';
 import { openModal, settings, t } from 'services';
 import Book from 'store/book';
-import { ColorSchemeContext, DynamicStyleSheet } from 'react-native-dynamic';
+import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
 import { MainRoutes, MainScreenProps, ModalRoutes } from 'navigation/routes';
 
 const READ_LIST_FILTERS = ['title', 'year', 'author', 'type', 'date', 'rating', 'paper', 'isLiveLib', 'audio'];
@@ -29,6 +29,7 @@ interface State {
 
 export class ReadList extends React.Component<Props, State> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   state: State = createQueryState(
     {
@@ -107,7 +108,7 @@ export class ReadList extends React.Component<Props, State> {
   openFiltersModal = () =>
     openModal(ModalRoutes.BookFilters, {
       setFilters: this.setFilters,
-      filterFields: this.filters,
+      filterFields: this.filters as (keyof BookFilters)[],
       sortFields: this.sorts,
 
       filters: this.state.filters,

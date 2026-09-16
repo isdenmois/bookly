@@ -11,7 +11,7 @@ import {
   ViewStyle,
   Platform,
 } from 'react-native';
-import { DynamicStyleSheet, ColorSchemeContext } from 'react-native-dynamic';
+import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
 import { Thumbnail, ScreenHeader, Screen } from 'components';
 import { getNavigation, t } from 'services';
 import Book from 'store/book';
@@ -29,6 +29,7 @@ interface State {
 
 export class TopRateScreen extends Component<Props, State> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   state = {
     result: null,

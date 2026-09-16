@@ -13,7 +13,7 @@ import { EmptyResult } from 'components/fetcher';
 import { RecyclerList } from 'components/recycler-list';
 import { BookListFilters } from './book-list-filters';
 import { t } from 'services';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 import { daysAmount } from 'utils/date';
 
 interface Props {
@@ -37,6 +37,7 @@ const ITEM_HEIGHT = 116;
 @withBooks
 export class BookList extends React.PureComponent<Props> {
   static contextType = ScrollToTopContext;
+  declare context: { scroll: () => void; setScroll: (node: any) => void };
 
   render() {
     if (!this.props.books?.length) {

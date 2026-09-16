@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { ScrollView, View, StyleSheet, ViewStyle } from 'react-native';
 import { color, dark } from 'types/colors';
-import { DynamicStyleSheet, DynamicValue, useDynamicValue } from 'react-native-dynamic';
+import { DynamicStyleSheet, DynamicValue, useDynamicValue } from 'utils/dynamic';
 
 const BUBLE_SIZE = 5;
 

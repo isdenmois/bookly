@@ -1,6 +1,6 @@
 import React, { memo, useContext, useState, useCallback, useEffect } from 'react';
 import { View, Text, ViewStyle, TextStyle } from 'react-native';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 import { useSColor, dynamicColor } from 'types/colors';
 import { getNavigation, t } from 'services';
 import { ScrollToTopContext } from 'utils/scroll-to-top';

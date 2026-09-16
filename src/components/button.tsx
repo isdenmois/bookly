@@ -1,11 +1,10 @@
-import React from 'react';
-import { TouchableOpacity, View, ViewStyle, TextStyle } from 'react-native';
-import { DynamicStyleSheet, useDynamicValue } from 'react-native-dynamic';
-import classnames from 'rn-classnames';
-import { createVariant, spacing, useRestyle, VariantProps } from '@shopify/restyle';
-import { dynamicColor, boldText } from 'types/colors';
+import { composeRestyleFunctions, createVariant, spacing, useRestyle, type VariantProps } from '@shopify/restyle';
 import { TextM } from 'components/text';
-import { Theme, Text, theme, TouchableBox } from './theme';
+import { type TextStyle, TouchableOpacity, View, type ViewStyle } from 'react-native';
+import classnames from 'rn-classnames';
+import { boldText, dynamicColor } from 'types/colors';
+import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
+import { Text, type Theme, TouchableBox, theme } from './theme';
 
 interface Props {
   label: string;
@@ -39,6 +38,7 @@ export function Button(props: Props) {
 }
 
 type Props2 = VariantProps<Theme, 'buttonVariants'> & {
+  mt?: number;
   label: string;
   icon?: any;
   disabled?: boolean;
@@ -49,7 +49,7 @@ type Props2 = VariantProps<Theme, 'buttonVariants'> & {
 };
 
 const buttonVariant = createVariant({ themeKey: 'buttonVariants' });
-const restyleFunctions = [buttonVariant as any, spacing];
+const restyleFunctions = composeRestyleFunctions([buttonVariant, spacing]) as any;
 
 export function Button2({ icon, label, onPress, disabled, testID, textTestID, variant = 'primary', ...rest }: Props2) {
   const buttonProps = useRestyle(restyleFunctions, { variant, ...rest });

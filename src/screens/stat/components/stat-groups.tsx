@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { Insets, Text, TouchableOpacity, ScrollView, ViewStyle, TextStyle } from 'react-native';
 import classnames from 'rn-classnames';
-import { DynamicStyleSheet, useDynamicValue } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
 import { dynamicColor } from 'types/colors';
 import { t } from 'services';
 

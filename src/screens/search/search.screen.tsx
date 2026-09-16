@@ -5,7 +5,7 @@ import { dynamicColor, getColor } from 'types/colors';
 import { api } from 'services';
 import Book from 'store/book';
 import { BookItem, Button, Fetcher, SearchBar, Screen } from 'components';
-import { ColorSchemeContext, DynamicStyleSheet } from 'react-native-dynamic';
+import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
 import { MainRoutes, MainScreenProps } from 'navigation/routes';
 
 type Props = MainScreenProps<MainRoutes.Search>;
@@ -21,6 +21,7 @@ export const livelib = 'LiveLib';
 
 export class SearchScreen extends React.Component<Props, State> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   state: State = {
     q: this.props.route.params.query,

@@ -1,17 +1,6 @@
 {
+  "extends": "@react-native/typescript-config",
   "compilerOptions": {
-    "module": "ES2020",
-    "target": "ES2020",
-    "jsx": "react-native",
-    "baseUrl": ".",
-    "experimentalDecorators": true,
-    "allowSyntheticDefaultImports": true,
-    "allowJs": true,
-    "esModuleInterop": true,
-    "isolatedModules": true,
-    "skipLibCheck": true,
-    "moduleResolution": "node",
-    "noEmit": true,
     "rootDirs": ["./src"],
     "paths": {
       "*": ["./src/*"],

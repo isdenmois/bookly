@@ -7,7 +7,7 @@ import { BookData } from 'store/book';
 import { Button } from 'components/button';
 import { Rating } from 'components/rating';
 import { t } from 'services';
-import { DynamicStyleSheet, DynamicValue, useDarkModeContext } from 'react-native-dynamic';
+import { DynamicStyleSheet, DynamicValue, useDarkModeContext } from 'utils/dynamic';
 
 interface Props {
   openChangeStatus: () => void;

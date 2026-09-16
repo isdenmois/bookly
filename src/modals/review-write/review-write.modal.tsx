@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, TextInput, ViewStyle, TextStyle, ToastAndroid } from 'react-native';
-import { DynamicStyleSheet, ColorSchemeContext } from 'react-native-dynamic';
+import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
 
 import { dynamicColor } from 'types/colors';
 import { createReview } from 'store/review';
@@ -21,6 +21,7 @@ const NUMBER_OF_LINES = 10;
 
 export class ReviewWriteModal extends React.Component<Props, State> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   state = { changed: false, body: this.props.route.params.review ? this.props.route.params.review.body : '' };
 

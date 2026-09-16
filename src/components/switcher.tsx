@@ -1,8 +1,8 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, ViewStyle, TextStyle } from 'react-native';
+import { Text, TouchableOpacity, View, ViewStyle, TextStyle } from 'react-native';
 import classnames from 'rn-classnames';
 import { dynamicColor, boldText } from 'types/colors';
-import { DynamicStyleSheet, useDynamicValue } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
 
 interface Option {
   key: any;

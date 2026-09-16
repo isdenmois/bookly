@@ -1,12 +1,13 @@
-import React, { FC } from 'react';
-import { Platform, TouchableOpacity, TouchableOpacityProps, useColorScheme } from 'react-native';
 import {
-  ThemeProvider as ReThemeProvider,
   createBox,
   createText,
   createTheme,
+  ThemeProvider as ReThemeProvider,
   useTheme as useThemeRN,
 } from '@shopify/restyle';
+import type React from 'react';
+import type { FC } from 'react';
+import { Platform, TouchableOpacity, type TouchableOpacityProps, useColorScheme } from 'react-native';
 import { dark, light } from 'types/colors';
 
 export const theme = createTheme({
@@ -51,7 +52,7 @@ export const theme = createTheme({
     },
     tile: {
       fontSize: 18,
-      lineHeight: 18,
+      lineHeight: 20,
       color: 'notBlack',
     },
     error: {
@@ -96,7 +97,7 @@ export const Box = createBox<Theme>();
 export const TouchableBox = createBox<Theme, TouchableOpacityProps>(TouchableOpacity);
 export const Text = createText<Theme>();
 
-export const ThemeProvider: FC = ({ children }) => {
+export const ThemeProvider: FC<{ children?: React.ReactNode }> = ({ children }) => {
   const currentMode = useColorScheme();
 
   return <ReThemeProvider theme={currentMode === 'dark' ? darkTheme : theme}>{children}</ReThemeProvider>;

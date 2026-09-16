@@ -1,4 +1,4 @@
-import { map, mapTemplate, MapTemplate, onMount, ReadableAtom } from 'nanostores';
+import { map, mapCreator, onMount, ReadableAtom } from 'nanostores';
 import { Observable } from 'rxjs';
 
 export interface LimitedList<T> {
@@ -33,8 +33,8 @@ export const createLimitedList = <T>(
 export const createLimitedListTemplate = <T>(
   limitedQuery: (id: string) => Observable<T[]>,
   totalCountQuery: (id: string) => Observable<number>,
-): MapTemplate<LimitedList<T>> => {
-  return mapTemplate<LimitedList<T>>((store, id) => {
+) => {
+  return mapCreator<LimitedList<T>, []>((store, id) => {
     store.set({ id, items: [], totalCount: 0 });
 
     const itemsSubscription = limitedQuery(id).subscribe(items => {

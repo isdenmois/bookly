@@ -3,6 +3,7 @@ import { Platform, StyleSheet } from 'react-native';
 import { Box, Text, TouchableBox } from 'components/theme';
 
 type Props = {
+  children?: React.ReactNode;
   title: string;
   onPress?: () => void;
   onLongPress?: () => void;

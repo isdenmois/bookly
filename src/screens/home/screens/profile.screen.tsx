@@ -1,17 +1,15 @@
-import React, { FC } from 'react';
-import { Platform, ScrollView, StyleSheet, ViewStyle } from 'react-native';
 import { useStore } from '@nanostores/react';
+import { Button, ListItem, Screen } from 'components';
+import { Box, Text } from 'components/theme';
 
 import { $isAuthorsEnabled } from 'entities/settings';
 import { RemoveDeletedLineItem } from 'features/profile/remove-deleted';
-
+import { MainRoutes, type MainScreenProps } from 'navigation/routes';
+import React, { type FC } from 'react';
+import { Platform, ScrollView, StyleSheet, type ViewStyle } from 'react-native';
 import { database, settings, t } from 'services';
-import { resetSettings } from 'services/settings';
 import { clearCache } from 'services/api/base/create-api';
-import { MainRoutes, MainScreenProps } from 'navigation/routes';
-
-import { Button, ListItem, Screen } from 'components';
-import { Box, Text } from 'components/theme';
+import { resetSettings } from 'services/settings';
 
 type Props = MainScreenProps<MainRoutes.Home>;
 

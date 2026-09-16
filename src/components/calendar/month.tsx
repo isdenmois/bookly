@@ -2,7 +2,7 @@ import React, { memo } from 'react';
 import { View, Text, ViewStyle, TextStyle } from 'react-native';
 import { getMonthNames, getDayNames } from 'utils/date';
 import { TouchIcon } from 'components/touch-icon';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 import { useSColor, dynamicColor } from 'types/colors';
 import { getMonthDays, DayType } from './utils';
 import { Day } from './day';
@@ -76,7 +76,7 @@ export default memo<Props>((props: Props) => {
   );
 });
 
-const WeekDays = memo<any>(({ s, days }) => (
+const WeekDays = memo<{ days: any; s: any }>(({ s, days }) => (
   <View style={s.title}>
     {days.map(day => (
       <View key={day} style={s.weekColumn}>

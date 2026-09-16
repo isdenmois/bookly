@@ -3,7 +3,7 @@ import React from 'react';
 import { Text, View, ViewStyle, TextStyle, Platform } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import { Q } from '@nozbe/watermelondb';
-import { DynamicStyleSheet, ColorSchemeContext } from 'react-native-dynamic';
+import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
 
 import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
 import { api, settings, t } from 'services';
@@ -25,6 +25,7 @@ let defaultDate: Date;
 
 export class ChangeStatusModal extends React.Component<Props> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   state = {
     date: this.defaultDate,

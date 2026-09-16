@@ -9,7 +9,7 @@ import { Dialog } from 'components';
 import { BookSelectHeader } from './book-select/components/header';
 import { BookList } from './book-select/components/book-list';
 import { t, database } from 'services';
-import { ColorSchemeContext, DynamicStyleSheet } from 'react-native-dynamic';
+import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
 import ListBook, { prepareAddBooks, prepareRemoveBooks } from 'store/list-book';
 import { dbAction } from 'services/db';
 import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
@@ -24,6 +24,7 @@ interface State {
 
 export class ListBookSelectModal extends React.Component<Props, State> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   state: State = { search: '', selected: new Set(), initialSelected: [] };
 

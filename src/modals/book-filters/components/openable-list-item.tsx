@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Text, TextStyle, View, TouchableOpacity } from 'react-native';
-import { DynamicStyleSheet, useDynamicValue } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
 import { t } from 'services';
 import { dynamicColor } from 'types/colors';
 import { ListItem } from 'components';
@@ -8,7 +8,7 @@ import { ListItem } from 'components';
 interface Props {
   title: string;
   viewValue: string;
-  children?: React.ReactChild;
+  children?: React.ReactNode;
   onClear: () => void;
   onClose?: () => void;
 }

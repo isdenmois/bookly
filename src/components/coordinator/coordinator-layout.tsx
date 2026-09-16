@@ -1,91 +1,93 @@
-import React, { PureComponent } from 'react';
+import React, { useRef, useState } from 'react';
 import { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import { Value, event } from 'react-native-reanimated';
+import { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { PortalProvider, PortalHost } from '@gorhom/portal';
 import { CoordinatorContext } from './coordinator-context';
 
-export class CoordinatorLayout extends PureComponent {
-  scrollY = new Value(0);
-  listRefArr = [];
-  tableKey = null;
-  listFixedHeight = 0;
+export function CoordinatorLayout({ children }) {
+  const scrollY = useSharedValue(0);
+  const listRefArr = useRef([]);
+  const tableKey = useRef(null);
+  const listFixedHeight = useRef(0);
+  const [headerHeight, setHeaderHeight] = useState(0);
 
-  state = { headerHeight: 0 };
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: e => {
+      scrollY.value = e.contentOffset.y;
+    },
+  });
 
-  onScroll = event([{ nativeEvent: { contentOffset: { y: this.scrollY } } }], { useNativeDriver: true });
-
-  onHeaderLayout = (e: LayoutChangeEvent) => {
-    this.setState({ headerHeight: e.nativeEvent.layout.height });
+  const onHeaderLayout = (e: LayoutChangeEvent) => {
+    setHeaderHeight(e.nativeEvent.layout.height);
   };
 
-  render() {
-    return (
-      <CoordinatorContext.Provider
-        value={{
-          headerHeight: this.state.headerHeight,
-          onHeaderLayout: this.onHeaderLayout,
-          onScroll: this.onScroll,
-          onScrollEnd: this.onScrollEnd,
-          ref: this.setController,
-          onTabChange: this.onTabChange,
-          scrollY: this.scrollY,
-          scrollTo: this.scrollTo,
-          getRoot: this.getCurrentScrollView,
-        }}
-      >
-        <PortalProvider>
-          <PortalHost name='pinned' />
-          {this.props.children}
-          <PortalHost name='fixed' />
-        </PortalProvider>
-      </CoordinatorContext.Provider>
-    );
-  }
-
-  onTabChange = tab => {
-    this.tableKey = tab;
+  const onTabChange = tab => {
+    tableKey.current = tab;
   };
 
-  onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+  const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = e.nativeEvent.contentOffset.y;
-    if (y >= this.state.headerHeight) {
-      this.listFixedHeight = this.state.headerHeight + 1;
+    if (y >= headerHeight) {
+      listFixedHeight.current = headerHeight + 1;
     } else if (y < 0) {
-      this.listFixedHeight = 0;
+      listFixedHeight.current = 0;
     } else {
-      this.listFixedHeight = y;
+      listFixedHeight.current = y;
     }
 
-    this.listRefArr.forEach(item => {
-      if (item.key === this.tableKey) {
-        item.y = this.listFixedHeight;
+    listRefArr.current.forEach(item => {
+      if (item.key === tableKey.current) {
+        item.y = listFixedHeight.current;
+
         return;
       }
 
-      if (item.value && item.y !== this.listFixedHeight) {
-        item.value.scrollTo({ y: this.listFixedHeight, animated: false });
-        item.y = this.listFixedHeight;
+      if (item.value && item.y !== listFixedHeight.current) {
+        item.value.scrollTo({ y: listFixedHeight.current, animated: false });
+        item.y = listFixedHeight.current;
       }
     });
   };
 
-  setController = (value, key) => {
+  const setController = (value, key) => {
     if (value) {
-      this.listRefArr.push({
+      listRefArr.current.push({
         key,
         value,
       });
       setTimeout(() => {
-        value.scrollTo({ y: this.listFixedHeight, animated: false });
+        value.scrollTo({ y: listFixedHeight.current, animated: false });
       });
     }
   };
 
-  getCurrentScrollView = () => {
-    return this.listRefArr.find(item => item.key === this.tableKey)?.value;
+  const getCurrentScrollView = () => {
+    return listRefArr.current.find(item => item.key === tableKey.current)?.value;
   };
 
-  scrollTo = (y: number, animated?: boolean) => {
-    this.getCurrentScrollView().scrollTo({ y, animated });
+  const scrollTo = (y: number, animated?: boolean) => {
+    getCurrentScrollView().scrollTo({ y, animated });
   };
+
+  return (
+    <CoordinatorContext.Provider
+      value={{
+        headerHeight,
+        onHeaderLayout,
+        onScroll,
+        onScrollEnd,
+        ref: setController,
+        onTabChange,
+        scrollY,
+        scrollTo,
+        getRoot: getCurrentScrollView,
+      }}
+    >
+      <PortalProvider>
+        <PortalHost name='pinned' />
+        {children}
+        <PortalHost name='fixed' />
+      </PortalProvider>
+    </CoordinatorContext.Provider>
+  );
 }

@@ -8,7 +8,7 @@ import ListBook, { prepareListBooks } from 'store/list-book';
 import { Q } from '@nozbe/watermelondb';
 import { ViewLineCheckbox } from './book-details-lines';
 import { dynamicColor } from 'types/colors';
-import { DynamicStyleSheet, useDynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
 import { t } from 'services';
 
 interface Props {

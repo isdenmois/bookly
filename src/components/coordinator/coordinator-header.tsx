@@ -1,26 +1,26 @@
-import React, { FC, useMemo } from 'react';
+import React, { FC } from 'react';
 import { Portal } from '@gorhom/portal';
-import Animated, { Extrapolate } from 'react-native-reanimated';
+import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { PINNED_HEIGHT, useCoordinator } from './coordinator-context';
 
-export const CoordinatorHeader: FC = ({ children }) => {
+export const CoordinatorHeader: FC<{ children?: React.ReactNode }> = ({ children }) => {
   const { headerHeight, onHeaderLayout, scrollY } = useCoordinator();
-  const style: any = useMemo(() => {
-    const COLLAPSE_HEIGHT = headerHeight - PINNED_HEIGHT;
+
+  const style = useAnimatedStyle(() => {
     if (headerHeight === 0) {
       return {};
     }
 
+    const COLLAPSE_HEIGHT = headerHeight - PINNED_HEIGHT;
+    const translateY = interpolate(
+      scrollY.value,
+      [-1, 0, COLLAPSE_HEIGHT, COLLAPSE_HEIGHT + 1],
+      [0, 0, -COLLAPSE_HEIGHT, -COLLAPSE_HEIGHT],
+      Extrapolation.CLAMP,
+    );
+
     return {
-      transform: [
-        {
-          translateY: scrollY.interpolate({
-            inputRange: [-1, 0, COLLAPSE_HEIGHT, COLLAPSE_HEIGHT + 1],
-            outputRange: [0, 0, -COLLAPSE_HEIGHT, -COLLAPSE_HEIGHT],
-            extrapolate: Extrapolate.CLAMP,
-          }),
-        },
-      ],
+      transform: [{ translateY }],
       left: 0,
       right: 0,
       position: 'absolute',
@@ -38,56 +38,48 @@ export const CoordinatorHeader: FC = ({ children }) => {
 
 interface CollapsibleProps {
   title: string;
+  children?: React.ReactNode;
 }
 
-export const CoordinatorCollapsible: FC<CollapsibleProps> = ({ children, title }) => {
-  const { headerHeight, onHeaderLayout, scrollY } = useCoordinator();
-  const style = useMemo(() => {
+export const CoordinatorCollapsible: FC<CollapsibleProps> = ({ children }) => {
+  const { headerHeight, scrollY } = useCoordinator();
+
+  const style = useAnimatedStyle(() => {
     if (headerHeight === 0) {
       return {};
     }
-    return {
-      transform: [
-        {
-          translateY: scrollY.interpolate({
-            inputRange: [0, headerHeight],
-            outputRange: [0, -headerHeight],
-            extrapolate: Extrapolate.CLAMP,
-          }),
-        },
-      ],
-    };
+
+    const translateY = interpolate(scrollY.value, [0, headerHeight], [0, -headerHeight], Extrapolation.CLAMP);
+
+    return { transform: [{ translateY }] };
   }, [headerHeight]);
 
   return <Animated.View style={style}>{children}</Animated.View>;
 };
 
-export const CoordinatorPinned: FC = ({ children }) => {
-  const { headerHeight, scrollY } = useCoordinator();
-  const style: any = useMemo(() => {
+export const CoordinatorPinned: FC<{ children?: React.ReactNode }> = ({ children }) => {
+  const { scrollY } = useCoordinator();
+
+  const style = useAnimatedStyle(() => {
+    const translateY = interpolate(
+      scrollY.value,
+      [0, 32, 33],
+      [-PINNED_HEIGHT, -PINNED_HEIGHT, 0],
+      Extrapolation.CLAMP,
+    );
+    const opacity = interpolate(scrollY.value, [0, 33, PINNED_HEIGHT], [0, 0, 1], Extrapolation.CLAMP);
+
     return {
       position: 'absolute',
       top: 0,
       left: 0,
       right: 0,
       height: PINNED_HEIGHT,
-      transform: [
-        {
-          translateY: scrollY.interpolate({
-            inputRange: [0, 32, 33],
-            outputRange: [-PINNED_HEIGHT, -PINNED_HEIGHT, 0],
-            extrapolate: Extrapolate.CLAMP,
-          }),
-        },
-      ],
+      transform: [{ translateY }],
       zIndex: 2,
-      opacity: scrollY.interpolate({
-        inputRange: [0, 33, PINNED_HEIGHT],
-        outputRange: [0, 0, 1],
-        extrapolate: Extrapolate.CLAMP,
-      }),
+      opacity,
     };
-  }, [headerHeight]);
+  }, []);
 
   return (
     <Portal hostName='pinned'>

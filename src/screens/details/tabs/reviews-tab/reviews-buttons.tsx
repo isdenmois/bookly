@@ -1,14 +1,15 @@
-import React, { useMemo, memo } from 'react';
+import React, { memo } from 'react';
 import { Platform, ViewStyle, TextStyle } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome5';
-import Animated from 'react-native-reanimated';
+import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
 
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
 import { dynamicColor, useSColor } from 'types/colors';
 import Book from 'store/book';
 import { Button } from 'components';
 import { openModal, t } from 'services';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 import { ModalRoutes } from 'navigation/routes';
 import { useCoordinator } from 'components/coordinator/coordinator-context';
 
@@ -58,26 +59,16 @@ export const ReviewsButtons = memo<Props>(({ book, source, toggleSearchSource })
 
 const BUTTON_TOP = 60;
 
-function useTransformStyle(scrollY, s) {
-  return useMemo(
-    () => [
-      s.buttonContainer,
-      Platform.OS === 'web'
-        ? { position: 'fixed', bottom: 32 }
-        : {
-            transform: [
-              {
-                translateY: scrollY?.interpolate({
-                  inputRange: [0, 2 * BUTTON_TOP],
-                  outputRange: [0, BUTTON_TOP],
-                  extrapolate: 'clamp',
-                }),
-              },
-            ],
-          },
-    ],
-    [scrollY, s.buttonContainer],
-  );
+function useTransformStyle(scrollY: SharedValue<number> | undefined, s) {
+  return useAnimatedStyle(() => {
+    if (Platform.OS === 'web' || !scrollY) {
+      return { ...s.buttonContainer, position: 'fixed', bottom: 32 } as any;
+    }
+
+    const translateY = interpolate(scrollY.value, [0, 2 * BUTTON_TOP], [0, BUTTON_TOP], Extrapolation.CLAMP);
+
+    return { ...s.buttonContainer, transform: [{ translateY }] } as any;
+  }, [scrollY, s.buttonContainer]);
 }
 
 const ds = new DynamicStyleSheet({

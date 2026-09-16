@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, View, ViewStyle } from 'react-native';
 import { light, dark } from 'types/colors';
 import { TextXL } from 'components/text';
-import { DynamicStyleSheet, useDynamicValue, DynamicValue } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicValue, DynamicValue } from 'utils/dynamic';
 
 interface Props {
   value: string | number;

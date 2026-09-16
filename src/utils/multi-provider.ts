@@ -2,6 +2,7 @@ import { createElement, FC } from 'react';
 
 type Props = {
   providers: any[];
+  children?: React.ReactNode;
 };
 
 export const MultiProvider: FC<Props> = ({ providers, children }) => {

@@ -1,9 +1,17 @@
-const defaultSourceExts = require('metro-config/src/defaults/defaults').sourceExts;
-const blacklist = require('metro-config/src/defaults/exclusionList');
+const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
+const exclusionList = require('metro-config/private/defaults/exclusionList').default;
 
+const defaultConfig = getDefaultConfig(__dirname);
+const defaultSourceExts = defaultConfig.resolver.sourceExts;
+
+/**
+ * Metro configuration
+ * https://facebook.github.io/metro/docs/configuration
+ *
+ * @type {import('metro-config').MetroConfig}
+ */
 const config = {
   transformer: {
-    minifierPath: 'metro-minify-terser',
     getTransformOptions: async () => ({
       transform: {
         experimentalImportSupport: false,
@@ -15,7 +23,7 @@ const config = {
     sourceExts: process.env.RN_SRC_EXT
       ? process.env.RN_SRC_EXT.split(',').concat(defaultSourceExts)
       : defaultSourceExts,
-    blacklistRE: blacklist([
+    blockList: exclusionList([
       // Ignore BBCode
       /node_modules\/bbcode-to-react\/(dist|lib\/tags)\/.*/,
 
@@ -27,4 +35,4 @@ const config = {
   },
 };
 
-module.exports = config;
+module.exports = mergeConfig(defaultConfig, config);

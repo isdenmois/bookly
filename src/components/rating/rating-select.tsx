@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { times } from 'rambdax';
 import { View, ViewStyle, TextStyle } from 'react-native';
-import { DynamicStyleSheet, useDynamicValue } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import { dynamicColor } from 'types/colors';
 import { TextM } from 'components/text';

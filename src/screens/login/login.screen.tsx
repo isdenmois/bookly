@@ -6,7 +6,7 @@ import { dynamicColor, useSColor } from 'types/colors';
 
 import { LoginTriangles } from './login-triangles';
 import { useLoginStore } from './login.store';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 
 export function LoginScreen() {
   const { login, setLogin, submit, submitting } = useLoginStore();

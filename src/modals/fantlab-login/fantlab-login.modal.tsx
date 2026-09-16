@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TextInput, TextStyle, ViewStyle } from 'react-native';
-import { DynamicStyleSheet, ColorSchemeContext } from 'react-native-dynamic';
+import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
 
 import { dynamicColor } from 'types/colors';
 import { api, settings } from 'services';
@@ -12,6 +12,7 @@ type Props = ModalScreenProps<ModalRoutes.FantlabLogin>;
 
 export class FantlabLoginModal extends React.Component<Props> {
   static contextType = ColorSchemeContext;
+  declare context: 'light' | 'dark';
 
   state = {
     isLoading: false,
@@ -95,7 +96,7 @@ export class FantlabLoginModal extends React.Component<Props> {
       return this.setState({ isLoading: false, error: error || result.error_msg || 'Не удалось залогиниться' });
     }
 
-    settings.set('fantlabAuth', result['X-Session']);
+    settings.set('fantlabAuth', result['X-Session'] as any);
     this.props.navigation.goBack();
     this.props.route.params.onSuccess();
   };

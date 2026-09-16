@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { Text, View, ViewStyle, TextStyle, TouchableOpacity } from 'react-native';
-import { DynamicStyleSheet, useDynamicValue } from 'react-native-dynamic';
+import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import { dynamicColor, boldText } from 'types/colors';
 import { t } from 'services';

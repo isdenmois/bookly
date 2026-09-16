@@ -1,6 +1,6 @@
 import React from 'react';
 import { ImageStyle } from 'react-native';
-import Image from 'react-native-fast-image';
+import Image, { ResizeMode } from '@d11/react-native-fast-image';
 import { Avatar } from 'components/avatar';
 import { AutoSizeImage } from './auto-size-image';
 
@@ -26,7 +26,7 @@ interface Props {
   title?: string;
   auto?: 'height' | 'width';
   style?: ImageStyle;
-  resizeMode?: Image.ResizeMode;
+  resizeMode?: ResizeMode;
   cache?: boolean;
 }
 

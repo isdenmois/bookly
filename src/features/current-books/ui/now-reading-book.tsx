@@ -1,12 +1,11 @@
-import React from 'react';
-import { StyleSheet, ImageStyle, TouchableOpacity, Platform, View } from 'react-native';
-import Book from 'store/book';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
 import { Button2, Thumbnail } from 'components';
-import { MainRoutes, ModalRoutes } from 'navigation/routes';
-import { getNavigation, openModal, t } from 'services';
 import { Box } from 'components/theme';
 import { BookEdge } from 'entities/book';
+import { MainRoutes, ModalRoutes } from 'navigation/routes';
+import { type ImageStyle, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { getNavigation, openModal, t } from 'services';
+import type Book from 'store/book';
+import { BOOK_STATUSES } from 'types/book-statuses.enum';
 
 interface Props {
   book: Book;

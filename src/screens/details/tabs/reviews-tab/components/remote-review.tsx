@@ -1,7 +1,7 @@
 import React, { memo, useRef, useState } from 'react';
 import { Text, View, ViewStyle, TextStyle, TouchableOpacity, ToastAndroid, Linking, Platform } from 'react-native';
 import _ from 'lodash';
-import { DynamicStyleSheet } from 'react-native-dynamic';
+import { DynamicStyleSheet } from 'utils/dynamic';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 
 import { useCoordinator } from 'components/coordinator/coordinator-context';
@@ -22,7 +22,7 @@ const LIVELIB_USER_URL = 'https://www.livelib.ru/reader/';
 
 export const RemoteReview = memo<Props>(({ review }) => {
   const { s, color } = useSColor(ds);
-  const rootRef = useRef<any>();
+  const rootRef = useRef<any>(null);
   const scrollContext = useCoordinator();
 
   const [isLiked, setIsLiked] = useState(false);

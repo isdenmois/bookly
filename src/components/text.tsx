@@ -1,8 +1,9 @@
-import React, { ReactChild } from 'react';
-import { StyleSheet, Text, TextProps } from 'react-native';
+import React, { ReactNode } from 'react';
+import { StyleSheet, StyleProp, Text, TextProps, TextStyle } from 'react-native';
 
 interface Props extends TextProps {
-  children: ReactChild;
+  style?: StyleProp<TextStyle>;
+  children: ReactNode;
 }
 
 function withStyle(textStyle): any {
