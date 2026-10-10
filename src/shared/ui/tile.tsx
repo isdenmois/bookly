@@ -1,5 +1,5 @@
 import React, { FC } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Box, Text, TouchableBox } from 'components/theme';
 
 type Props = {
@@ -25,14 +25,7 @@ export const Tile: FC<Props> = ({ title, onPress, onLongPress, onTitlePress, chi
 
 const s = StyleSheet.create({
   box: {
-    ...Platform.select({
-      android: {
-        elevation: 2,
-      },
-      web: {
-        boxShadow: '1px 2px 2px rgba(0, 0, 0, 0.25)',
-      },
-    }),
+    elevation: 2,
     borderRadius: 10,
     flex: 1,
   },

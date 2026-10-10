@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React from 'react';
-import { Text, View, ViewStyle, TextStyle, Platform } from 'react-native';
+import { Text, View, ViewStyle, TextStyle } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import { Q } from '@nozbe/watermelondb';
 import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
@@ -106,7 +106,6 @@ export class ChangeStatusModal extends React.Component<Props> {
   render() {
     const { book } = this.props.route.params;
     const { status, statusEditable } = this.state;
-    const isWeb = Platform.OS === 'web';
     const s = ds[this.context];
     const color = getColor(this.context);
     const hasRead = !this.isCreation && book.status === BOOK_STATUSES.READ;
@@ -133,22 +132,7 @@ export class ChangeStatusModal extends React.Component<Props> {
             )}
           </ListItem>
 
-          {status === BOOK_STATUSES.READ && isWeb && (
-            <ListItem
-              rowStyle={s.row}
-              onPress={this.showDatePicker}
-              icon={<Icon name='calendar-alt' style={s.icon} size={20} color={color.PrimaryText} />}
-              value={formatDate(this.state.date)}
-            >
-              <DateTimePicker
-                isVisible={this.state.dateEditable}
-                date={this.state.date}
-                onConfirm={this.setDate}
-                onCancel={this.closeDatePicker}
-              />
-            </ListItem>
-          )}
-          {status === BOOK_STATUSES.READ && !isWeb && (
+          {status === BOOK_STATUSES.READ && (
             <ListItem
               rowStyle={s.row}
               onPress={this.showDatePicker}
@@ -225,7 +209,7 @@ export class ChangeStatusModal extends React.Component<Props> {
           )}
         </View>
 
-        {status === BOOK_STATUSES.READ && !isWeb && (
+        {status === BOOK_STATUSES.READ && (
           <DateTimePicker
             isVisible={this.state.dateEditable}
             date={this.state.date}

@@ -1,5 +1,5 @@
 import React, { ReactNode, useCallback } from 'react';
-import { Text, View, TouchableWithoutFeedback, TextStyle, ViewStyle, Platform } from 'react-native';
+import { Text, View, TouchableWithoutFeedback, TextStyle, ViewStyle } from 'react-native';
 import { DynamicStyleSheet } from 'utils/dynamic';
 import { dynamicColor, useSColor } from 'types/colors';
 import { t } from 'services';
@@ -101,7 +101,7 @@ const ds = new DynamicStyleSheet({
   content: {
     flexDirection: 'column',
     alignItems: 'stretch',
-    maxHeight: Platform.OS === 'web' ? '80vh' : '100%',
+    maxHeight: '100%',
   } as ViewStyle,
   noApplyIcon: {
     width: 24,

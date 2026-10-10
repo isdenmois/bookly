@@ -7,7 +7,7 @@ import {
 } from '@shopify/restyle';
 import type React from 'react';
 import type { FC } from 'react';
-import { Platform, TouchableOpacity, type TouchableOpacityProps, useColorScheme } from 'react-native';
+import { TouchableOpacity, type TouchableOpacityProps, useColorScheme } from 'react-native';
 import { dark, light } from 'types/colors';
 
 export const theme = createTheme({
@@ -41,14 +41,7 @@ export const theme = createTheme({
       lineHeight: 16,
     },
     medium: {
-      ...Platform.select({
-        web: {
-          fontWeight: 600,
-        },
-        default: {
-          fontFamily: 'sans-serif-medium',
-        },
-      }),
+      fontFamily: 'sans-serif-medium',
     },
     tile: {
       fontSize: 18,

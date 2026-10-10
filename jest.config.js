@@ -8,5 +8,5 @@ module.exports = {
   moduleNameMapper: {
     '^@d11/react-native-fast-image$': '<rootDir>/tests/fast-image.mock.tsx',
   },
-  moduleFileExtensions: ['mock.ts', 'web.js', 'web.ts', 'js', 'json', 'jsx', 'ts', 'tsx'],
+  moduleFileExtensions: ['mock.ts', 'js', 'json', 'jsx', 'ts', 'tsx'],
 };

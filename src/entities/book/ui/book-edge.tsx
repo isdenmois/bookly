@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import { type FC, useMemo } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
 
 const pathCreator = () =>
@@ -26,13 +26,6 @@ const s = StyleSheet.create({
     borderTopRightRadius: 20,
     borderBottomRightRadius: 20,
     backgroundColor: '#F3F4F1',
-    ...Platform.select({
-      android: {
-        elevation: 2,
-      },
-      web: {
-        boxShadow: '2px 4px 12px rgb(0 0 0 / 25%)',
-      },
-    }),
+    elevation: 2,
   },
 });

@@ -9,7 +9,6 @@ import {
   ImageStyle,
   ToastAndroid,
   Clipboard,
-  Platform,
 } from 'react-native';
 import { dynamicColor, boldText, lightText } from 'types/colors';
 import Book from 'store/book';
@@ -50,15 +49,13 @@ export const BookMainInfo = memo<Props>(
 
         {!!book.thumbnail && <SecondaryWithThumbnailData book={book} />}
 
-        {Platform.OS !== 'web' && (
-          <CoordinatorPinned>
-            <Background bookTitle={bookTitle} book={book}>
-              <View style={s.darkOverlay}>
-                <Header bookTitle={bookTitle} bookId={book.id} />
-              </View>
-            </Background>
-          </CoordinatorPinned>
-        )}
+        <CoordinatorPinned>
+          <Background bookTitle={bookTitle} book={book}>
+            <View style={s.darkOverlay}>
+              <Header bookTitle={bookTitle} bookId={book.id} />
+            </View>
+          </Background>
+        </CoordinatorPinned>
       </>
     );
   }),

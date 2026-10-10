@@ -1,6 +1,6 @@
 import React, { createRef } from 'react';
 import _ from 'lodash';
-import { Platform, View, ViewStyle, TextStyle } from 'react-native';
+import { View, ViewStyle, TextStyle } from 'react-native';
 import { Where } from '@nozbe/watermelondb/QueryDescription';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import { getColor, dynamicColor } from 'types/colors';
@@ -147,14 +147,7 @@ const ds = new DynamicStyleSheet({
   } as ViewStyle,
   button: {
     backgroundColor: dynamicColor.SearchBackground,
-    ...Platform.select({
-      android: {
-        elevation: 3,
-      },
-      web: {
-        boxShadow: '0 1px 4px #0003',
-      },
-    }),
+    elevation: 3,
   } as ViewStyle,
   buttonText: {
     color: dynamicColor.PrimaryText,

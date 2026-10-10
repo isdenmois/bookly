@@ -1,5 +1,5 @@
 import React, { memo, useRef, useState } from 'react';
-import { Text, View, ViewStyle, TextStyle, TouchableOpacity, ToastAndroid, Linking, Platform } from 'react-native';
+import { Text, View, ViewStyle, TextStyle, TouchableOpacity, ToastAndroid, Linking } from 'react-native';
 import _ from 'lodash';
 import { DynamicStyleSheet } from 'utils/dynamic';
 import Icon from 'react-native-vector-icons/FontAwesome5';
@@ -55,18 +55,13 @@ export const RemoteReview = memo<Props>(({ review }) => {
   };
 
   const scrollToElement = () => {
-    if (Platform.OS === 'web') {
-      const commentTop = rootRef.current.offsetTop + rootRef.current.offsetParent.offsetParent.offsetTop;
-      scrollContext.scrollTo(commentTop, true);
-    } else {
-      rootRef.current?.measureLayout(
-        scrollContext.getRoot(),
-        (left, top) => {
-          scrollContext.scrollTo(Math.floor(top - scrollContext.headerHeight / 2), true);
-        },
-        _.noop,
-      );
-    }
+    rootRef.current?.measureLayout(
+      scrollContext.getRoot(),
+      (left, top) => {
+        scrollContext.scrollTo(Math.floor(top - scrollContext.headerHeight / 2), true);
+      },
+      _.noop,
+    );
   };
 
   return (

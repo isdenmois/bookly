@@ -1,6 +1,6 @@
 # AGENTS.md - Bookly Project Guidelines
 
-Stack: React Native 0.87 (New Architecture) + React 19, Android (Kotlin/Gradle 9) + web (react-native-web 0.21).
+Stack: React Native 0.87 (New Architecture) + React 19, Android only (Kotlin/Gradle 9).
 Toolchain: **bun** (package manager), **node 24** and **java 21** via mise (`.tool-versions`), committed lockfile: `bun.lock`.
 
 ## Build & Test Commands
@@ -35,14 +35,12 @@ Date-dependent tests expect `TZ=Europe/Moscow`.
 ```bash
 bun run start             # Start Metro bundler
 bun run android           # Run on Android
-bun run web               # Run web version (webpack dev server on :3000)
 bun run clean             # Clean Android build
 ```
 
 ### Build
 
 ```bash
-bun run web:build         # Production web build
 bun run analyze           # Analyze bundle size
 bun run dev-bundle        # Dump Android JS bundle (metro)
 
@@ -73,7 +71,6 @@ src/
   utils/               # Utility functions (incl. utils/dynamic dark-mode shim)
   shared/              # Shared code across features
   entities/            # Data models
-  shims/               # Web-only module replacements (webpack aliases)
 ```
 
 ### TypeScript
@@ -82,7 +79,7 @@ src/
 - Use `any` sparingly; prefer proper type definitions
 - Use `React.FC` for functional components; pass children explicitly via props (React 19 types no longer include children in `FC`)
 - Define types in `src/types/` for shared types
-- Environment variables come from the `@env` module (babel `react-native-dotenv` on native, webpack virtual module `node_modules/@env.js` on web)
+- Environment variables come from the `@env` module (babel `react-native-dotenv`)
 
 ### Component Patterns
 
@@ -134,7 +131,6 @@ describe('ComponentName', () => {
 - Functions: camelCase (e.g., `formatDate`, `getProgressMessage`)
 - Constants: UPPER_SNAKE_CASE (e.g., `ONE_DAY`, `DATE_FORMAT`)
 - Interfaces/Types: PascalCase with descriptive names
-- Platform variants: `.web.tsx` suffix for web-specific implementations (resolved by webpack and jest `moduleFileExtensions`)
 
 ### API Calls
 

@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Platform, ViewStyle, View, TextStyle } from 'react-native';
+import { ViewStyle, View, TextStyle } from 'react-native';
 import { Portal } from '@gorhom/portal';
 import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
 
@@ -62,15 +62,9 @@ function SelectReviewSort(props: SelectReviewSortProps) {
 }
 
 const ds = new DynamicStyleSheet({
-  container: Platform.select({
-    web: {
-      padding: 16,
-      paddingBottom: 64,
-    },
-    android: {
-      padding: 16,
-    },
-  }),
+  container: {
+    padding: 16,
+  },
   buttonContainer: {
     position: 'absolute',
     bottom: 10,
@@ -82,14 +76,7 @@ const ds = new DynamicStyleSheet({
   } as ViewStyle,
   button: {
     backgroundColor: dynamicColor.SearchBackground,
-    ...Platform.select({
-      android: {
-        elevation: 3,
-      },
-      web: {
-        boxShadow: '0 1px 4px #0003',
-      },
-    }),
+    elevation: 3,
   } as ViewStyle,
   buttonText: {
     color: dynamicColor.PrimaryText,

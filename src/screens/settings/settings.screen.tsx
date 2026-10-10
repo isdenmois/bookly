@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ViewStyle, StyleSheet, Platform, ScrollView } from 'react-native';
+import { ViewStyle, StyleSheet, ScrollView } from 'react-native';
 import { saveSettings } from 'services/settings-sync';
 import { Setting } from 'services/settings';
 import { Screen } from 'components';
@@ -17,7 +17,6 @@ enum SettingType {
 type SettingLine = {
   type: SettingType;
   param: Setting;
-  isWeb?: boolean;
 };
 
 const COMPONENTS: Record<SettingType, any> = {
@@ -38,8 +37,6 @@ const LINES: SettingLine[] = [
 ];
 
 export function SettingsScreen() {
-  const isWeb = Platform.OS === 'web';
-
   useEffect(() => {
     saveSettings();
   }, []);
@@ -48,7 +45,6 @@ export function SettingsScreen() {
     <Screen>
       <ScrollView contentContainerStyle={s.content}>
         {LINES.map(line => {
-          if (line.isWeb !== undefined && line.isWeb !== isWeb) return null;
           const Component = COMPONENTS[line.type];
 
           return <Component key={line.param} title={`settings.${line.param}`} param={line.param} />;

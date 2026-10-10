@@ -2,7 +2,7 @@ import { Button2, Thumbnail } from 'components';
 import { Box } from 'components/theme';
 import { BookEdge } from 'entities/book';
 import { MainRoutes, ModalRoutes } from 'navigation/routes';
-import { type ImageStyle, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { type ImageStyle, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { getNavigation, openModal, t } from 'services';
 import type Book from 'store/book';
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
@@ -56,13 +56,6 @@ const s = StyleSheet.create({
   image: {
     borderRadius: 20,
     zIndex: 3,
-    ...Platform.select({
-      android: {
-        elevation: 2,
-      },
-      web: {
-        boxShadow: 'rgb(0 0 0 / 25%) 1px 2px 2px',
-      },
-    }),
+    elevation: 2,
   } as ImageStyle,
 });

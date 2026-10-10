@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import _ from 'lodash';
-import { TouchableOpacity, Text, View, ViewStyle, ImageStyle, TextStyle, Linking, Platform } from 'react-native';
+import { TouchableOpacity, Text, View, ViewStyle, ImageStyle, TextStyle, Linking } from 'react-native';
 import withObservables from '@nozbe/with-observables';
 import { Where } from '@nozbe/watermelondb/QueryDescription';
 import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
@@ -9,7 +9,6 @@ import { MainRoutes } from 'navigation/routes';
 import Book from 'store/book';
 import { Button, Thumbnail } from 'components';
 import { dynamicColor, boldText, lightText } from 'types/colors';
-import { BOOK_UPLOADER_URL } from 'services/config';
 import { getNavigation, t } from 'services';
 import { database } from 'store';
 
@@ -20,11 +19,7 @@ interface Props {
 }
 
 export function openInTelegram(text) {
-  if (Platform.OS === 'web') {
-    Linking.openURL(`${BOOK_UPLOADER_URL}?q=${text}`);
-  } else {
-    Linking.openURL(`booksearch://${text}`);
-  }
+  Linking.openURL(`booksearch://${text}`);
 }
 
 function BookSelectorComponent({ books, openFilters }: Props) {

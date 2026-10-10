@@ -1,15 +1,5 @@
 import React from 'react';
-import {
-  Text,
-  View,
-  TouchableOpacity,
-  ViewStyle,
-  TextStyle,
-  Alert,
-  ToastAndroid,
-  Insets,
-  Platform,
-} from 'react-native';
+import { Text, View, TouchableOpacity, ViewStyle, TextStyle, Alert, ToastAndroid, Insets } from 'react-native';
 import { Model } from '@nozbe/watermelondb';
 import { dynamicColor } from 'types/colors';
 import { database } from 'store';
@@ -139,12 +129,6 @@ export function ViewMultiline({ title, items, onPress }: ViewMultilineProps) {
 
 export function confirm(title: string, message?: string) {
   return new Promise((resolve, reject) => {
-    if (Platform.OS === 'web') {
-      const fn = window.confirm(message || title) ? resolve : reject;
-
-      return fn(undefined);
-    }
-
     Alert.alert(message ? title : null, message || title, [
       { text: 'Отменить', style: 'cancel', onPress: reject },
       { text: 'OK', onPress: resolve, style: 'destructive' },

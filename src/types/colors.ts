@@ -1,5 +1,4 @@
 import { DynamicValue, useDarkModeContext } from 'utils/dynamic';
-import { Platform } from 'react-native';
 
 export const color = {
   Black: '#000',
@@ -98,20 +97,10 @@ export function useColor() {
   return getColor(mode);
 }
 
-export const boldText: any = Platform.select({
-  web: {
-    fontWeight: 600,
-  },
-  default: {
-    fontFamily: 'sans-serif-medium',
-  },
-});
+export const boldText: any = {
+  fontFamily: 'sans-serif-medium',
+};
 
-export const lightText: any = Platform.select({
-  web: {
-    fontWeight: 300,
-  },
-  default: {
-    fontFamily: 'sans-serif-light',
-  },
-});
+export const lightText: any = {
+  fontFamily: 'sans-serif-light',
+};

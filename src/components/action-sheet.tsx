@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { Animated, View, Text, TouchableWithoutFeedback, TouchableOpacity, Platform } from 'react-native';
+import { Animated, View, Text, TouchableWithoutFeedback, TouchableOpacity } from 'react-native';
 import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
 import { dynamicColor, light } from 'types/colors';
 import { t } from 'services';
@@ -17,8 +17,6 @@ type Props = {
   onSelect(actionId: string): void;
 };
 
-const paddingBottom = Platform.OS === 'web' ? 50 : 0;
-
 export function ActionSheet({ actions, onSelect }: Props) {
   const navigation = useNavigation();
   const s = useDynamicStyleSheet(ds);
@@ -27,7 +25,7 @@ export function ActionSheet({ actions, onSelect }: Props) {
     () => ({
       transform: [
         {
-          translateY: value.interpolate({ inputRange: [0, 1], outputRange: [actions.length * 46 + paddingBottom, 0] }),
+          translateY: value.interpolate({ inputRange: [0, 1], outputRange: [actions.length * 46, 0] }),
         },
       ],
     }),
@@ -50,7 +48,7 @@ export function ActionSheet({ actions, onSelect }: Props) {
         <View style={s.backdrop} />
       </TouchableWithoutFeedback>
 
-      <Animated.View style={[s.container, { paddingBottom }, sheetStyle]}>
+      <Animated.View style={[s.container, sheetStyle]}>
         {actions.map(action => (
           <TouchableOpacity key={action.id} style={s.item} onPress={() => select(action, onSelect, onBack)}>
             <Text style={[s.text, action.dangerous && s.dangerous]}>{t(action.label)}</Text>

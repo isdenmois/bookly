@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { EditableListItem } from 'modals/book-filters/components/editable-list-item';
-import { STORAGE_KEY } from 'services/i18n/language-detector.web';
+import { STORAGE_KEY } from 'services/i18n/language-detector';
 import { i18n } from 'services/i18n';
 
 const LANGUAGES = {

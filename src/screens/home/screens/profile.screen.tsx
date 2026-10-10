@@ -6,7 +6,7 @@ import { $isAuthorsEnabled } from 'entities/settings';
 import { RemoveDeletedLineItem } from 'features/profile/remove-deleted';
 import { MainRoutes, type MainScreenProps } from 'navigation/routes';
 import React, { type FC } from 'react';
-import { Platform, ScrollView, StyleSheet, type ViewStyle } from 'react-native';
+import { ScrollView, StyleSheet, type ViewStyle } from 'react-native';
 import { database, settings, t } from 'services';
 import { clearCache } from 'services/api/base/create-api';
 import { resetSettings } from 'services/settings';
@@ -24,8 +24,6 @@ export const ProfileScreen: FC<Props> = ({ navigation }) => {
     setTimeout(() => database.write(() => database.unsafeResetDatabase()), 500);
   };
 
-  const isWeb = Platform.OS === 'web';
-
   return (
     <Screen>
       <Box mt={2} alignItems='center'>
@@ -40,7 +38,6 @@ export const ProfileScreen: FC<Props> = ({ navigation }) => {
 
         <RemoveDeletedLineItem />
 
-        {isWeb && <ListItem label='Версия' value={process.env.VERSION} onPress={() => (global as any).wb.update()} />}
         {__DEV__ && <ListItem label='Очистить API Cache' onPress={clearCache} last />}
       </ScrollView>
 

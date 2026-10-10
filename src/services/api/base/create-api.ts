@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import { Platform, ToastAndroid } from 'react-native';
+import { ToastAndroid } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { ModalRoutes } from 'navigation/routes';
@@ -23,9 +23,7 @@ if (__DEV__) {
 export function clearCache() {
   cacheStore.clear();
   AsyncStorage.removeItem('DEV_API_CACHE');
-  if (Platform.OS !== 'web') {
-    ToastAndroid.show('Очищен API Cache', ToastAndroid.SHORT);
-  }
+  ToastAndroid.show('Очищен API Cache', ToastAndroid.SHORT);
 }
 
 export function removeFromCache(url: string) {

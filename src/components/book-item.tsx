@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TouchableOpacity, View, ViewStyle, ImageStyle, TextStyle, Platform } from 'react-native';
+import { Text, TouchableOpacity, View, ViewStyle, ImageStyle, TextStyle } from 'react-native';
 import withObservables from '@nozbe/with-observables';
 import { of } from 'rxjs';
 import Icon from 'react-native-vector-icons/FontAwesome5';
@@ -123,14 +123,6 @@ const ds = new DynamicStyleSheet({
     backgroundColor: dynamicColor.BookItem,
     elevation: 4,
     flex: 1,
-    ...Platform.select({
-      android: {
-        elevation: 4,
-      },
-      web: {
-        boxShadow: 'rgb(0 0 0 / 25%) 0px 1px 4px',
-      },
-    }),
   } as ViewStyle,
   details: {
     paddingLeft: 16,

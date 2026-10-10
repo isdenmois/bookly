@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Platform, ViewStyle, TextStyle } from 'react-native';
+import { ViewStyle, TextStyle } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
@@ -61,7 +61,7 @@ const BUTTON_TOP = 60;
 
 function useTransformStyle(scrollY: SharedValue<number> | undefined, s) {
   return useAnimatedStyle(() => {
-    if (Platform.OS === 'web' || !scrollY) {
+    if (!scrollY) {
       return { ...s.buttonContainer, position: 'fixed', bottom: 32 } as any;
     }
 
@@ -72,15 +72,9 @@ function useTransformStyle(scrollY: SharedValue<number> | undefined, s) {
 }
 
 const ds = new DynamicStyleSheet({
-  container: Platform.select({
-    web: {
-      padding: 16,
-      paddingBottom: 64,
-    },
-    android: {
-      padding: 16,
-    },
-  }),
+  container: {
+    padding: 16,
+  },
   buttonContainer: {
     position: 'absolute',
     bottom: 10,
@@ -92,14 +86,7 @@ const ds = new DynamicStyleSheet({
   } as ViewStyle,
   button: {
     backgroundColor: dynamicColor.SearchBackground,
-    ...Platform.select({
-      android: {
-        elevation: 3,
-      },
-      web: {
-        boxShadow: '0 1px 4px #0003',
-      },
-    }),
+    elevation: 3,
   } as ViewStyle,
   buttonText: {
     color: dynamicColor.PrimaryText,
