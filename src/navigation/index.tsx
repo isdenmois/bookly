@@ -10,6 +10,7 @@ import { syncService } from 'services';
 
 import { MainNavigator, mainScreens } from './main-navigator';
 import { AuthNavigator } from './auth-navigator';
+import { stackAnimation } from './animation';
 
 const Stack = createStackNavigator();
 
@@ -50,6 +51,7 @@ export const Root = () => {
           headerShown: false,
           cardOverlayEnabled: false,
           gestureEnabled: false,
+          animation: stackAnimation,
           animationTypeForReplace: userId ? 'push' : 'pop',
         }}
       >

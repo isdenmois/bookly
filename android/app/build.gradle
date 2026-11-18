@@ -40,6 +40,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
         versionName "${versionMajor}.${versionMinor}.${versionPatch}"
+        // Detox android module flavors (full / coreNative)
+        missingDimensionStrategy 'detox', 'full'
     }
     splits {
         abi {
@@ -86,6 +88,15 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+
+    // Detox e2e (debug builds only -- assembleAndroidTest)
+    androidTestUtil("com.linkedin.testbutler:test-butler-app:2.2.1")
+    androidTestImplementation(project(path: ":detox"))
+    // Detox pulls 2020-era androidx.test whose manifests lack android:exported
+    // (manifest merger fails with targetSdk 31+); force modern versions
+    androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

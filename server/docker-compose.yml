@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: bookly
+      POSTGRES_PASSWORD: bookly
+      POSTGRES_DB: bookly
+    ports:
+      # exposed on the host for `make test` / local psql
+      - '5433:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U bookly -d bookly']
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://bookly:bookly@db:5432/bookly?sslmode=disable
+      PORT: '8080'
+      IMPORT_TOKEN: ${IMPORT_TOKEN:-}
+      LL_HOST: ${LL_HOST:-}
+      LL_UA: ${LL_UA:-}
+    ports:
+      - '8080:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

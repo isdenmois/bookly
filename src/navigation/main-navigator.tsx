@@ -32,6 +32,7 @@ import { WorkListScreen } from 'screens/work-list/work-list.screen';
 
 import { t } from 'services';
 import { useColor } from 'types/colors';
+import { stackAnimation } from './animation';
 import { MainRoutes, ModalRoutes } from './routes';
 
 export const mainScreens = {
@@ -54,6 +55,7 @@ export function MainNavigator() {
           headerBackImage,
           headerShadowVisible: false,
           cardStyle: { flex: 1, backgroundColor: color.Background },
+          animation: stackAnimation,
         }}
       >
         <Stack.Screen name={MainRoutes.Home} component={HomeScreen} options={{ headerShown: false }} />
@@ -113,6 +115,7 @@ const modalOptions: StackNavigationOptions = {
   detachPreviousScreen: false,
   presentation: 'modal',
   headerShown: false,
+  animation: stackAnimation,
   cardStyle: {
     backgroundColor: 'transparent',
   },

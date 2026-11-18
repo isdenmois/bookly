@@ -1,39 +1,43 @@
 const express = require('express');
-const bodyParser = require('body-parser');
-// const morgan = require('morgan');
-const { syncRouter } = require('./firebase');
+
 const { fantlabRouter } = require('./fantlab');
-const { fbdbRouter } = require('./fbdb');
 const { livelibRouter } = require('./livelib');
 
-class Mockserver {
-  constructor(port) {
-    this.app = express();
-    this.server = null;
-    this.port = port || 9001;
-  }
+/**
+ * Stub server for external services only (Fantlab, LiveLib).
+ * Sync and settings are served by the real Go server (server/, port 8080) --
+ * do not stub them here. Started by e2e/global-setup.js or standalone.js.
+ */
+function createStubServer(port = 9001) {
+  const app = express();
 
-  init() {
-    this.app.use(bodyParser.urlencoded({ extended: true }));
-    this.app.use(bodyParser.json());
-    // this.app.use(morgan('combined'));
+  app.use(express.urlencoded({ extended: true }));
+  app.use(express.json());
 
-    this.app.use('/firebase', syncRouter);
-    this.app.use('/fantlab', fantlabRouter);
-    this.app.use('/fbdb', fbdbRouter);
-    this.app.use('/livelib', livelibRouter);
+  app.use('/fantlab', fantlabRouter);
+  app.use('/livelib', livelibRouter);
 
-    this.server = this.app.listen(this.port);
-    console.log('Mock server listening on port ' + this.port);
-  }
+  let server;
 
-  close() {
-    this.server.close();
-  }
+  return {
+    start: () =>
+      new Promise((resolve, reject) => {
+        server = app.listen(port, () => {
+          console.log(`[e2e] Stub server listening on port ${port}`);
+          resolve();
+        });
+        server.once('error', reject);
+      }),
+
+    stop: () =>
+      new Promise(resolve => {
+        if (!server) {
+          resolve();
+          return;
+        }
+        server.close(() => resolve());
+      }),
+  };
 }
 
-module.exports = Mockserver;
-
-if (process.env.NODE_ENV !== 'test') {
-  new Mockserver().init();
-}
+module.exports = { createStubServer };

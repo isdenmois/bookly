@@ -69,3 +69,9 @@ dist/*
 !dist/lib
 !dist/package.json
 coverage
+
+# e2e stub server pid file (managed by e2e/global-setup.js)
+e2e/.stub-server.pid
+
+# Detox test artifacts (screenshots/videos on failure)
+artifacts/

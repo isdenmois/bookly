@@ -1,10 +1,10 @@
-import { FANTLAB_URL, FANTLAB_ROOT_URL, FIREBASE_URL, LIVELIB_URL, FIREBASE_DATABASE_URL } from 'services/config';
+import { FANTLAB_URL, FANTLAB_ROOT_URL, SYNC_URL, LIVELIB_URL, SYNC_SETTINGS_URL } from 'services/config';
 
-import fetchChangesSchema from './firebase/fetch-changes';
-import pushChangesSchema from './firebase/push-changes';
-import removeDeletedSchema from './firebase/remove-deleted';
-import getSettingsSchema from './firebase/get-settings';
-import saveSettingsSchema from './firebase/save-settings';
+import fetchChangesSchema from './sync/fetch-changes';
+import pushChangesSchema from './sync/push-changes';
+import removeDeletedSchema from './sync/remove-deleted';
+import getSettingsSchema from './sync/get-settings';
+import saveSettingsSchema from './sync/save-settings';
 
 import searchBooksSchema from './fantlab/search-books';
 import bookSchema from './fantlab/book';
@@ -25,12 +25,12 @@ import lBookSchema from './livelib/book';
 import lReviewsSchema from './livelib/review-list';
 
 export class API {
-  // Firebase
-  fetchChanges = fetchChangesSchema.create(FIREBASE_URL);
-  pushChanges = pushChangesSchema.create(FIREBASE_URL);
-  removeDeleted = removeDeletedSchema.create(FIREBASE_URL);
-  getSettings = getSettingsSchema.create(FIREBASE_DATABASE_URL);
-  saveSettings = saveSettingsSchema.create(FIREBASE_DATABASE_URL);
+  // Sync
+  fetchChanges = fetchChangesSchema.create(SYNC_URL);
+  pushChanges = pushChangesSchema.create(SYNC_URL);
+  removeDeleted = removeDeletedSchema.create(SYNC_URL);
+  getSettings = getSettingsSchema.create(SYNC_SETTINGS_URL);
+  saveSettings = saveSettingsSchema.create(SYNC_SETTINGS_URL);
 
   // Fantlab
   searchBooks = searchBooksSchema.create(FANTLAB_URL);
