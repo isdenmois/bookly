@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
@@ -37,10 +38,11 @@ const (
 type API struct {
 	store       *store.Store
 	importToken string
+	backup      *backupService // nil when backup env is not configured
 }
 
-func New(s *store.Store, importToken string) *API {
-	return &API{store: s, importToken: importToken}
+func New(s *store.Store, importToken string, backup *backupService) *API {
+	return &API{store: s, importToken: importToken, backup: backup}
 }
 
 // tableChanges is the per-table pull shape; slices start empty so they
@@ -260,29 +262,33 @@ func (a *API) Import(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var backup map[string]json.RawMessage
-	if err := unmarshalUseNumber(body, &backup); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"message": "Invalid JSON"})
-		return
-	}
-
-	users := make([]store.ImportUser, 0, len(backup))
-	for userID, userRaw := range backup {
-		user, err := parseImportUser(userID, userRaw)
-		if err != nil {
-			httpError(w, r, err)
-			return
-		}
-		users = append(users, user)
-	}
-
-	userCount, recordCount, err := a.store.Import(r.Context(), users)
+	userCount, recordCount, err := a.importBackup(r.Context(), body)
 	if err != nil {
 		httpError(w, r, err)
 		return
 	}
 
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "users": userCount, "records": recordCount})
+}
+
+// importBackup parses an RTDB backup export and merges it into the store.
+// Shared by POST /api/import and POST /api/restore.
+func (a *API) importBackup(ctx context.Context, body []byte) (userCount, recordCount int, err error) {
+	var backup map[string]json.RawMessage
+	if err := unmarshalUseNumber(body, &backup); err != nil {
+		return 0, 0, errBadRequest("Invalid JSON")
+	}
+
+	users := make([]store.ImportUser, 0, len(backup))
+	for userID, userRaw := range backup {
+		user, err := parseImportUser(userID, userRaw)
+		if err != nil {
+			return 0, 0, err
+		}
+		users = append(users, user)
+	}
+
+	return a.store.Import(ctx, users)
 }
 
 func parseImportUser(userID string, userRaw json.RawMessage) (store.ImportUser, error) {

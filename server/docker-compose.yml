@@ -22,6 +22,10 @@ services:
       DATABASE_URL: postgres://bookly:bookly@db:5432/bookly?sslmode=disable
       PORT: '8080'
       IMPORT_TOKEN: ${IMPORT_TOKEN:-}
+      BACKUP_TOKEN: ${BACKUP_TOKEN:-}
+      FIREBASE_DB_URL: ${FIREBASE_DB_URL:-}
+      FIREBASE_CREDENTIALS: ${FIREBASE_CREDENTIALS:-}
+      BACKUP_KEEP: ${BACKUP_KEEP:-7}
       LL_HOST: ${LL_HOST:-}
       LL_UA: ${LL_UA:-}
     ports:

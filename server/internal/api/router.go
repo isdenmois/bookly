@@ -4,10 +4,13 @@
 package api
 
 import (
+	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 
+	"bookly-server/internal/firebase"
 	"bookly-server/internal/store"
 )
 
@@ -18,6 +21,20 @@ type Options struct {
 	// disables it.
 	LLHost string
 	LLUA   string
+
+	// BackupToken, FirebaseDBURL and FirebaseCredentials (base64 service
+	// account JSON) enable POST/GET /api/backup and POST /api/restore. When
+	// any is empty the endpoints answer 503.
+	BackupToken         string
+	FirebaseDBURL       string
+	FirebaseCredentials string
+	// BackupKeep is how many snapshots to retain after a backup. 0 keeps all.
+	BackupKeep int
+
+	// firebaseClient and now are test seams; production builds them from the
+	// fields above.
+	firebaseClient *firebase.Client
+	now            func() time.Time
 }
 
 // Router assembles the full HTTP surface:
@@ -26,11 +43,28 @@ type Options struct {
 //	POST /api/sync/{userId}          push changes
 //	POST /api/remove-deleted/{userId} tombstone purge
 //	POST /api/import                 RTDB backup import (guarded)
+//	POST /api/backup                 dump to Firebase (guarded)
+//	GET  /api/backup                 list Firebase snapshots (guarded)
+//	POST /api/restore                merge a Firebase snapshot (guarded)
 //	ANY  /api/livelib/*              LiveLib reverse proxy
 //	GET  /{userId}/settings.json     RTDB REST emulation
 //	PUT  /{userId}/settings.json     RTDB REST emulation
 func Router(s *store.Store, opts Options) (http.Handler, error) {
-	a := New(s, opts.ImportToken)
+	backup, err := newBackupService(opts)
+	if err != nil {
+		return nil, fmt.Errorf("backup: %w", err)
+	}
+
+	a := New(s, opts.ImportToken, backup)
+
+	var livelib http.Handler
+	if opts.LLHost != "" {
+		proxy, err := NewLivelibProxy(opts.LLHost, opts.LLUA)
+		if err != nil {
+			return nil, fmt.Errorf("livelib proxy: %w", err)
+		}
+		livelib = proxy
+	}
 
 	r := chi.NewRouter()
 	r.Use(CORS)
@@ -40,13 +74,12 @@ func Router(s *store.Store, opts Options) (http.Handler, error) {
 		r.Post("/sync/{userId}", a.Push)
 		r.Post("/remove-deleted/{userId}", a.RemoveDeleted)
 		r.Post("/import", a.Import)
+		r.Get("/backup", a.ListBackups)
+		r.Post("/backup", a.CreateBackup)
+		r.Post("/restore", a.Restore)
 
-		if opts.LLHost != "" {
-			proxy, err := NewLivelibProxy(opts.LLHost, opts.LLUA)
-			if err != nil {
-				return
-			}
-			r.Handle("/livelib/*", proxy)
+		if livelib != nil {
+			r.Handle("/livelib/*", livelib)
 		}
 	})
 

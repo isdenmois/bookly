@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"time"
 
 	"bookly-server/internal/api"
@@ -29,9 +30,13 @@ func main() {
 	}
 
 	handler, err := api.Router(st, api.Options{
-		ImportToken: os.Getenv("IMPORT_TOKEN"),
-		LLHost:      os.Getenv("LL_HOST"),
-		LLUA:        os.Getenv("LL_UA"),
+		ImportToken:         os.Getenv("IMPORT_TOKEN"),
+		BackupToken:         os.Getenv("BACKUP_TOKEN"),
+		FirebaseDBURL:       os.Getenv("FIREBASE_DB_URL"),
+		FirebaseCredentials: os.Getenv("FIREBASE_CREDENTIALS"),
+		BackupKeep:          backupKeep(),
+		LLHost:              os.Getenv("LL_HOST"),
+		LLUA:                os.Getenv("LL_UA"),
 	})
 	if err != nil {
 		log.Fatalf("router: %v", err)
@@ -72,4 +77,21 @@ func getenv(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+// backupKeep reads BACKUP_KEEP: unset, invalid or negative means the default
+// 7; an explicit 0 means keep every snapshot.
+func backupKeep() int {
+	const defaultKeep = 7
+
+	raw := os.Getenv("BACKUP_KEEP")
+	if raw == "" {
+		return defaultKeep
+	}
+
+	n, err := strconv.Atoi(raw)
+	if err != nil || n < 0 {
+		return defaultKeep
+	}
+	return n
 }

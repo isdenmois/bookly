@@ -42,7 +42,13 @@ func testStore(t *testing.T) *store.Store {
 func testServer(t *testing.T, importToken string) *httptest.Server {
 	t.Helper()
 
-	handler, err := Router(testStore(t), Options{ImportToken: importToken})
+	return testServerWithOptions(t, Options{ImportToken: importToken})
+}
+
+func testServerWithOptions(t *testing.T, opts Options) *httptest.Server {
+	t.Helper()
+
+	handler, err := Router(testStore(t), opts)
 	if err != nil {
 		t.Fatalf("router: %v", err)
 	}
