@@ -51,7 +51,8 @@ export const YearStatisticsTile: FC = () => {
 function renderMonth(month: Month, max: number) {
   const progress = (100 * month.count) / max;
   const quarter = month.id && month.id % 3 === 0;
-  const margin = quarter ? 4 : month.id ? 2 : 0;
+  // Old Restyle spacing steps: 4 -> 32 px (quarter gap), 2 -> 16 px (month gap).
+  const margin = quarter ? 32 : month.id ? 16 : 0;
 
   return (
     <View key={month.id} style={{ marginRight: margin }}>

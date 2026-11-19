@@ -18,15 +18,15 @@ export const EmptyBook = () => {
 
   return (
     <View style={styles.container}>
-      <Icon name='bookmark' size={36} color='textMuted' />
+      <Icon name='bookmark' size={36} color='textOnImage' />
 
       {!wishBooksCount && (
-        <Text color='textMuted' style={styles.message}>
+        <Text color='textOnImage' style={styles.message}>
           {t('home.empty.no-books')}
         </Text>
       )}
       {!!wishBooksCount && (
-        <Text color='textMuted' style={styles.message}>
+        <Text color='textOnImage' style={styles.message}>
           {t('home.empty.choose')}
         </Text>
       )}

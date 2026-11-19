@@ -44,7 +44,8 @@ export const ScreenHeader = memo((props: Props) => {
     return (
       <SearchBar
         autoFocus
-        style={[styles.searchHeader, { marginTop: insets.top }]}
+        // margins in `searchHeader` are replaced by the inset, so add the old top gap back
+        style={[styles.searchHeader, { marginTop: insets.top + 5 }]}
         value={query}
         placeholder={t('common.search-by-title')}
         onChange={setQuery}
@@ -56,7 +57,8 @@ export const ScreenHeader = memo((props: Props) => {
   }
 
   return (
-    <View style={[styles.header, { paddingTop: insets.top }]}>
+    // paddingTop in `header` is replaced by the inset, so add the old top gap back
+    <View style={[styles.header, { paddingTop: insets.top + 5 }]}>
       <TouchIcon
         name='arrow-left'
         size={18}

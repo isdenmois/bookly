@@ -7,7 +7,9 @@ interface Props {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Pads its children by the status-bar inset; safe for class components. */
+/** Pads its children by the status-bar inset; safe for class components.
+ * Note: the inset replaces any `paddingTop` in `style` — put extra top spacing
+ * on the first child (margin) instead. */
 export function SafeAreaTop({ children, style }: Props) {
   const insets = useSafeAreaInsets();
 

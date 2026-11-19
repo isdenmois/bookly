@@ -26,7 +26,8 @@ export const BookDetailsHeader = memo<Props>(({ bookId, testID, children }) => {
   const goToHome = () => getNavigation().popToTop();
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    // paddingTop in `container` is replaced by the inset, so add the old top gap back
+    <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
       <TouchIcon
         style={styles.icon}
         paddingHorizontal={15}

@@ -29,6 +29,7 @@ export class HomeSearchScreen extends React.Component<any, State> {
     return (
       <SafeAreaTop style={styles.container}>
         <SearchBar
+          style={styles.search}
           placeholder={t('home.search')}
           value={query}
           actionIcon='barcode'
@@ -142,7 +143,11 @@ function isISBN(query: string) {
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 16,
-    paddingTop: 16,
+  },
+  // SafeAreaTop appends `paddingTop: insets.top` to the container, so the pre-migration
+  // top gap (old `pt={2}`) must live below the inset, not inside the container style.
+  search: {
+    marginTop: 16,
   },
   tags: {
     flexDirection: 'row',
