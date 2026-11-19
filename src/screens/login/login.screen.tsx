@@ -1,27 +1,31 @@
 import React from 'react';
-import { ActivityIndicator, View, Button, KeyboardAvoidingView, ViewStyle, TextStyle } from 'react-native';
-import { TextL, ListItem } from 'components';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { dynamicColor, useSColor } from 'types/colors';
+import { View, KeyboardAvoidingView } from 'react-native';
+import { Button, Icon, ListItem } from 'components';
+import { Text } from 'components/text';
+import { ActivityIndicator } from 'components/activity-indicator';
+import { StyleSheet } from 'react-native-unistyles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { loginPalette } from 'styles';
 
 import { LoginTriangles } from './login-triangles';
 import { useLoginStore } from './login.store';
-import { DynamicStyleSheet } from 'utils/dynamic';
 
 export function LoginScreen() {
   const { login, setLogin, submit, submitting } = useLoginStore();
-  const { s, color } = useSColor(ds);
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={s.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <LoginTriangles />
 
-      <KeyboardAvoidingView style={s.cardContainer} behavior='padding' enabled>
+      <KeyboardAvoidingView style={styles.cardContainer} behavior='padding' enabled>
         <View>
-          <TextL style={s.headerTitle}>Вход в аккаунт</TextL>
+          <Text variant='heading' color='textInverse' style={styles.headerTitle}>
+            Вход в аккаунт
+          </Text>
         </View>
 
-        <View style={s.card}>
+        <View style={styles.card}>
           <ListItem
             testID='loginField'
             autoCapitalize='none'
@@ -30,43 +34,39 @@ export function LoginScreen() {
             value={login}
             onChange={setLogin}
             onSubmit={submit}
-            icon={<Icon name='user' size={18} color={color.PrimaryText} />}
+            icon={<Icon name='user' size={18} color='textPrimary' />}
           />
 
-          {submitting && <ActivityIndicator size='large' color={color.Primary} />}
+          {submitting && <ActivityIndicator size='large' />}
 
-          {!submitting && <Button testID='submitButton' title='Войти' disabled={!login} onPress={submit} />}
+          {!submitting && <Button testID='submitButton' label='Войти' disabled={!login} onPress={submit} />}
         </View>
       </KeyboardAvoidingView>
     </View>
   );
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
-    backgroundColor: '#b8e6e3',
+    backgroundColor: loginPalette.mint,
     flex: 1,
     overflow: 'hidden',
-  } as ViewStyle,
+  },
   cardContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  } as ViewStyle,
+  },
   card: {
-    backgroundColor: dynamicColor.Background,
+    backgroundColor: theme.colors.background,
     marginHorizontal: 20,
     marginTop: 10,
     paddingHorizontal: 20,
     paddingBottom: 20,
     borderRadius: 5,
     width: 300,
-  } as ViewStyle,
-  header: {
-    marginBottom: 20,
-  } as ViewStyle,
+  },
   headerTitle: {
     textAlign: 'center',
-    color: 'white',
-  } as TextStyle,
-});
+  },
+}));

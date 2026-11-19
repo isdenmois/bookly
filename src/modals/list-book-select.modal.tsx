@@ -1,18 +1,15 @@
 import React from 'react';
 import _ from 'lodash';
-import { Text, TouchableOpacity, ViewStyle } from 'react-native';
+import { Text, TouchableOpacity } from 'react-native';
 import { Q } from '@nozbe/watermelondb';
-
-import { dynamicColor, boldText } from 'types/colors';
 import { Dialog } from 'components';
-
 import { BookSelectHeader } from './book-select/components/header';
 import { BookList } from './book-select/components/book-list';
 import { t, database } from 'services';
-import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
 import ListBook, { prepareAddBooks, prepareRemoveBooks } from 'store/list-book';
 import { dbAction } from 'services/db';
 import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
+import { StyleSheet } from 'react-native-unistyles';
 
 type Props = ModalScreenProps<ModalRoutes.ListBookSelect>;
 
@@ -23,22 +20,22 @@ interface State {
 }
 
 export class ListBookSelectModal extends React.Component<Props, State> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
-
   state: State = { search: '', selected: new Set(), initialSelected: [] };
 
   render() {
     const { search, selected } = this.state;
-    const s = ds[this.context];
 
     return (
-      <Dialog testID='bookSelectModal' modalStyle={s.borderRadius}>
+      <Dialog testID='bookSelectModal' modalStyle={styles.borderRadius}>
         <BookSelectHeader search={this.state.search} onChange={this.setSearch} />
         <BookList search={search} selected={selected} onSelect={this.selectBook} onUnselect={this.unSelectBook} />
 
-        <TouchableOpacity style={[s.button, s.borderRadius]} onPress={this.setBookSelected} testID='doSelectBook'>
-          <Text style={s.text}>{t('button.apply')}</Text>
+        <TouchableOpacity
+          style={[styles.button, styles.borderRadius]}
+          onPress={this.setBookSelected}
+          testID='doSelectBook'
+        >
+          <Text style={styles.text}>{t('button.apply')}</Text>
         </TouchableOpacity>
       </Dialog>
     );
@@ -86,20 +83,20 @@ export class ListBookSelectModal extends React.Component<Props, State> {
   };
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   borderRadius: {
     borderBottomLeftRadius: 10,
     borderBottomRightRadius: 10,
     overflow: 'hidden',
-  } as ViewStyle,
+  },
   button: {
     paddingVertical: 20,
-    backgroundColor: dynamicColor.Primary,
-  } as ViewStyle,
+    backgroundColor: theme.colors.primary,
+  },
   text: {
-    color: dynamicColor.PrimaryTextInverse,
+    color: theme.colors.textInverse,
     fontSize: 18,
     textAlign: 'center',
-    ...boldText,
-  } as ViewStyle,
-});
+    fontFamily: theme.fonts.medium,
+  },
+}));

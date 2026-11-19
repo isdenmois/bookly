@@ -1,12 +1,11 @@
 import React, { useMemo, FC } from 'react';
-import { Text, TextInput, TouchableOpacity, TextStyle, ViewStyle, View } from 'react-native';
+import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import _ from 'lodash';
-import Icon from 'react-native-vector-icons/FontAwesome5';
+import { Icon } from 'components/icon';
 import Book from 'store/book';
 import { BookExtended } from 'types/book-extended';
-import { dynamicColor, useSColor } from 'types/colors';
 import { t } from 'services';
-import { DynamicStyleSheet } from 'utils/dynamic';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   book: Book & BookExtended;
@@ -20,12 +19,11 @@ const TITLE_SEPARATOR = /\s*;\s*/g;
 export const TitleEdit: FC<Props> = ({ book, title, onTitleChange, onSubmit }) => {
   const titles: string[] = useMemo(() => getTitles(book.otherTitles, book.title, book.originalTitle), []);
   const isLiveLib = book.id.startsWith('l_');
-  const { s, color } = useSColor(ds);
 
   return (
     <View>
       <TextInput
-        style={s.input}
+        style={styles.input}
         value={title}
         returnKeyType='done'
         placeholder={t('modal.enter-title')}
@@ -35,9 +33,9 @@ export const TitleEdit: FC<Props> = ({ book, title, onTitleChange, onSubmit }) =
 
       {!isLiveLib &&
         titles.map(title => (
-          <TouchableOpacity key={title} style={s.line} onPress={() => onTitleChange(title)}>
-            <Icon name='chevron-right' size={14} color={color.PrimaryText} />
-            <Text style={s.text}>{title}</Text>
+          <TouchableOpacity key={title} style={styles.line} onPress={() => onTitleChange(title)}>
+            <Icon name='chevron-right' size={14} color='textPrimary' />
+            <Text style={styles.text}>{title}</Text>
           </TouchableOpacity>
         ))}
     </View>
@@ -54,23 +52,23 @@ function getTitles(otherTitles: string, title: string, originalTitle: string) {
   return _.uniq(allTitles);
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   input: {
     fontSize: 18,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     paddingHorizontal: 0,
     paddingVertical: 10,
     margin: 0,
-  } as TextStyle,
+  },
   line: {
     flexDirection: 'row',
     paddingVertical: 10,
     alignItems: 'center',
-  } as ViewStyle,
+  },
   text: {
     fontSize: 14,
     lineHeight: 16,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     marginLeft: 10,
-  } as TextStyle,
-});
+  },
+}));

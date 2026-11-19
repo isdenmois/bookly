@@ -1,10 +1,7 @@
-import { composeRestyleFunctions, createVariant, spacing, useRestyle, type VariantProps } from '@shopify/restyle';
-import { TextM } from 'components/text';
-import { type TextStyle, TouchableOpacity, View, type ViewStyle } from 'react-native';
-import classnames from 'rn-classnames';
-import { boldText, dynamicColor } from 'types/colors';
-import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
-import { Text, type Theme, TouchableBox, theme } from './theme';
+import React from 'react';
+import { StyleSheet } from 'react-native-unistyles';
+import { TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Text } from 'components/text';
 
 interface Props {
   label: string;
@@ -20,89 +17,64 @@ interface Props {
 }
 
 export function Button(props: Props) {
-  const s = useDynamicValue(ds);
-  const cn = classnames(s);
   const { icon, label, thin, disabled, bordered, textStyle } = props;
-  const viewStyles = [...cn('container', { thin, disabled, bordered })].concat(props.style);
-  const textStyles = [s.text, ...cn(icon && { icon: !thin, iconThin: thin }, { inversed: bordered }), textStyle];
   const Component: any = disabled ? View : TouchableOpacity;
 
   return (
-    <Component testID={props.testID} onPress={!disabled && props.onPress} style={viewStyles}>
-      {!!icon && icon}
-      <TextM style={textStyles} testID={props.textTestID}>
+    <Component
+      testID={props.testID}
+      {...(!disabled ? { onPress: props.onPress } : { accessibilityState: { disabled: true } })}
+      style={[
+        styles.container,
+        thin && styles.thin,
+        disabled && styles.disabled,
+        bordered && styles.bordered,
+        props.style,
+      ]}
+    >
+      {!!icon && <View style={thin ? styles.iconThin : styles.icon}>{icon}</View>}
+      <Text
+        variant='button'
+        color={bordered ? 'primary' : 'primaryContrast'}
+        style={[styles.text, textStyle]}
+        testID={props.textTestID}
+      >
         {label}
-      </TextM>
+      </Text>
     </Component>
   );
 }
 
-type Props2 = VariantProps<Theme, 'buttonVariants'> & {
-  mt?: number;
-  label: string;
-  icon?: any;
-  disabled?: boolean;
-  textStyle?: TextStyle;
-  testID?: string;
-  textTestID?: string;
-  onPress?: () => void;
-};
-
-const buttonVariant = createVariant({ themeKey: 'buttonVariants' });
-const restyleFunctions = composeRestyleFunctions([buttonVariant, spacing]) as any;
-
-export function Button2({ icon, label, onPress, disabled, testID, textTestID, variant = 'primary', ...rest }: Props2) {
-  const buttonProps = useRestyle(restyleFunctions, { variant, ...rest });
-
-  const textVariant = 'button_' + variant;
-
-  return (
-    <TouchableBox testID={testID} {...buttonProps} onPress={!disabled && onPress}>
-      {!!icon && icon}
-
-      <Text variant={textVariant} testID={textTestID}>
-        {label}
-      </Text>
-    </TouchableBox>
-  );
-}
-
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     flexDirection: 'row',
-    backgroundColor: dynamicColor.Primary,
+    backgroundColor: theme.colors.primary,
     paddingHorizontal: 25,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: theme.radii.lg,
     alignItems: 'center',
     justifyContent: 'center',
-  } as ViewStyle,
+  },
   icon: {
-    marginLeft: 10,
-  } as ViewStyle,
+    marginRight: 10,
+  },
   iconThin: {
-    marginLeft: 6,
-  } as ViewStyle,
+    marginRight: 6,
+  },
   thin: {
-    paddingVertical: theme.spacing[1],
-    paddingHorizontal: theme.spacing[3],
-    borderRadius: 15,
-  } as ViewStyle,
+    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing['2xl'],
+    borderRadius: theme.radii.md,
+  },
   disabled: {
     opacity: 0.4,
-  } as ViewStyle,
+  },
   bordered: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: dynamicColor.Primary,
-  } as ViewStyle,
+    borderColor: theme.colors.primary,
+  },
   text: {
-    color: dynamicColor.PrimaryTextInverse,
     textAlign: 'center',
-    lineHeight: 19,
-    ...boldText,
-  } as TextStyle,
-  inversed: {
-    color: dynamicColor.Primary,
-  } as TextStyle,
-});
+  },
+}));

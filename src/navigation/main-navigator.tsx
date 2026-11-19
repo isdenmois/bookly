@@ -1,4 +1,5 @@
 import { createStackNavigator, type StackNavigationOptions } from '@react-navigation/stack';
+import { useUnistyles } from 'react-native-unistyles';
 import { headerBackImage } from 'components/screen-header';
 import { BookActionsModal } from 'modals/book-actions';
 import { BookEditorModal } from 'modals/book-editor/book-editor.modal';
@@ -29,9 +30,7 @@ import { SettingsScreen } from 'screens/settings/settings.screen';
 import { StatScreen } from 'screens/stat/stat.screen';
 import { TopRateScreen } from 'screens/top-rate/top-rate.screen';
 import { WorkListScreen } from 'screens/work-list/work-list.screen';
-
 import { t } from 'services';
-import { useColor } from 'types/colors';
 import { stackAnimation } from './animation';
 import { MainRoutes, ModalRoutes } from './routes';
 
@@ -45,16 +44,16 @@ export const mainScreens = {
 const Stack = createStackNavigator();
 
 export function MainNavigator() {
-  const color = useColor();
+  const { theme } = useUnistyles();
 
   return (
     <Stack.Navigator id='main'>
       <Stack.Group
         screenOptions={{
-          headerTintColor: color.PrimaryText,
+          headerTintColor: theme.colors.textPrimary,
           headerBackImage,
           headerShadowVisible: false,
-          cardStyle: { flex: 1, backgroundColor: color.Background },
+          cardStyle: { flex: 1, backgroundColor: theme.colors.background },
           animation: stackAnimation,
         }}
       >

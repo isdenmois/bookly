@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
-import { ViewStyle, StyleSheet } from 'react-native';
 import { Checkbox, ListItem } from 'components';
 import { Setting } from 'services/settings';
 import { settings, useSetting } from 'services/settings';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   title: string;
@@ -14,17 +14,17 @@ export function SettingsParamToggler({ title, param }: Props) {
   const toggle = useCallback(() => settings.set(param, !settings[param]), []);
 
   return (
-    <ListItem style={s.container} rowStyle={s.row} label={title} onPress={toggle}>
+    <ListItem style={styles.container} rowStyle={styles.row} label={title} onPress={toggle}>
       <Checkbox value={value} onValueChange={toggle} />
     </ListItem>
   );
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     width: 'auto',
-  } as ViewStyle,
+  },
   row: {
     justifyContent: 'space-between',
-  } as ViewStyle,
+  },
 });

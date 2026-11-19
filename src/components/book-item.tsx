@@ -1,17 +1,15 @@
 import React from 'react';
-import { Text, TouchableOpacity, View, ViewStyle, ImageStyle, TextStyle } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import withObservables from '@nozbe/with-observables';
 import { of } from 'rxjs';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
-
-import { getColor, dynamicColor } from 'types/colors';
+import { Icon } from 'components/icon';
 import { getNavigation, openModal } from 'services';
 import { Thumbnail } from 'components/thumbnail';
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
 import Book, { BookData } from 'store/book';
 import { formatDate } from 'utils/date';
 import { MainRoutes, ModalRoutes } from 'navigation/routes';
+import { StyleSheet } from 'react-native-unistyles';
 
 const NEXT_STATUSES = {
   [BOOK_STATUSES.WISH]: BOOK_STATUSES.NOW,
@@ -26,10 +24,10 @@ const STATUS_ICONS = {
 };
 
 const STATUS_COLORS = {
-  bookmark: 'Primary',
-  flag: 'Secondary',
-  star: 'Secondary',
-};
+  bookmark: 'primary',
+  flag: 'accent',
+  star: 'accent',
+} as const;
 
 interface Props {
   book: Book;
@@ -45,9 +43,6 @@ export const withBook: Function = withObservables(['book'], ({ book }: Props) =>
 
 @withBook
 export class BookItem extends React.Component<Props> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
-
   get nextStatus() {
     if (this.props.nextStatus) {
       return this.props.nextStatus;
@@ -61,33 +56,35 @@ export class BookItem extends React.Component<Props> {
     const nextStatus = this.nextStatus;
     const statusIcon = book.status === BOOK_STATUSES.READ ? 'star' : STATUS_ICONS[nextStatus];
     const cache = this.props.cacheThumbnail;
-    const s = ds[this.context];
-    const color = getColor(this.context);
-    const statusColor = color[STATUS_COLORS[statusIcon]];
+    const statusColor = STATUS_COLORS[statusIcon as keyof typeof STATUS_COLORS];
     const isSolid = book.status === BOOK_STATUSES.WISH;
 
     return (
       <TouchableOpacity
-        style={s.row}
+        style={styles.row}
         onPress={this.openBook}
         onLongPress={this.openBookActions}
         testID={`bookItem${book.id}`}
       >
-        <Thumbnail cache={cache} style={s.image} width={65} height={100} title={book.title} url={book.thumbnail} />
+        <Thumbnail cache={cache} style={styles.image} width={65} height={100} title={book.title} url={book.thumbnail} />
 
-        <View style={s.details}>
-          <Text style={s.title} numberOfLines={2}>
+        <View style={styles.details}>
+          <Text style={styles.title} numberOfLines={2}>
             {book.title}
           </Text>
-          <Text style={s.author}>{book.author}</Text>
+          <Text style={styles.author}>{book.author}</Text>
         </View>
 
-        <TouchableOpacity style={s.status} onPress={this.openChangeStatusModal} testID={`changeStatusButton${book.id}`}>
-          <View style={s.icon}>
+        <TouchableOpacity
+          style={styles.status}
+          onPress={this.openChangeStatusModal}
+          testID={`changeStatusButton${book.id}`}
+        >
+          <View style={styles.icon}>
             <Icon name={statusIcon} size={20} color={statusColor} solid={isSolid} />
-            {book.status === BOOK_STATUSES.READ && <Text style={s.iconText}>{book.rating}</Text>}
+            {book.status === BOOK_STATUSES.READ && <Text style={styles.iconText}>{book.rating}</Text>}
           </View>
-          {book.status === BOOK_STATUSES.READ && <Text style={s.date}>{formatDate(book.date)}</Text>}
+          {book.status === BOOK_STATUSES.READ && <Text style={styles.date}>{formatDate(book.date)}</Text>}
         </TouchableOpacity>
       </TouchableOpacity>
     );
@@ -110,51 +107,51 @@ export class BookItem extends React.Component<Props> {
     openModal(ModalRoutes.ChangeStatus, { book, status });
   };
 }
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   image: {
     borderTopLeftRadius: 5,
     borderBottomLeftRadius: 5,
-  } as ImageStyle,
+  },
   row: {
     marginTop: 15,
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 5,
-    backgroundColor: dynamicColor.BookItem,
+    backgroundColor: theme.colors.surface,
     elevation: 4,
     flex: 1,
-  } as ViewStyle,
+  },
   details: {
     paddingLeft: 16,
     paddingVertical: 16,
     flex: 1,
-  } as ViewStyle,
+  },
   status: {
     paddingHorizontal: 15,
     justifyContent: 'center',
-  } as ViewStyle,
+  },
   icon: {
     borderRadius: 10,
     flexDirection: 'row',
     paddingHorizontal: 5,
     paddingVertical: 5,
-    backgroundColor: dynamicColor.BookItem,
-  } as ViewStyle,
+    backgroundColor: theme.colors.surface,
+  },
   iconText: {
     fontSize: 16,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     marginLeft: 5,
-  } as TextStyle,
+  },
   title: {
     fontSize: 16,
-    color: dynamicColor.PrimaryText,
-  } as TextStyle,
+    color: theme.colors.textPrimary,
+  },
   author: {
     fontSize: 12,
-    color: dynamicColor.SecondaryText,
-  } as TextStyle,
+    color: theme.colors.textSecondary,
+  },
   date: {
     fontSize: 10,
-    color: dynamicColor.SecondaryText,
-  } as TextStyle,
-});
+    color: theme.colors.textSecondary,
+  },
+}));

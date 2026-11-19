@@ -1,11 +1,12 @@
 import React from 'react';
+import { View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 import { useStore } from '@nanostores/react';
 
 import { Tile } from 'shared/ui';
 import { $readBooksByChallenge, BookThumbnail } from 'entities/book';
 
 import { RecyclerList } from 'components/recycler-list';
-import { Box } from 'components/theme';
 import { t } from 'services';
 import Book from 'store/book';
 
@@ -13,9 +14,9 @@ export function ReadBooksTile() {
   const books = useStore($readBooksByChallenge);
 
   return (
-    <Box flexDirection='row'>
+    <View style={styles.row}>
       <Tile title={t('home.read-this-year')}>
-        <Box mt={2} height={144}>
+        <View style={styles.list}>
           <RecyclerList
             data={books}
             itemHeight={144}
@@ -24,10 +25,20 @@ export function ReadBooksTile() {
             isHorizontal
             showsHorizontalScrollIndicator={false}
           />
-        </Box>
+        </View>
       </Tile>
-    </Box>
+    </View>
   );
 }
 
 const renderBook = (type, book: Book) => <BookThumbnail book={book} title='date' />;
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+  },
+  list: {
+    marginTop: 16,
+    height: 144,
+  },
+});

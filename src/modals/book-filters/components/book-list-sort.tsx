@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
 import _ from 'lodash';
-import { useColor } from 'types/colors';
 import { TouchIcon } from 'components';
 import { EditableListItem } from './editable-list-item';
 import { useFormState } from '../book-filters.form';
@@ -22,8 +21,6 @@ interface Props {
 }
 
 export function BookListSort({ title, fields, value, onChange }: Props) {
-  const color = useColor();
-
   const toggleDesc = useCallback(() => {
     onChange({ field: value.field, desc: !value.desc });
   }, [value]);
@@ -44,7 +41,7 @@ export function BookListSort({ title, fields, value, onChange }: Props) {
         paddingVertical={15}
         paddingLeft={15}
         size={18}
-        color={color.PrimaryText}
+        color='textPrimary'
         onPress={toggleDesc}
       />
     </EditableListItem>

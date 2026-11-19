@@ -1,28 +1,37 @@
 import React from 'react';
-import { StyleSheet, Text, View, ViewStyle, TextStyle } from 'react-native';
+import { Text, View, ViewStyle, StyleProp } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+import { avatarPalette } from 'styles/themes';
 
 const CHARS_ONLY = /[a-zA-Zа-яА-Я ]+/g;
 const WORDS_SPLIT_REGEX = /[\s"\-',+]+/;
 
-export function Avatar({ style, width, height, title }) {
+interface Props {
+  style?: StyleProp<ViewStyle>;
+  width?: number;
+  height?: number;
+  title?: string;
+}
+
+export function Avatar({ style, width, height, title }: Props) {
   return (
-    <View style={[s.container, { width, height }, style, { backgroundColor: getAvatarBgColor(title) }]}>
-      <Text style={s.text}>{getAvatarInitials(title)}</Text>
+    <View style={[styles.container, { width, height }, style, { backgroundColor: getAvatarBgColor(title) }]}>
+      <Text style={styles.text}>{getAvatarInitials(title)}</Text>
     </View>
   );
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create(theme => ({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-  } as ViewStyle,
+  },
   text: {
-    color: 'white',
+    color: theme.colors.textInverse,
     fontWeight: 'bold',
     fontSize: 24,
-  } as TextStyle,
-});
+  },
+}));
 
 export function getAvatarInitials(name: string): string {
   if (name) {
@@ -50,31 +59,16 @@ export function getAvatarInitials(name: string): string {
   return '';
 }
 
-const avatarBgColors = [
-  '#EF5350',
-  '#EC407A',
-  '#AB47BC',
-  '#7E57C2',
-  '#42A5F5',
-  '#26A69A',
-  '#66BB6A',
-  '#D4E157',
-  '#FFCA28',
-  '#FF7043',
-  '#8D6E63',
-  '#BDBDBD',
-];
-
 export function getAvatarBgColor(name: string): string {
   if (name) {
-    return avatarBgColors[
+    return avatarPalette[
       name
         .split(' ')
         .filter(value => value !== '')
         .map(x => x.charCodeAt(0))
-        .reduce((prev, cur) => prev + cur, 0) % avatarBgColors.length
+        .reduce((prev, cur) => prev + cur, 0) % avatarPalette.length
     ];
   }
 
-  return avatarBgColors[Math.floor(Math.random() * avatarBgColors.length)];
+  return avatarPalette[Math.floor(Math.random() * avatarPalette.length)];
 }

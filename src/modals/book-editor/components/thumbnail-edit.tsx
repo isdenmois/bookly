@@ -1,9 +1,10 @@
 import React, { FC } from 'react';
-import { StyleSheet, View, ViewStyle } from 'react-native';
+import { View } from 'react-native';
 import { Thumbnail } from 'components';
 import Book from 'store/book';
 import { BookExtended } from 'types/book-extended';
 import { ThumbnailList } from 'modals/book-editor/components/thumbnail-list';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   book: Book & BookExtended;
@@ -16,7 +17,7 @@ export const ThumbnailEdit: FC<Props> = ({ book, thumbnail, onThumbnailChange })
 
   return (
     <View>
-      <View style={s.thumbnail}>
+      <View style={styles.thumbnail}>
         <Thumbnail auto='height' width={150} height={200} url={thumbnail} title={book.title} />
       </View>
 
@@ -25,9 +26,9 @@ export const ThumbnailEdit: FC<Props> = ({ book, thumbnail, onThumbnailChange })
   );
 };
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   thumbnail: {
     justifyContent: 'center',
     flexDirection: 'row',
-  } as ViewStyle,
+  },
 });

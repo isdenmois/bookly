@@ -1,9 +1,9 @@
 import React from 'react';
 import { times } from 'rambdax';
-import { View, StyleSheet, ViewStyle, TextStyle } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { color } from 'types/colors';
-import { TextM } from 'components/text';
+import { View, TextStyle } from 'react-native';
+import { Icon } from 'components/icon';
+import { Text } from 'components/text';
+import { StyleSheet } from 'react-native-unistyles';
 
 const SIZE = 10;
 
@@ -20,19 +20,25 @@ export class Rating extends React.PureComponent<RatingProps> {
   static defaultProps: Partial<RatingProps> = { size: SIZE, starSize: 12 };
 
   renderStars = times(index => (
-    <Icon key={index} size={this.props.starSize} style={s.star} solid={this.isSolid(index)} name={this.value(index)} />
+    <Icon
+      key={index}
+      size={this.props.starSize}
+      style={styles.star}
+      solid={this.isSolid(index)}
+      name={this.value(index)}
+    />
   ));
 
   render() {
     const { value, size, scale } = this.props;
 
     return (
-      <View style={s.container}>
+      <View style={styles.container}>
         {this.renderStars(scale || size)}
 
-        <TextM style={[s.text, this.props.textStyle]}>
+        <Text variant='body' style={[styles.text, this.props.textStyle]}>
           {value} / {size}
-        </TextM>
+        </Text>
       </View>
     );
   }
@@ -56,15 +62,15 @@ export class Rating extends React.PureComponent<RatingProps> {
   }
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create(theme => ({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-  } as ViewStyle,
+  },
   star: {
-    color: color.Stars,
-  } as TextStyle,
+    color: theme.colors.star,
+  },
   text: {
     marginLeft: 10,
-  } as TextStyle,
-});
+  },
+}));

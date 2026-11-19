@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
-import { StyleSheet, View, ViewStyle } from 'react-native';
+import { View } from 'react-native';
 import { Where } from '@nozbe/watermelondb/QueryDescription';
-
 import { Screen } from 'components';
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
 import { BookSort, BookFilters } from 'types/book-filters';
@@ -11,6 +10,7 @@ import { MainRoutes, MainScreenProps, ModalRoutes } from 'navigation/routes';
 import { openModal } from 'services';
 import { headerRightButton } from 'components/screen-header';
 import { BookSelector } from './book-selector';
+import { StyleSheet } from 'react-native-unistyles';
 
 type Props = MainScreenProps<MainRoutes.BookSelect>;
 
@@ -37,8 +37,8 @@ export class BookSelectScreen extends Component<Props> {
 
   render() {
     return (
-      <Screen>
-        <View style={s.filters}>
+      <Screen safeBottom>
+        <View style={styles.filters}>
           <BookListFilters filters={this.state.filters} onChange={this.setFilters} />
         </View>
 
@@ -57,9 +57,9 @@ export class BookSelectScreen extends Component<Props> {
     });
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   filters: {
     marginTop: 20,
     paddingHorizontal: 20,
-  } as ViewStyle,
+  },
 });

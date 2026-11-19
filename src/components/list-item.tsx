@@ -1,9 +1,7 @@
 import React, { ReactNode } from 'react';
-import { Text, TouchableOpacity, View, ViewStyle, TextStyle, KeyboardTypeOptions, TextInput } from 'react-native';
-import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
-import classnames from 'rn-classnames';
-import { light, dark, dynamicColor } from 'types/colors';
-import { TextM } from './text';
+import { TouchableOpacity, View, ViewStyle, KeyboardTypeOptions, TextInput } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+import { Text } from './text';
 import { TouchIcon } from './touch-icon';
 import { t } from 'services';
 
@@ -35,9 +33,6 @@ interface Props {
 }
 
 export class ListItem extends React.Component<Props> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
-
   static defaultProps = {
     border: true,
   };
@@ -48,24 +43,37 @@ export class ListItem extends React.Component<Props> {
     const { style, icon, counter, first, opened, border, selected, label, disabled, children, testID } = this.props;
     const isEditable = Boolean(this.props.onChange);
     const Container: any = (this.props.onPress || isEditable) && !disabled && !opened ? TouchableOpacity : View;
-    const s = ds[this.context];
-    const cn = classnames(s);
-    const color = this.context === 'dark' ? dark : light;
+    const textStyle = [styles.text, !!label && styles.textRight];
 
     return (
       <Container
-        style={[s.container, style]}
+        style={[styles.container, style]}
         onPress={this.onPress}
         onLongPress={this.props.onLongPress}
         testID={counter || isEditable ? null : testID}
       >
-        {!!icon && <View style={s.icon}>{icon}</View>}
-        <View style={[...cn({ border, borderFirst: first, disabled }), this.props.rowStyle]}>
-          {!!label && <TextM style={s.label}>{t(label)}</TextM>}
-          {!children && !isEditable && <TextM style={cn('text', { textRight: !!label })}>{this.props.value}</TextM>}
+        {!!icon && <View style={styles.icon}>{icon}</View>}
+        <View
+          style={[
+            border && styles.border,
+            first && styles.borderFirst,
+            disabled && styles.disabled,
+            this.props.rowStyle,
+          ]}
+        >
+          {!!label && (
+            <Text variant='body' style={styles.label}>
+              {t(label)}
+            </Text>
+          )}
+          {!children && !isEditable && (
+            <Text variant='body' style={textStyle}>
+              {this.props.value}
+            </Text>
+          )}
           {!children && isEditable && (
             <TextInput
-              style={cn('text', { textRight: !!label })}
+              style={textStyle}
               value={(this.props.value || '').toString()}
               returnKeyType='done'
               keyboardType={this.props.keyboardType}
@@ -80,13 +88,13 @@ export class ListItem extends React.Component<Props> {
           )}
           {children}
           {counter !== undefined && (
-            <Text style={s.counter} testID={testID}>
+            <Text style={styles.counter} testID={testID}>
               {counter}
             </Text>
           )}
           {selected}
           {!!this.props.clearable && !!this.props.value && (
-            <TouchIcon paddingLeft={10} name='times' size={20} color={color.PrimaryText} onPress={this.clear} />
+            <TouchIcon paddingLeft={10} name='times' size={20} color='textPrimary' onPress={this.clear} />
           )}
         </View>
       </Container>
@@ -113,44 +121,44 @@ export class ListItem extends React.Component<Props> {
   };
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     alignItems: 'center',
     flexDirection: 'row',
     width: '100%',
-  } as ViewStyle,
+  },
   border: {
     flexDirection: 'row',
     paddingVertical: 15,
     alignItems: 'center',
     flex: 1,
     paddingHorizontal: 5,
-  } as ViewStyle,
+  },
   borderFirst: {
     borderTopWidth: 0.5,
-    borderTopColor: dynamicColor.Border,
+    borderTopColor: theme.colors.border,
   },
   label: {
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
   },
   text: {
     flex: 1,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     padding: 0,
     margin: 0,
     height: 20,
   },
   textRight: {
     textAlign: 'right',
-  } as TextStyle,
+  },
   counter: {
     marginLeft: 10,
-    color: dynamicColor.SecondaryText,
+    color: theme.colors.textSecondary,
   },
   icon: {
     marginRight: 15,
-  } as ViewStyle,
+  },
   disabled: {
     opacity: 0.3,
-  } as ViewStyle,
-});
+  },
+}));

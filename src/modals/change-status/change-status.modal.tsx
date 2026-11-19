@@ -1,21 +1,28 @@
 import _ from 'lodash';
 import React from 'react';
-import { Text, View, ViewStyle, TextStyle } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
+import { Text, View } from 'react-native';
 import { Q } from '@nozbe/watermelondb';
-import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
-
 import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
 import { api, settings, t } from 'services';
-import { dynamicColor, getColor, boldText } from 'types/colors';
 import { formatDate } from 'utils/date';
 import Book, { BookData, createBook, READ_FIELDS } from 'store/book';
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
 import { dbAction } from 'services/db';
 import { database } from 'store';
-import { Button, Checkbox, Dialog, DateTimePicker, ListItem, RatingSelect, Switcher, TouchIcon } from 'components';
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DateTimePicker,
+  Icon,
+  ListItem,
+  RatingSelect,
+  Switcher,
+  TouchIcon,
+} from 'components';
 import ListBook, { prepareListBooks, prepareRemove } from 'store/list-book';
 import { AddToList } from './add-to-list';
+import { StyleSheet } from 'react-native-unistyles';
 
 const PRIMARY_BOOK_FIELDS = ['id', 'title', 'author', 'authors', 'thumbnail', 'type', 'search', 'paper'];
 
@@ -24,9 +31,6 @@ type Props = ModalScreenProps<ModalRoutes.ChangeStatus>;
 let defaultDate: Date;
 
 export class ChangeStatusModal extends React.Component<Props> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
-
   state = {
     date: this.defaultDate,
     rating: this.props.route.params.book.rating || 0,
@@ -106,52 +110,53 @@ export class ChangeStatusModal extends React.Component<Props> {
   render() {
     const { book } = this.props.route.params;
     const { status, statusEditable } = this.state;
-    const s = ds[this.context];
-    const color = getColor(this.context);
     const hasRead = !this.isCreation && book.status === BOOK_STATUSES.READ;
 
     return (
-      <Dialog testID='changeStatusModal' style={s.dialog}>
-        <View style={s.header}>
-          <TouchIcon name='arrow-left' style={s.icon} size={20} color={color.PrimaryText} onPress={this.onBack} />
-          <Text style={s.title} numberOfLines={1}>
+      <Dialog testID='changeStatusModal' style={styles.dialog}>
+        <View style={styles.header}>
+          <TouchIcon name='arrow-left' style={styles.icon} size={20} color='textPrimary' onPress={this.onBack} />
+          <Text style={styles.title} numberOfLines={1}>
             {book.title}
           </Text>
         </View>
 
-        <View style={s.list}>
+        <View style={styles.list}>
           <ListItem
-            rowStyle={s.row}
+            rowStyle={styles.row}
             onPress={!statusEditable && this.toggleStatus}
-            icon={<Icon name='book-reader' style={s.icon} size={20} color={color.PrimaryText} />}
+            icon={<Icon name='book-reader' style={styles.icon} size={20} color='textPrimary' />}
             border={!statusEditable}
             value={this.statusMap[status]}
           >
             {statusEditable && (
-              <Switcher style={s.switcher} options={this.statusOptions} value={status} onChange={this.setStatus} />
+              <Switcher style={styles.switcher} options={this.statusOptions} value={status} onChange={this.setStatus} />
             )}
           </ListItem>
 
           {status === BOOK_STATUSES.READ && (
             <ListItem
-              rowStyle={s.row}
+              rowStyle={styles.row}
               onPress={this.showDatePicker}
-              icon={<Icon name='calendar-alt' style={s.icon} size={20} color={color.PrimaryText} />}
+              icon={<Icon name='calendar-alt' style={styles.icon} size={20} color='textPrimary' />}
               value={formatDate(this.state.date)}
             />
           )}
 
           {status === BOOK_STATUSES.READ && (
             <>
-              <ListItem rowStyle={s.row} icon={<Icon name='star' style={s.icon} size={20} color={color.PrimaryText} />}>
+              <ListItem
+                rowStyle={styles.row}
+                icon={<Icon name='star' style={styles.icon} size={20} color='textPrimary' />}
+              >
                 <RatingSelect value={this.state.rating} onChange={this.setRating} />
               </ListItem>
 
               {settings.audio && (
                 <ListItem
-                  rowStyle={s.row}
+                  rowStyle={styles.row}
                   label={t('common.audiobook')}
-                  icon={<Icon name='headphones' style={s.icon} size={20} color={color.PrimaryText} />}
+                  icon={<Icon name='headphones' style={styles.icon} size={20} color='textPrimary' />}
                   onPress={this.toggleAudio}
                 >
                   <Checkbox value={this.state.audio} onValueChange={this.toggleAudio} />
@@ -160,9 +165,9 @@ export class ChangeStatusModal extends React.Component<Props> {
 
               {settings.withoutTranslation && (
                 <ListItem
-                  rowStyle={s.row}
+                  rowStyle={styles.row}
                   label={t('common.original')}
-                  icon={<Icon name='language' style={s.icon} size={20} color={color.PrimaryText} />}
+                  icon={<Icon name='language' style={styles.icon} size={20} color='textPrimary' />}
                   onPress={this.toggleWithoutTranslation}
                 >
                   <Checkbox value={this.state.withoutTranslation} onValueChange={this.toggleWithoutTranslation} />
@@ -171,9 +176,9 @@ export class ChangeStatusModal extends React.Component<Props> {
 
               {settings.paper && !book.paper && (
                 <ListItem
-                  rowStyle={s.row}
+                  rowStyle={styles.row}
                   label={t('details.has-paper')}
-                  icon={<Icon name='book' style={s.icon} size={20} color={color.PrimaryText} />}
+                  icon={<Icon name='book' style={styles.icon} size={20} color='textPrimary' />}
                   onPress={this.togglePaper}
                 >
                   <Checkbox value={this.state.paper} onValueChange={this.togglePaper} />
@@ -182,9 +187,9 @@ export class ChangeStatusModal extends React.Component<Props> {
 
               {settings.paper && (book.paper || this.state.paper) && (
                 <ListItem
-                  rowStyle={s.row}
+                  rowStyle={styles.row}
                   label={t('details.leave')}
-                  icon={<Icon name='ban' style={s.icon} size={20} color={color.PrimaryText} />}
+                  icon={<Icon name='ban' style={styles.icon} size={20} color='textPrimary' />}
                   onPress={this.toggleLeave}
                 >
                   <Checkbox value={this.state.leave} onValueChange={this.toggleLeave} />
@@ -193,9 +198,9 @@ export class ChangeStatusModal extends React.Component<Props> {
 
               {hasRead && (
                 <ListItem
-                  rowStyle={s.row}
+                  rowStyle={styles.row}
                   label={t('details.reread')}
-                  icon={<Icon name='redo' style={s.icon} size={20} color={color.PrimaryText} />}
+                  icon={<Icon name='redo' style={styles.icon} size={20} color='textPrimary' />}
                   onPress={this.toggleReread}
                 >
                   <Checkbox value={this.state.reread} onValueChange={this.toggleReread} />
@@ -204,9 +209,7 @@ export class ChangeStatusModal extends React.Component<Props> {
             </>
           )}
 
-          {status === BOOK_STATUSES.WISH && (
-            <AddToList bookLists={this.state.lists} onChange={this.setLists} color={color} />
-          )}
+          {status === BOOK_STATUSES.WISH && <AddToList bookLists={this.state.lists} onChange={this.setLists} />}
         </View>
 
         {status === BOOK_STATUSES.READ && (
@@ -222,8 +225,8 @@ export class ChangeStatusModal extends React.Component<Props> {
           testID='applyButton'
           disabled={this.disabled}
           label={t('button.apply')}
-          style={s.button}
-          textStyle={s.buttonText}
+          style={styles.button}
+          textStyle={styles.buttonText}
           onPress={this.save}
           bordered
         />
@@ -344,32 +347,32 @@ export class ChangeStatusModal extends React.Component<Props> {
   }
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   dialog: {
     paddingHorizontal: 25,
     paddingVertical: 15,
-  } as ViewStyle,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-  } as ViewStyle,
+  },
   title: {
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     fontSize: 20,
     alignSelf: 'center',
     flex: 1,
     marginLeft: 20,
-    ...boldText,
-  } as TextStyle,
+    fontFamily: theme.fonts.medium,
+  },
   list: {
     marginTop: 15,
-  } as ViewStyle,
+  },
   button: {
     marginTop: 20,
-  } as ViewStyle,
+  },
   buttonText: {
     flex: 1,
-  } as ViewStyle,
+  },
   row: {
     paddingLeft: 5,
     justifyContent: 'space-between',
@@ -380,5 +383,5 @@ const ds = new DynamicStyleSheet({
   switcher: {
     marginTop: 14,
     marginBottom: 10,
-  } as ViewStyle,
-});
+  },
+}));

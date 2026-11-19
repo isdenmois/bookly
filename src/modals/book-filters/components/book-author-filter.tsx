@@ -1,16 +1,15 @@
 import React, { memo, useCallback, useState } from 'react';
 import _ from 'lodash';
-import { TextInput, TextStyle } from 'react-native';
-import { DynamicStyleSheet } from 'utils/dynamic';
+import { TextInput } from 'react-native';
 import { Q } from '@nozbe/watermelondb';
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import { dynamicColor, useSColor } from 'types/colors';
 import Author from 'store/author';
 import { database } from 'store';
 import { t } from 'services';
 import { useObservable } from 'utils/use-observable';
 import { EditableListItem } from './editable-list-item';
 import { useFormState } from '../book-filters.form';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 interface Props {
   status: BOOK_STATUSES;
@@ -47,14 +46,13 @@ export const BookAuthorFilter = memo(({ status }: Props) => {
 
     authors = authors.filter(a => a.name.toLowerCase().includes(toSearch));
   }
-
-  const { s, color } = useSColor(ds);
-  const placeholderTextColor = color.SecondaryText;
+  const { theme } = useUnistyles();
+  const placeholderTextColor = theme.colors.textSecondary;
 
   return (
     <EditableListItem title='author' fields={authors} labelKey='name' value={author?.id} onChange={setAuthor} clearable>
       <TextInput
-        style={s.input}
+        style={styles.input}
         placeholderTextColor={placeholderTextColor}
         onChangeText={setName}
         value={name}
@@ -64,14 +62,14 @@ export const BookAuthorFilter = memo(({ status }: Props) => {
   );
 });
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   input: {
     flex: 1,
     textAlign: 'right',
     fontSize: 16,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     padding: 0,
     paddingRight: 5,
     paddingVertical: 15,
-  } as TextStyle,
-});
+  },
+}));

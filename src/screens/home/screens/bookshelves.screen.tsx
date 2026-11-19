@@ -1,5 +1,7 @@
 import React, { FC } from 'react';
-import { ScrollView, StyleSheet, ViewStyle } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '@nanostores/react';
 
 import { $allLists } from 'entities/list';
@@ -9,7 +11,6 @@ import { Bookshelf } from 'features/bookshelf';
 import { getNavigation } from 'services';
 import { MainRoutes } from 'navigation/routes';
 import List from 'store/list';
-import { Box } from 'components/theme';
 
 const openReadList = () => getNavigation().push(MainRoutes.ReadList);
 const openWishList = () => getNavigation().push(MainRoutes.WishList);
@@ -18,31 +19,35 @@ const openList = (list: List) => () =>
 
 export const BookshelvesScreen: FC = () => {
   const lists = useStore($allLists);
+  const insets = useSafeAreaInsets();
 
   return (
-    <ScrollView contentContainerStyle={s.scroll} testID='shelvesScreen'>
+    <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16 }]} testID='shelvesScreen'>
       <Bookshelf title='Read books' list={$readBooksLimited} onViewAllPress={openReadList} counterTestId='readCount' />
 
-      <Box mt={6}>
+      <View style={styles.nextShelf}>
         <Bookshelf
           title='Want to read'
           list={$wishBooksLimited}
           onViewAllPress={openWishList}
           counterTestId='wishCount'
         />
-      </Box>
+      </View>
 
       {lists.map(list => (
-        <Box key={list.id} mt={6}>
+        <View key={list.id} style={styles.nextShelf}>
           <Bookshelf title={list.name} list={$listBooks(list.id)} onViewAllPress={openList(list)} />
-        </Box>
+        </View>
       ))}
     </ScrollView>
   );
 };
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   scroll: {
     padding: 16,
-  } as ViewStyle,
+  },
+  nextShelf: {
+    marginTop: 48,
+  },
 });

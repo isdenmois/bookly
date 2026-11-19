@@ -1,7 +1,8 @@
 import React, { memo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { BookExtended } from 'types/book-extended';
 import { CollapsibleChildren } from './collapsible-children';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   book: BookExtended;
@@ -9,7 +10,7 @@ interface Props {
 
 export const ChildrenTab = memo<Props>(({ book }) => {
   return (
-    <View style={s.container}>
+    <View style={styles.container}>
       {book.children.map(childBook => (
         <CollapsibleChildren key={childBook.id || childBook.title} book={childBook} />
       ))}
@@ -17,7 +18,7 @@ export const ChildrenTab = memo<Props>(({ book }) => {
   );
 });
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     padding: 16,
   },

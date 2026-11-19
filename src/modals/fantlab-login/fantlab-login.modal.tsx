@@ -1,19 +1,14 @@
 import React from 'react';
-import { View, Text, TextInput, TextStyle, ViewStyle } from 'react-native';
-import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
-
-import { dynamicColor } from 'types/colors';
+import { View, Text, TextInput } from 'react-native';
 import { api, settings } from 'services';
 import { FantlabLoginRequest } from 'services/api/fantlab/login';
 import { Button, Dialog, ListItem } from 'components';
 import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
+import { StyleSheet } from 'react-native-unistyles';
 
 type Props = ModalScreenProps<ModalRoutes.FantlabLogin>;
 
 export class FantlabLoginModal extends React.Component<Props> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
-
   state = {
     isLoading: false,
     login: settings.userId,
@@ -28,18 +23,16 @@ export class FantlabLoginModal extends React.Component<Props> {
   }
 
   render() {
-    const s = ds[this.context];
-
     return (
-      <Dialog style={s.container} title='Fantlab логин' onClose={this.props.route.params.onClose}>
-        {this.state.error && <Text style={s.error}>{this.state.error.toString()}</Text>}
+      <Dialog style={styles.container} title='Fantlab логин' onClose={this.props.route.params.onClose}>
+        {this.state.error && <Text style={styles.error}>{this.state.error.toString()}</Text>}
 
-        <ListItem rowStyle={s.list}>
+        <ListItem rowStyle={styles.list}>
           <TextInput
             autoFocus
             autoCapitalize='none'
             autoCorrect={false}
-            style={s.input}
+            style={styles.input}
             placeholder='Логин'
             returnKeyType='next'
             value={this.state.login}
@@ -48,10 +41,10 @@ export class FantlabLoginModal extends React.Component<Props> {
           />
         </ListItem>
 
-        <ListItem rowStyle={s.list}>
+        <ListItem rowStyle={styles.list}>
           <TextInput
             secureTextEntry
-            style={s.input}
+            style={styles.input}
             autoCapitalize='none'
             autoCorrect={false}
             placeholder='Пароль'
@@ -63,8 +56,8 @@ export class FantlabLoginModal extends React.Component<Props> {
           />
         </ListItem>
 
-        <View style={s.buttonRow}>
-          <Button textStyle={s.button} disabled={this.isDisabled} label='Войти' onPress={this.login} />
+        <View style={styles.buttonRow}>
+          <Button textStyle={styles.button} disabled={this.isDisabled} label='Войти' onPress={this.login} />
         </View>
       </Dialog>
     );
@@ -102,29 +95,29 @@ export class FantlabLoginModal extends React.Component<Props> {
   };
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     paddingHorizontal: 20,
   },
   error: {
-    color: dynamicColor.ErrorText,
-  } as TextStyle,
+    color: theme.colors.danger,
+  },
   list: {
     paddingVertical: 0,
-  } as ViewStyle,
+  },
   input: {
     flex: 1,
     fontSize: 16,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     padding: 0,
     paddingRight: 5,
     paddingVertical: 15,
-  } as TextStyle,
+  },
   buttonRow: {
     alignItems: 'center',
     paddingVertical: 20,
-  } as ViewStyle,
+  },
   button: {
     width: 100,
-  } as TextStyle,
-});
+  },
+}));

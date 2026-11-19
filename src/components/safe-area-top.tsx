@@ -1,0 +1,15 @@
+import React, { ReactNode } from 'react';
+import { StyleProp, View, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+interface Props {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}
+
+/** Pads its children by the status-bar inset; safe for class components. */
+export function SafeAreaTop({ children, style }: Props) {
+  const insets = useSafeAreaInsets();
+
+  return <View style={[style, { paddingTop: insets.top }]}>{children}</View>;
+}

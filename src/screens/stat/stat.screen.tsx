@@ -15,7 +15,7 @@ export function StatScreen() {
   const { books, minYear } = useObservable(BooksList, { books: [], minYear: CURRENT_YEAR }, []);
 
   return (
-    <Screen>
+    <Screen safeBottom>
       <Stat books={books} minYear={minYear} />
     </Screen>
   );

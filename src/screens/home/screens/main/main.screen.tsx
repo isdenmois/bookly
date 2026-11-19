@@ -1,39 +1,52 @@
+import React, { FC } from 'react';
+import { ScrollView, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '@nanostores/react';
-import { Box } from 'components/theme';
 import { $readBooksCountByChallenge } from 'entities/book';
 import { BookChallenge } from 'features/book-challenge';
 import { CurrentBook } from 'features/current-books';
 import { ReadBooksTile } from 'features/read-books';
 import { YearStatisticsTile } from 'features/statistics';
-import type { FC } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
 import { OpenStatisticsTile } from './open-statistics-tile';
 
 export const MainScreen: FC = () => {
   const readBooksCountByChallenge = useStore($readBooksCountByChallenge);
+  const insets = useSafeAreaInsets();
 
   return (
-    <ScrollView testID='homeScreen'>
-      <Box backgroundColor='grey70' pb={3}>
+    <ScrollView testID='homeScreen' style={styles.screen} contentContainerStyle={{ paddingTop: insets.top }}>
+      <View style={styles.currentBook}>
         <CurrentBook />
-      </Box>
+      </View>
 
-      <Box backgroundColor='homeBlock' pt={1} pb={2} style={s.homeBlock}>
+      <View style={styles.homeBlock}>
         <BookChallenge />
 
         {readBooksCountByChallenge > 0 && <YearStatisticsTile />}
         {readBooksCountByChallenge > 0 && <ReadBooksTile />}
         {readBooksCountByChallenge === 0 && <OpenStatisticsTile />}
-      </Box>
+      </View>
     </ScrollView>
   );
 };
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create(theme => ({
+  screen: {
+    flex: 1,
+    backgroundColor: theme.colors.surfaceHeader,
+  },
+  currentBook: {
+    backgroundColor: theme.colors.surfaceHeader,
+    paddingBottom: 24,
+  },
   homeBlock: {
+    backgroundColor: theme.colors.surfaceSection,
+    paddingTop: 8,
+    paddingBottom: 16,
     marginTop: -24,
     paddingHorizontal: 8,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
   },
-});
+}));

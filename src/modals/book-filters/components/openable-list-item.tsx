@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Text, TextStyle, View, TouchableOpacity } from 'react-native';
-import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
+import { Text, View, TouchableOpacity } from 'react-native';
 import { t } from 'services';
-import { dynamicColor } from 'types/colors';
 import { ListItem } from 'components';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   title: string;
@@ -15,7 +14,6 @@ interface Props {
 
 export function OpenableListItem({ title, viewValue, children, onClear, onClose }: Props) {
   const [opened, setOpened] = useState(false);
-  const s = useDynamicValue(ds);
 
   useEffect(() => {
     setOpened(false);
@@ -36,33 +34,33 @@ export function OpenableListItem({ title, viewValue, children, onClear, onClose 
       clearable={defined && !opened}
       onChange={onClear}
     >
-      {!opened && <Text style={s.title}>{t(title)}</Text>}
+      {!opened && <Text style={styles.title}>{t(title)}</Text>}
       {opened && (
-        <View style={s.container}>
+        <View style={styles.container}>
           <TouchableOpacity onPress={close}>
-            <Text style={s.title}>{t(title)}</Text>
+            <Text style={styles.title}>{t(title)}</Text>
           </TouchableOpacity>
 
           {children}
         </View>
       )}
-      {defined && !opened && <Text style={s.value}>{viewValue}</Text>}
+      {defined && !opened && <Text style={styles.value}>{viewValue}</Text>}
     </ListItem>
   );
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   title: {
     fontSize: 16,
-    color: dynamicColor.PrimaryText,
-  } as TextStyle,
+    color: theme.colors.textPrimary,
+  },
   container: {
     flex: 1,
   },
   value: {
     fontSize: 16,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     flex: 1,
     textAlign: 'right',
-  } as TextStyle,
-});
+  },
+}));

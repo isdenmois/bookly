@@ -1,16 +1,15 @@
 import React from 'react';
-import { ViewStyle } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
 import { usePromise } from 'utils/use-observable';
 import { database } from 'store';
-import { ListItem, Checkbox } from 'components';
+import { Icon, ListItem, Checkbox } from 'components';
 import List from 'store/list';
+import { StyleSheet } from 'react-native-unistyles';
 
 function getAllLists(): Promise<List[]> {
   return database.collections.get('lists').query().fetch() as any;
 }
 
-export function AddToList({ bookLists, color, onChange }) {
+export function AddToList({ bookLists, onChange }) {
   const lists = usePromise(getAllLists, [], []);
 
   return lists.map(item => {
@@ -28,9 +27,9 @@ export function AddToList({ bookLists, color, onChange }) {
     return (
       <ListItem
         key={item.id}
-        rowStyle={s.row}
+        rowStyle={styles.row}
         label={item.name}
-        icon={<Icon name='list-ul' style={s.icon} size={20} color={color.PrimaryText} />}
+        icon={<Icon name='list-ul' style={styles.icon} size={20} color='textPrimary' />}
         onPress={toggle}
       >
         <Checkbox value={includes} onValueChange={toggle} />
@@ -39,16 +38,16 @@ export function AddToList({ bookLists, color, onChange }) {
   }) as any;
 }
 
-const s = {
+const styles = StyleSheet.create({
   row: {
     paddingLeft: 5,
     justifyContent: 'space-between',
-  } as ViewStyle,
+  },
   icon: {
     minWidth: 25,
   },
   switcher: {
     marginTop: 14,
     marginBottom: 10,
-  } as ViewStyle,
-};
+  },
+});

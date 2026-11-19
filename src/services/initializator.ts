@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { applyThemeMode } from 'styles';
 import { syncService } from 'services';
 import { loadLocalSettings } from './settings-sync';
 import { i18n } from './i18n';
+import { settings } from './settings';
 
 export const Initializator = ({ children }) => {
   const [initing, setIniting] = useState(true);
@@ -24,6 +26,9 @@ export const Initializator = ({ children }) => {
 async function init() {
   await Promise.all([loadLocalSettings(), i18n.init()]);
 
+  // Apply the persisted mode before the tree renders so launching into dark mode
+  // never flashes the light theme.
+  applyThemeMode(settings.mode as 'light' | 'dark' | null);
   sync();
 }
 

@@ -1,9 +1,9 @@
 import React, { memo, useMemo } from 'react';
-import { Linking, StyleSheet, View, TextStyle, ViewStyle } from 'react-native';
-
-import { color } from 'types/colors';
+import { Linking, View } from 'react-native';
 import { getNavigation } from 'services';
 import { TouchIcon } from 'components';
+import { StyleSheet } from 'react-native-unistyles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Props = {
   bookId: string;
@@ -12,6 +12,7 @@ type Props = {
 };
 
 export const BookDetailsHeader = memo<Props>(({ bookId, testID, children }) => {
+  const insets = useSafeAreaInsets();
   const url = useMemo(
     () =>
       bookId && bookId.startsWith('l_')
@@ -25,40 +26,47 @@ export const BookDetailsHeader = memo<Props>(({ bookId, testID, children }) => {
   const goToHome = () => getNavigation().popToTop();
 
   return (
-    <View style={s.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <TouchIcon
-        style={s.icon}
+        style={styles.icon}
         paddingHorizontal={15}
         name='arrow-left'
         size={24}
-        color='white'
+        color='textInverse'
         onPress={goBack}
         onLongPress={goToHome}
         testID={testID ? 'goBackButton' : undefined}
       />
       {children}
-      <TouchIcon style={s.icon} paddingHorizontal={15} name='globe' size={24} color='white' onPress={openWeb} />
+      <TouchIcon
+        style={styles.icon}
+        paddingHorizontal={15}
+        name='globe'
+        size={24}
+        color='textInverse'
+        onPress={openWeb}
+      />
     </View>
   );
 });
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create(theme => ({
   container: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: 20,
     paddingVertical: 10,
-  } as ViewStyle,
+  },
   icon: {
     zIndex: 2,
-  } as ViewStyle,
+  },
   title: {
-    color: color.PrimaryText,
+    color: theme.colors.textPrimary,
     fontSize: 24,
     textAlign: 'center',
     flex: 1,
-  } as TextStyle,
+  },
   iconPlaceholder: {
     width: 45,
   },
-});
+}));

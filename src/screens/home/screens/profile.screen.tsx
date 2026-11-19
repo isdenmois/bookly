@@ -1,12 +1,14 @@
 import { useStore } from '@nanostores/react';
 import { Button, ListItem, Screen } from 'components';
-import { Box, Text } from 'components/theme';
+import { Text } from 'components/text';
 
 import { $isAuthorsEnabled } from 'entities/settings';
 import { RemoveDeletedLineItem } from 'features/profile/remove-deleted';
 import { MainRoutes, type MainScreenProps } from 'navigation/routes';
 import React, { type FC } from 'react';
-import { ScrollView, StyleSheet, type ViewStyle } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { database, settings, t } from 'services';
 import { clearCache } from 'services/api/base/create-api';
 import { resetSettings } from 'services/settings';
@@ -15,6 +17,7 @@ type Props = MainScreenProps<MainRoutes.Home>;
 
 export const ProfileScreen: FC<Props> = ({ navigation }) => {
   const isAuthorsEnabled = useStore($isAuthorsEnabled);
+  const insets = useSafeAreaInsets();
   const openSettings = () => navigation.push(MainRoutes.Settings);
   const openChallenge = () => navigation.push(MainRoutes.Challenge);
   const openLists = () => navigation.push(MainRoutes.Lists);
@@ -26,11 +29,11 @@ export const ProfileScreen: FC<Props> = ({ navigation }) => {
 
   return (
     <Screen>
-      <Box mt={2} alignItems='center'>
+      <View style={[styles.user, { paddingTop: insets.top }]}>
         <Text variant='title'>{settings.userId}</Text>
-      </Box>
+      </View>
 
-      <ScrollView contentContainerStyle={s.content}>
+      <ScrollView contentContainerStyle={styles.content}>
         <ListItem label='nav.settings' onPress={openSettings} />
         <ListItem label='nav.challenge' onPress={openChallenge} />
         <ListItem label='headers.lists' onPress={openLists} />
@@ -41,17 +44,28 @@ export const ProfileScreen: FC<Props> = ({ navigation }) => {
         {__DEV__ && <ListItem label='Очистить API Cache' onPress={clearCache} last />}
       </ScrollView>
 
-      <Box position='absolute' bottom={24} left={0} right={0} alignItems='center'>
+      <View style={styles.logout}>
         <Button label={t('button.logout')} onPress={logout} />
-      </Box>
+      </View>
     </Screen>
   );
 };
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
+  user: {
+    marginTop: 16,
+    alignItems: 'center',
+  },
   content: {
     paddingTop: 10,
     paddingHorizontal: 16,
     paddingBottom: 70,
-  } as ViewStyle,
+  },
+  logout: {
+    position: 'absolute',
+    bottom: 24,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
 });

@@ -1,9 +1,11 @@
 import React from 'react';
-import { create } from 'react-test-renderer';
+import { render } from '@testing-library/react-native';
 import { Counter } from '../counter';
 
-it('Counter', () => {
-  const tree = create(<Counter value={10} label='Total' />);
+it('Counter renders its value and label', async () => {
+  const view = await render(<Counter value={10} label='Total' testID='counter' />);
 
-  expect(tree.toJSON()).toMatchSnapshot();
+  expect(view.getByText('10')).toBeTruthy();
+  expect(view.getByText('Total')).toBeTruthy();
+  expect(view.getByTestId('counter')).toBeTruthy();
 });

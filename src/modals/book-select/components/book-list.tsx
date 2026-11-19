@@ -2,16 +2,12 @@ import React from 'react';
 import { Q } from '@nozbe/watermelondb';
 import withObservables from '@nozbe/with-observables';
 import { sortBy, prop } from 'rambdax';
-
-import { FlatList, Text, View, ViewStyle, TextStyle, ImageStyle } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-
+import { FlatList, Text, View } from 'react-native';
 import { database } from 'store';
-import { dynamicColor, getColor, boldText, lightText } from 'types/colors';
 import Book from 'store/book';
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import { ListItem, Thumbnail } from 'components';
-import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
+import { Icon, ListItem, Thumbnail } from 'components';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   search: string;
@@ -29,25 +25,22 @@ const withBooks: Function = withObservables(['search'], ({ search }: Props) => (
 
 @withBooks
 export class BookList extends React.Component<Props> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
   color: string;
 
   sortBooks = sortBy(prop('title'));
 
   render() {
-    const s = ds[this.context];
-    this.color = getColor(this.context).Primary;
+    this.color = 'primary';
 
     if (!this.props.books || (Array.isArray(this.props.books) && !this.props.books.length)) {
-      return <Text style={s.emptyText}>Нет книг</Text>;
+      return <Text style={styles.emptyText}>Нет книг</Text>;
     }
 
     const books = this.sortBooks(this.props.books);
 
     return (
       <FlatList
-        style={s.scroll}
+        style={styles.scroll}
         data={books}
         keyExtractor={b => b.id}
         renderItem={this.renderBookItem}
@@ -62,7 +55,6 @@ export class BookList extends React.Component<Props> {
   }
 
   renderBookItem = ({ item: book, index }) => {
-    const s = ds[this.context];
     const selected: any = this.props.selected;
     const lastIndex = this.props.books.length;
     let isSelected: boolean;
@@ -88,58 +80,58 @@ export class BookList extends React.Component<Props> {
     return (
       <ListItem
         key={book.id}
-        style={s.listItem}
+        style={styles.listItem}
         icon={this.thumbnail(book)}
         last={index === lastIndex}
         selected={isSelected && <Icon name='check' size={18} color={this.color} />}
         testID={`bookToSelect${book.id}`}
         onPress={onPress}
       >
-        <View style={s.row}>
-          <Text style={s.title}>{book.title}</Text>
-          <Text style={s.author}>{book.author}</Text>
+        <View style={styles.row}>
+          <Text style={styles.title}>{book.title}</Text>
+          <Text style={styles.author}>{book.author}</Text>
         </View>
       </ListItem>
     );
   };
 
   thumbnail(book) {
-    return <Thumbnail style={ds.dark.thumbnail} width={60} height={60} title={book.title} url={book.thumbnail} cache />;
+    return <Thumbnail style={styles.thumbnail} width={60} height={60} title={book.title} url={book.thumbnail} cache />;
   }
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   scroll: {
     maxHeight: 400,
-  } as ViewStyle,
+  },
   listItem: {
     paddingHorizontal: 15,
-  } as ViewStyle,
+  },
   row: {
     flex: 1,
-  } as ViewStyle,
+  },
   thumbnail: {
     borderRadius: 5,
-  } as ImageStyle,
+  },
   title: {
     fontSize: 16,
-    color: dynamicColor.PrimaryText,
-    ...boldText,
-  } as TextStyle,
+    color: theme.colors.textPrimary,
+    fontFamily: theme.fonts.medium,
+  },
   author: {
-    color: dynamicColor.SecondaryText,
+    color: theme.colors.textSecondary,
     fontSize: 16,
     marginTop: 5,
-    ...lightText,
-  } as TextStyle,
+    fontFamily: theme.fonts.light,
+  },
   emptyText: {
     width: '100%',
     textAlign: 'center',
     paddingVertical: 20,
-    color: dynamicColor.SecondaryText,
+    color: theme.colors.textSecondary,
     fontSize: 14,
-  } as TextStyle,
-});
+  },
+}));
 
 function bookListQuery(search) {
   const queries = [booksSearchFilter(search), Q.where('status', BOOK_STATUSES.WISH)].filter(i => i);

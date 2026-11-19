@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { TextInput, TextStyle, ViewStyle } from 'react-native';
+import { TextInput } from 'react-native';
 import { Dialog, Button } from 'components';
-import { dynamicColor } from 'types/colors';
 import { t, database } from 'services';
-import { DynamicStyleSheet, useDarkModeContext } from 'utils/dynamic';
 import { createList } from 'store/list';
 import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
+import { StyleSheet } from 'react-native-unistyles';
 
 type Props = ModalScreenProps<ModalRoutes.ListAdd>;
 
@@ -16,12 +15,11 @@ export const ListAddModal = ({ navigation }: Props) => {
     navigation.goBack();
   };
   const onPress = name ? create : null;
-  const s = ds[useDarkModeContext()];
 
   return (
-    <Dialog style={s.dialog} title='modal.list-add' onApply={onPress}>
+    <Dialog style={styles.dialog} title='modal.list-add' onApply={onPress}>
       <TextInput
-        style={s.input}
+        style={styles.input}
         value={name}
         returnKeyType='done'
         placeholder={t('modal.enter-list-name')}
@@ -29,24 +27,24 @@ export const ListAddModal = ({ navigation }: Props) => {
         onSubmitEditing={onPress}
       />
 
-      <Button style={s.button} label={t('button.add')} disabled={!name} onPress={onPress} />
+      <Button style={styles.button} label={t('button.add')} disabled={!name} onPress={onPress} />
     </Dialog>
   );
 };
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   dialog: {
     paddingHorizontal: 20,
     paddingBottom: 30,
-  } as ViewStyle,
+  },
   input: {
     fontSize: 14,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     paddingHorizontal: 0,
     paddingVertical: 10,
     margin: 0,
-  } as TextStyle,
+  },
   button: {
     marginTop: 20,
-  } as ViewStyle,
-});
+  },
+}));

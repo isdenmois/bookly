@@ -1,11 +1,10 @@
 import React from 'react';
 import _ from 'lodash';
-import { Text, ViewStyle, TextStyle } from 'react-native';
+import { Text } from 'react-native';
 import withObservables from '@nozbe/with-observables';
 import { Where } from '@nozbe/watermelondb/QueryDescription';
 import { ScrollToTopContext } from 'utils/scroll-to-top';
 import { BookSort, BookFilters } from 'types/book-filters';
-import { dynamicColor } from 'types/colors';
 import { database } from 'store';
 import Book from 'store/book';
 import { BookItem, Button } from 'components';
@@ -13,8 +12,8 @@ import { EmptyResult } from 'components/fetcher';
 import { RecyclerList } from 'components/recycler-list';
 import { BookListFilters } from './book-list-filters';
 import { t } from 'services';
-import { DynamicStyleSheet } from 'utils/dynamic';
 import { daysAmount } from 'utils/date';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   query: Where[];
@@ -52,7 +51,7 @@ export class BookList extends React.PureComponent<Props> {
         data={books}
         rowRenderer={this.rowRenderer}
         itemHeight={ITEM_HEIGHT}
-        contentContainerStyle={ds.dark.scrollContainer}
+        contentContainerStyle={styles.scrollContainer}
         ListHeaderComponent={this.renderHeader()}
         ListFooterComponent={this.renderFooter()}
         paddingHorizontal={16}
@@ -62,12 +61,10 @@ export class BookList extends React.PureComponent<Props> {
   }
 
   private renderHeader() {
-    const s = ds[this.props.mode];
-
     return (
       <>
         <BookListFilters filters={this.props.filters} onChange={this.props.onChange} />
-        <Text style={s.found}>
+        <Text style={styles.found}>
           {t('common.found')}: {this.props.books.length}
         </Text>
       </>
@@ -88,12 +85,11 @@ export class BookList extends React.PureComponent<Props> {
     }
 
     const label = year || date.to.getTime() - date.from.getTime() > YEAR ? 'Еще год' : 'Еще месяц';
-    const s = ds[this.props.mode];
 
     return (
       <Button
-        style={s.moreButton}
-        textStyle={s.buttonText}
+        style={styles.moreButton}
+        textStyle={styles.buttonText}
         label={label}
         onPress={this.increaseDateFilter}
         testID='anotherYearButton'
@@ -123,28 +119,28 @@ export class BookList extends React.PureComponent<Props> {
   };
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   scrollContainer: {
     paddingTop: 10,
     paddingBottom: 60,
     paddingHorizontal: 16,
-  } as ViewStyle,
+  },
   found: {
     fontSize: 18,
-    color: dynamicColor.PrimaryText,
-  } as TextStyle,
+    color: theme.colors.textPrimary,
+  },
   moreButton: {
     alignSelf: 'center',
     marginTop: 20,
     marginBottom: 10,
-    backgroundColor: dynamicColor.Background,
+    backgroundColor: theme.colors.background,
     borderWidth: 0.5,
-    borderColor: dynamicColor.Border,
-  } as ViewStyle,
+    borderColor: theme.colors.border,
+  },
   buttonText: {
-    color: dynamicColor.PrimaryText,
-  } as TextStyle,
-});
+    color: theme.colors.textPrimary,
+  },
+}));
 
 function bookListQuery(query: Where[]) {
   return database.collections.get('books').query(...query);

@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 import { useStore } from '@nanostores/react';
 
 import { Tile } from 'shared/ui';
 
 import { t } from 'services/i18n';
-import { Box, Text } from 'components/theme';
+import { Text } from 'components/text';
 
 import { $challengeMessage, $negativeProgressDate, $progressDate, $readingForecast } from '../model';
 import { showAlert } from '../lib';
@@ -21,23 +23,38 @@ export const ReadingPlan = () => {
 
   return (
     <Tile title={t('home.challenge.plan')} onPress={toggleShowDate} onLongPress={showProgress}>
-      <Box mt={1} alignItems='center' justifyContent='center' flex={1}>
+      <View style={styles.content}>
         {showDate && (
-          <Text fontSize={24} lineHeight={24}>
+          <Text variant='display' style={styles.date}>
             {progressDate || negativeProgressDate}
           </Text>
         )}
 
-        {!showDate && (
-          <Text fontSize={52} lineHeight={52}>
-            {forecast}
-          </Text>
-        )}
+        {!showDate && <Text style={styles.forecast}>{forecast}</Text>}
 
-        <Text variant='small' mt={1}>
+        <Text variant='caption' style={styles.caption}>
           {showDate ? t('home.challenge.read-before') : t('home.challenge.ahead')}
         </Text>
-      </Box>
+      </View>
     </Tile>
   );
 };
+
+const styles = StyleSheet.create({
+  content: {
+    marginTop: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+  },
+  date: {
+    lineHeight: 24,
+  },
+  forecast: {
+    fontSize: 52,
+    lineHeight: 52,
+  },
+  caption: {
+    marginTop: 8,
+  },
+});

@@ -1,16 +1,13 @@
 import React, { useCallback, useState } from 'react';
-import { ViewStyle, View, TextStyle } from 'react-native';
+import { View } from 'react-native';
 import { Portal } from '@gorhom/portal';
-import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
-
-import { dynamicColor } from 'types/colors';
 import Book from 'store/book';
 import { Tag } from 'components';
 import { t } from 'services';
-
 import { LocalReviewList } from './components/local-review-list';
 import { FantlabReviewList } from './components/fantlab-review-list';
 import { ReviewsButtons } from './reviews-buttons';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   book: Book;
@@ -20,16 +17,14 @@ export const ReviewsTab = (props: Props) => {
   const isLiveLib = props.book.id.startsWith('l_');
   const [source, setSource] = useState(isLiveLib ? 'LiveLib' : 'Fantlab');
   const [sort, setSort] = useState('rating');
-
-  const s = useDynamicStyleSheet(ds);
   const type = isLiveLib ? 'LiveLib' : source;
   const bookId = isLiveLib || type === 'Fantlab' ? props.book.id : props.book.lid;
   const toggleSearchSource = useCallback(() => setSource(prev => (prev === 'Fantlab' ? 'Livelib' : 'Fantlab')), []);
 
   return (
-    <View style={ds.dark.container}>
+    <View style={styles.container}>
       {type === 'Fantlab' && (
-        <View style={s.sortList}>
+        <View style={styles.sortList}>
           <SelectReviewSort sort='rating' selected={sort} setSort={setSort} title={t('details.by-rating')} />
           <SelectReviewSort sort='date' selected={sort} setSort={setSort} title={t('details.by-date')} />
           <SelectReviewSort sort='mark' selected={sort} setSort={setSort} title={t('details.by-mark')} />
@@ -61,7 +56,7 @@ function SelectReviewSort(props: SelectReviewSortProps) {
   return <Tag title={props.title} selected={isSelected} onPress={onPress} outline />;
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     padding: 16,
   },
@@ -73,15 +68,15 @@ const ds = new DynamicStyleSheet({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-around',
-  } as ViewStyle,
+  },
   button: {
-    backgroundColor: dynamicColor.SearchBackground,
+    backgroundColor: theme.colors.inputBackground,
     elevation: 3,
-  } as ViewStyle,
+  },
   buttonText: {
-    color: dynamicColor.PrimaryText,
-  } as TextStyle,
+    color: theme.colors.textPrimary,
+  },
   sortList: {
     flexDirection: 'row',
-  } as ViewStyle,
-});
+  },
+}));

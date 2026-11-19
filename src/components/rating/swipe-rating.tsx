@@ -1,10 +1,9 @@
 import React from 'react';
 import { times } from 'rambdax';
-import { View, ViewStyle, TextStyle, PanResponder } from 'react-native';
-import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { dynamicColor } from 'types/colors';
-import { TextM } from 'components/text';
+import { View, ViewStyle, PanResponder } from 'react-native';
+import { Icon } from 'components/icon';
+import { Text } from 'components/text';
+import { StyleSheet } from 'react-native-unistyles';
 
 const SIZE = 10;
 
@@ -54,8 +53,6 @@ export function formatRating(rating: any): string {
 }
 
 export class SwipeRating extends React.PureComponent<SwipeRatingProps, SwiperRatingState> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
   static defaultProps: Partial<SwipeRatingProps> = { size: SIZE };
 
   static getDerivedStateFromProps(nextProps: SwipeRatingProps, prevState: SwiperRatingState) {
@@ -95,7 +92,7 @@ export class SwipeRating extends React.PureComponent<SwipeRatingProps, SwiperRat
     <Icon
       key={index}
       onLayout={index === 0 ? this.setStarWidth : null}
-      style={ds[this.context].star}
+      style={styles.star}
       name='star'
       size={22}
       solid={index >= this.state.from && index <= this.state.to}
@@ -136,13 +133,14 @@ export class SwipeRating extends React.PureComponent<SwipeRatingProps, SwiperRat
 
   render() {
     const { size, style } = this.props;
-    const s = ds[this.context];
 
     return (
-      <View style={[s.container, style]}>
-        <TextM style={s.text}>{formatRating({ from: this.state.from + 1, to: this.state.to + 1 })}</TextM>
+      <View style={[styles.container, style]}>
+        <Text variant='body' style={styles.text}>
+          {formatRating({ from: this.state.from + 1, to: this.state.to + 1 })}
+        </Text>
 
-        <View style={s.stars} {...this.pan.panHandlers} ref={this.setViewRef} onLayout={this.setLayout}>
+        <View style={styles.stars} {...this.pan.panHandlers} ref={this.setViewRef} onLayout={this.setLayout}>
           {this.renderStars(size)}
         </View>
       </View>
@@ -158,19 +156,19 @@ export class SwipeRating extends React.PureComponent<SwipeRatingProps, SwiperRat
   setStarWidth = ev => (this.width = ev.nativeEvent.layout.width);
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-  } as ViewStyle,
+  },
   star: {
-    color: dynamicColor.Stars,
-  } as TextStyle,
+    color: theme.colors.star,
+  },
   stars: {
     flexDirection: 'row',
-  } as ViewStyle,
+  },
   text: {
     width: 50,
-    color: dynamicColor.PrimaryText,
-  } as TextStyle,
-});
+    color: theme.colors.textPrimary,
+  },
+}));

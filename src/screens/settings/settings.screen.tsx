@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { ViewStyle, StyleSheet, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 import { saveSettings } from 'services/settings-sync';
 import { Setting } from 'services/settings';
 import { Screen } from 'components';
@@ -42,8 +43,8 @@ export function SettingsScreen() {
   }, []);
 
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={s.content}>
+    <Screen safeBottom>
+      <ScrollView contentContainerStyle={styles.content}>
         {LINES.map(line => {
           const Component = COMPONENTS[line.type];
 
@@ -58,8 +59,8 @@ export function SettingsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 15,
-  } as ViewStyle,
+  },
 });

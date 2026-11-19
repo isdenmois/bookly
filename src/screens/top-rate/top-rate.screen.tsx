@@ -1,13 +1,12 @@
 import React, { Component } from 'react';
 import _ from 'lodash';
-import { Text, View, TouchableOpacity, ScrollView, FlatList, ImageStyle, TextStyle, ViewStyle } from 'react-native';
-import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
+import { Text, View, TouchableOpacity, ScrollView, FlatList } from 'react-native';
 import { Thumbnail, ScreenHeader, Screen } from 'components';
 import { getNavigation, t } from 'services';
 import Book from 'store/book';
-import { dynamicColor, boldText, lightText } from 'types/colors';
 import { merge } from './top-rate-sort';
 import { MainRoutes, MainScreenProps } from 'navigation/routes';
+import { StyleSheet } from 'react-native-unistyles';
 
 type Props = MainScreenProps<MainRoutes.TopRate>;
 
@@ -18,9 +17,6 @@ interface State {
 }
 
 export class TopRateScreen extends Component<Props, State> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
-
   state = {
     result: null,
     pair: null,
@@ -52,17 +48,15 @@ export class TopRateScreen extends Component<Props, State> {
   }
 
   render() {
-    const mode = this.context;
     const { result, pair, pollEnabled } = this.state;
-    const s = ds[this.context];
 
     if (!result) {
       return (
-        <Screen>
+        <Screen safeBottom>
           {pair && (
             <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-              <BookMatch book={pair[0]} onSelect={pollEnabled && this.matchA} mode={mode} />
-              <BookMatch book={pair[1]} onSelect={pollEnabled && this.matchB} mode={mode} />
+              <BookMatch book={pair[0]} onSelect={pollEnabled && this.matchA} />
+              <BookMatch book={pair[1]} onSelect={pollEnabled && this.matchB} />
             </View>
           )}
         </Screen>
@@ -71,11 +65,11 @@ export class TopRateScreen extends Component<Props, State> {
 
     if (result.length < 2) {
       return (
-        <Screen>
+        <Screen safeBottom>
           <ScreenHeader title='top.compare' />
 
-          <View style={s.empty}>
-            <Text style={s.emptyText}>{t('top.empty')}</Text>
+          <View style={styles.empty}>
+            <Text style={styles.emptyText}>{t('top.empty')}</Text>
           </View>
         </Screen>
       );
@@ -88,54 +82,50 @@ export class TopRateScreen extends Component<Props, State> {
     const top = t('common.top').toUpperCase();
 
     return (
-      <Screen>
+      <Screen safeBottom>
         <ScreenHeader title='' />
 
-        <ScrollView contentContainerStyle={s.scroll}>
-          <Text style={[s.topText, s.firstTop]}>{t('top.best')}</Text>
-          <BookItem book={result[0]} width={150} height={250} mode={mode} fontSize={18} openable />
+        <ScrollView contentContainerStyle={styles.scroll}>
+          <Text style={[styles.topText, styles.firstTop]}>{t('top.best')}</Text>
+          <BookItem book={result[0]} width={150} height={250} fontSize={18} openable />
 
           {shortTop.length > 0 && (
             <>
-              <Text style={s.topText}>
+              <Text style={styles.topText}>
                 {top} {short > 2 ? `2-${short}` : 2}
               </Text>
               <FlatList
                 horizontal
                 data={shortTop}
                 keyExtractor={b => b.id}
-                renderItem={({ item }) => (
-                  <BookItem book={item} width={100} height={160} mode={mode} fontSize={16} openable />
-                )}
+                renderItem={({ item }) => <BookItem book={item} width={100} height={160} fontSize={16} openable />}
               />
             </>
           )}
 
           {longTop.length > 0 && (
             <>
-              <Text style={s.topText}>
+              <Text style={styles.topText}>
                 {top} {short + 1}-{long}
               </Text>
               <FlatList
                 horizontal
                 data={longTop}
                 keyExtractor={b => b.id}
-                renderItem={({ item }) => (
-                  <BookItem book={item} width={65} height={100} mode={mode} fontSize={14} openable />
-                )}
+                renderItem={({ item }) => <BookItem book={item} width={65} height={100} fontSize={14} openable />}
               />
             </>
           )}
 
-          <Text style={s.topText}>{t('all')}</Text>
+          <Text style={styles.topText}>{t('all')}</Text>
           <FlatList
-            style={s.all}
-            contentContainerStyle={s.allScroll}
+            style={styles.all}
+            contentContainerStyle={styles.allScroll}
             horizontal
             data={result}
             keyExtractor={b => b.id}
             renderItem={({ item, index }) => (
-              <BookItem book={item} width={65} height={100} mode={mode} fontSize={14} n={index + 1} openable />
+              <BookItem book={item} width={65} height={100} fontSize={14} n={index + 1} openable />
             )}
           />
         </ScrollView>
@@ -147,91 +137,90 @@ export class TopRateScreen extends Component<Props, State> {
   matchB = () => this.match(1);
 }
 
-function BookMatch({ book, mode, onSelect }) {
+function BookMatch({ book, onSelect }) {
   return (
     <TouchableOpacity onPress={onSelect}>
-      <BookItem book={book} width={150} height={250} mode={mode} fontSize={16} />
+      <BookItem book={book} width={150} height={250} fontSize={16} />
     </TouchableOpacity>
   );
 }
 
-function BookItem({ book, width, height, mode, fontSize, n = null, openable = false }) {
-  const s = ds[mode];
+function BookItem({ book, width, height, fontSize, n = null, openable = false }) {
   const Cmp: any = openable ? TouchableOpacity : View;
   const onPress = openable ? () => getNavigation().push(MainRoutes.Details, { bookId: book.id }) : null;
 
   return (
-    <Cmp style={[s.book, { width }]} onPress={onPress}>
-      {n !== null && <Text style={s.n}>#{n}</Text>}
-      <Thumbnail style={s.thumbnail} width={width} height={height} title={book.title} url={book.thumbnail} cache />
-      <Text style={[s.title, { fontSize }]} numberOfLines={1}>
+    <Cmp style={[styles.book, { width }]} onPress={onPress}>
+      {n !== null && <Text style={styles.n}>#{n}</Text>}
+      <Thumbnail style={styles.thumbnail} width={width} height={height} title={book.title} url={book.thumbnail} cache />
+      <Text style={[styles.title, { fontSize }]} numberOfLines={1}>
         {book.title}
       </Text>
-      <Text style={[s.author, { fontSize }]} numberOfLines={1}>
+      <Text style={[styles.author, { fontSize }]} numberOfLines={1}>
         {book.author}
       </Text>
     </Cmp>
   );
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   scroll: {
     alignItems: 'center',
     marginBottom: 20,
-  } as ViewStyle,
+  },
   firstTop: {
     marginTop: 0,
-  } as TextStyle,
+  },
   topText: {
     fontSize: 20,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     marginTop: 30,
     marginBottom: 10,
-    ...boldText,
-  } as TextStyle,
+    fontFamily: theme.fonts.medium,
+  },
   thumbnail: {
     borderRadius: 10,
-  } as ImageStyle,
+  },
   title: {
     fontSize: 20,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     marginTop: 5,
     overflow: 'hidden',
     textAlign: 'center',
-    ...boldText,
-  } as TextStyle,
+    fontFamily: theme.fonts.medium,
+  },
   author: {
     fontSize: 20,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     marginTop: 5,
     overflow: 'hidden',
     textAlign: 'center',
-    ...lightText,
-  } as TextStyle,
+    fontFamily: theme.fonts.light,
+  },
   empty: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  } as ViewStyle,
+  },
   emptyText: {
     fontSize: 16,
-    color: dynamicColor.Empty,
-  } as TextStyle,
+    color: theme.colors.textMuted,
+  },
   book: {
     overflow: 'hidden',
     marginHorizontal: 3,
-  } as ViewStyle,
+  },
   n: {
     fontSize: 14,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     textAlign: 'center',
-  } as TextStyle,
+  },
   all: {
     alignSelf: 'stretch',
     marginLeft: 'auto',
     marginRight: 'auto',
-  } as ViewStyle,
+  },
   allScroll: {
     paddingHorizontal: 10,
-  } as ViewStyle,
-});
+  },
+}));

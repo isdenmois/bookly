@@ -1,10 +1,9 @@
 import React, { memo } from 'react';
 import { times } from 'rambdax';
-import { View, ViewStyle, TextStyle } from 'react-native';
-import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { dynamicColor } from 'types/colors';
-import { TextM } from 'components/text';
+import { View, ViewStyle } from 'react-native';
+import { Icon } from 'components/icon';
+import { Text } from 'components/text';
+import { StyleSheet } from 'react-native-unistyles';
 
 const SIZE = 10;
 
@@ -16,36 +15,36 @@ interface Props {
 }
 
 export const RatingSelect = memo(({ size = SIZE, value, style, onChange }: Props) => {
-  const s = useDynamicValue(ds);
-
   return (
-    <View style={[s.container, style]}>
+    <View style={[styles.container, style]}>
       {times(index => (
         <Icon
           testID={`star-${index}`}
           key={index}
-          style={s.star}
+          style={styles.star}
           name='star'
           size={19}
           solid={index < value}
           onPress={() => onChange(index + 1)}
         />
       ))(size)}
-      <TextM style={s.text}>{value}</TextM>
+      <Text variant='body' style={styles.text}>
+        {value}
+      </Text>
     </View>
   );
 });
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-  } as ViewStyle,
+  },
   star: {
-    color: dynamicColor.Stars,
-  } as TextStyle,
+    color: theme.colors.star,
+  },
   text: {
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     marginLeft: 10,
-  } as TextStyle,
-});
+  },
+}));

@@ -1,7 +1,8 @@
 import React, { FC } from 'react';
+import { View, TouchableOpacity } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 
-import { Box, Text } from 'components/theme';
-import { ImageStyle, StyleSheet, TouchableOpacity } from 'react-native';
+import { Text } from 'components/text';
 import { Thumbnail } from 'components';
 import { getNavigation } from 'services';
 import { MainRoutes } from 'navigation/routes';
@@ -21,17 +22,22 @@ export const BookThumbnail: FC<Props> = ({ book, title }) => {
       onPress={() => getNavigation().push(MainRoutes.Details, { bookId: book.id })}
       testID={'readBook' + book.id}
     >
-      <Thumbnail cache style={s.thumbnail} width={80} height={120} title={book.title} url={book.thumbnail} />
+      <Thumbnail cache style={styles.thumbnail} width={80} height={120} title={book.title} url={book.thumbnail} />
 
-      <Box mr={2} mt={1} alignItems='center'>
-        <Text variant='small'>{text}</Text>
-      </Box>
+      <View style={styles.caption}>
+        <Text variant='caption'>{text}</Text>
+      </View>
     </TouchableOpacity>
   );
 };
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   thumbnail: {
     borderRadius: 10,
-  } as ImageStyle,
+  },
+  caption: {
+    marginRight: 16,
+    marginTop: 8,
+    alignItems: 'center',
+  },
 });

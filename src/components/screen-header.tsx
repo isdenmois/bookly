@@ -1,11 +1,11 @@
 import React, { memo, useContext, useState, useCallback, useEffect } from 'react';
-import { View, Text, ViewStyle, TextStyle } from 'react-native';
-import { DynamicStyleSheet } from 'utils/dynamic';
-import { useSColor, dynamicColor } from 'types/colors';
+import { View, Text } from 'react-native';
 import { getNavigation, t } from 'services';
 import { ScrollToTopContext } from 'utils/scroll-to-top';
 import { TouchIcon } from './touch-icon';
 import { SearchBar } from './search-bar';
+import { StyleSheet } from 'react-native-unistyles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface Props {
   title: string;
@@ -27,9 +27,9 @@ export const headerBackImage = ({ tintColor }) => (
 
 export const ScreenHeader = memo((props: Props) => {
   const { scroll } = useContext(ScrollToTopContext);
+  const insets = useSafeAreaInsets();
   const [search, setSearch] = useState(false);
   const [query, setQuery] = useState('');
-  const { s, color } = useSColor(ds);
 
   useEffect(() => {
     setQuery(props.query);
@@ -44,7 +44,7 @@ export const ScreenHeader = memo((props: Props) => {
     return (
       <SearchBar
         autoFocus
-        style={s.searchHeader}
+        style={[styles.searchHeader, { marginTop: insets.top }]}
         value={query}
         placeholder={t('common.search-by-title')}
         onChange={setQuery}
@@ -56,21 +56,21 @@ export const ScreenHeader = memo((props: Props) => {
   }
 
   return (
-    <View style={s.header}>
+    <View style={[styles.header, { paddingTop: insets.top }]}>
       <TouchIcon
         name='arrow-left'
         size={18}
-        color={color.PrimaryText}
+        color='textPrimary'
         onPress={goBack}
         onLongPress={goToHome}
         testID='goBackButton'
       />
-      <Text style={s.title} onPress={scroll}>
+      <Text style={styles.title} onPress={scroll}>
         {t(props.title)}
       </Text>
-      {props.onSearch && <TouchIcon name='search' size={24} color={color.PrimaryText} onPress={openSearch} />}
-      {!props.onSearch && <View style={s.noSearch} />}
-      {props.right && <TouchIcon name={props.right} size={24} color={color.PrimaryText} onPress={props.onRight} />}
+      {props.onSearch && <TouchIcon name='search' size={24} color='textPrimary' onPress={openSearch} />}
+      {!props.onSearch && <View style={styles.noSearch} />}
+      {props.right && <TouchIcon name={props.right} size={24} color='textPrimary' onPress={props.onRight} />}
     </View>
   );
 });
@@ -83,27 +83,27 @@ function goToHome() {
   getNavigation().popToTop();
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   searchHeader: {
     marginVertical: 5,
     marginHorizontal: 5,
-  } as ViewStyle,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 5,
     paddingHorizontal: 10,
-  } as ViewStyle,
+  },
   title: {
     flex: 1,
     marginRight: 44,
     fontSize: 24,
     textAlign: 'center',
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     marginLeft: 20,
-  } as TextStyle,
+  },
   noSearch: {
     width: 24,
     height: 25,
-  } as ViewStyle,
-});
+  },
+}));

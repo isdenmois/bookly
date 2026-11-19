@@ -1,12 +1,14 @@
 import _ from 'lodash';
 import React from 'react';
+import { View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+import { SafeAreaTop } from 'components/safe-area-top';
 import { getNavigation, openModal, api } from 'services';
 import { SearchBar, Tag } from 'components';
 import { t } from 'services/i18n';
 import { livelib } from 'screens/search/search.screen';
 import { MainRoutes, ModalRoutes } from 'navigation/routes';
 import { ActivityIndicator } from 'components/activity-indicator';
-import { Box } from 'components/theme';
 
 interface State {
   query: string;
@@ -25,7 +27,7 @@ export class HomeSearchScreen extends React.Component<any, State> {
     }
 
     return (
-      <Box px={2} pt={2}>
+      <SafeAreaTop style={styles.container}>
         <SearchBar
           placeholder={t('home.search')}
           value={query}
@@ -36,11 +38,11 @@ export class HomeSearchScreen extends React.Component<any, State> {
           onAction={this.scan}
         />
 
-        <Box flexDirection='row' mt={2}>
+        <View style={styles.tags}>
           <Tag title='FantLab' selected={source === 'FantLab'} onPress={this.setFantLab} outline />
           <Tag title='LiveLib' selected={source === 'LiveLib'} onPress={this.setLiveLib} outline />
-        </Box>
-      </Box>
+        </View>
+      </SafeAreaTop>
     );
   }
 
@@ -136,3 +138,14 @@ function sleep(t: number) {
 function isISBN(query: string) {
   return query.match(/^\d+$/);
 }
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
+  tags: {
+    flexDirection: 'row',
+    marginTop: 16,
+  },
+});

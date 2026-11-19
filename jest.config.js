@@ -1,6 +1,6 @@
 module.exports = {
   preset: '@react-native/jest-preset',
-  setupFiles: ['<rootDir>/tests/setup.js'],
+  setupFiles: ['react-native-unistyles/mocks', '<rootDir>/tests/unistyles.setup.js', '<rootDir>/tests/setup.js'],
   // e2e specs run under their own config (e2e/jest.config.js) via detox
   testPathIgnorePatterns: ['<rootDir>/e2e/'],
   transformIgnorePatterns: [

@@ -1,17 +1,14 @@
 import React, { memo, useRef, useState } from 'react';
-import { Text, View, ViewStyle, TextStyle, TouchableOpacity, ToastAndroid, Linking } from 'react-native';
+import { Text, View, TouchableOpacity, ToastAndroid, Linking } from 'react-native';
 import _ from 'lodash';
-import { DynamicStyleSheet } from 'utils/dynamic';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-
 import { useCoordinator } from 'components/coordinator/coordinator-context';
 import { RemoteReview as IRemoteReview } from 'services/api/fantlab/review-list';
-import { ExpandableText, Thumbnail } from 'components';
+import { ExpandableText, Icon, Thumbnail } from 'components';
 import { formatDate } from 'utils/date';
 import { parser } from 'utils/bbcode';
-import { dynamicColor, boldText, useSColor } from 'types/colors';
 import { api } from 'services';
 import { confirm } from '../../details-tab/book-details-lines';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 interface Props {
   review: IRemoteReview;
@@ -21,7 +18,7 @@ const FANTLAB_USER_URL = 'https://fantlab.ru/user';
 const LIVELIB_USER_URL = 'https://www.livelib.ru/reader/';
 
 export const RemoteReview = memo<Props>(({ review }) => {
-  const { s, color } = useSColor(ds);
+  const { theme } = useUnistyles();
   const rootRef = useRef<any>(null);
   const scrollContext = useCoordinator();
 
@@ -65,21 +62,27 @@ export const RemoteReview = memo<Props>(({ review }) => {
   };
 
   return (
-    <View style={s.container} onLayout={_.noop} ref={rootRef}>
-      <View style={s.dataRow}>
-        <View style={s.mainInfo}>
-          <TouchableOpacity style={s.userInfo} onPress={openUserPage}>
-            <Thumbnail style={s.avatar} url={review.userAvatar} width={32} height={32} title={review.user} />
-            <Text style={s.user}>{review.user}</Text>
+    <View style={styles.container} onLayout={_.noop} ref={rootRef}>
+      <View style={styles.dataRow}>
+        <View style={styles.mainInfo}>
+          <TouchableOpacity style={styles.userInfo} onPress={openUserPage}>
+            <Thumbnail style={styles.avatar} url={review.userAvatar} width={32} height={32} title={review.user} />
+            <Text style={styles.user}>{review.user}</Text>
           </TouchableOpacity>
-          <Text style={s.date}>{isLivelib ? review.date : formatDate(review.date)}</Text>
+          <Text style={styles.date}>{isLivelib ? review.date : formatDate(review.date)}</Text>
         </View>
-        <Icon style={s.icon} name='star' size={16} color={color.PrimaryText} />
-        <Text style={s.rating}>{review.rating}</Text>
+        <Icon style={styles.icon} name='star' size={16} color='textPrimary' />
+        <Text style={styles.rating}>{review.rating}</Text>
 
-        <LikeComponent style={s.like} onPress={vote}>
-          <Icon style={s.icon} name='heart' size={16} color={isLiked ? color.Red : color.PrimaryText} solid={isLiked} />
-          <Text style={s.rating}>{likes}</Text>
+        <LikeComponent style={styles.like} onPress={vote}>
+          <Icon
+            style={styles.icon}
+            name='heart'
+            size={16}
+            color={isLiked ? theme.colors.danger : theme.colors.textPrimary}
+            solid={isLiked}
+          />
+          <Text style={styles.rating}>{likes}</Text>
         </LikeComponent>
       </View>
 
@@ -92,48 +95,48 @@ const isReviewFromLiveLib = (review: IRemoteReview): boolean => {
   return typeof review.id === 'string' && review.id.startsWith('l_');
 };
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     marginTop: 15,
-  } as ViewStyle,
+  },
   dataRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  } as ViewStyle,
+  },
   mainInfo: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-  } as ViewStyle,
+  },
   avatar: {
     borderRadius: 16,
   },
   user: {
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     fontSize: 14,
     marginLeft: 10,
     lineHeight: 14,
-    ...boldText,
-  } as TextStyle,
+    fontFamily: theme.fonts.medium,
+  },
   userInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-  } as ViewStyle,
+  },
   date: {
-    color: dynamicColor.SecondaryText,
+    color: theme.colors.textSecondary,
     fontSize: 12,
     marginLeft: 10,
     lineHeight: 12,
-  } as TextStyle,
+  },
   rating: {
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     fontSize: 14,
     marginLeft: 3,
-  } as TextStyle,
+  },
   icon: {
     marginLeft: 10,
-  } as TextStyle,
+  },
   like: {
     flexDirection: 'row',
-  } as ViewStyle,
-});
+  },
+}));

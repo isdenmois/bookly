@@ -2,10 +2,10 @@ import React, { FC, useCallback, useState } from 'react';
 import { Svg, Circle, Text } from 'react-native-svg';
 import { View } from 'react-native';
 import { useStore } from '@nanostores/react';
+import { useUnistyles } from 'react-native-unistyles';
 
 import { $readBooksCountByChallenge } from 'entities/book';
 import { $challengeCount } from 'entities/settings';
-import { useTheme } from 'components/theme';
 
 const STROKE_WIDTH = 10;
 let priorSize = 139;
@@ -13,8 +13,8 @@ let priorSize = 139;
 export const ReadingProgress: FC = () => {
   const readCount = useStore($readBooksCountByChallenge);
   const challengeCount = useStore($challengeCount);
+  const { theme } = useUnistyles();
 
-  const { colors } = useTheme();
   const [size, setSize] = useState<number>(priorSize);
 
   const center = size / 2;
@@ -38,7 +38,7 @@ export const ReadingProgress: FC = () => {
     <View onLayout={onLayout}>
       <Svg width={size} height={size}>
         <Circle
-          stroke={colors.grey10}
+          stroke={theme.colors.surfaceMuted}
           cx={center}
           cy={center}
           r={radius}
@@ -47,7 +47,7 @@ export const ReadingProgress: FC = () => {
         />
 
         <Circle
-          stroke={colors.Primary}
+          stroke={theme.colors.primary}
           cx={center}
           cy={center}
           r={radius}
@@ -63,8 +63,8 @@ export const ReadingProgress: FC = () => {
           y={center}
           fontSize={24}
           textAnchor='middle'
-          stroke={colors.PrimaryText}
-          fill={colors.PrimaryText}
+          stroke={theme.colors.textPrimary}
+          fill={theme.colors.textPrimary}
           strokeWidth='1px'
           dy='.3em'
         >

@@ -1,10 +1,9 @@
 import React, { Component } from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
 import { api } from 'services';
-import { BookItem, Fetcher } from 'components';
-import { color } from 'types/colors';
+import { BookItem, Fetcher, Screen } from 'components';
 import Book from 'store/book';
 import { MainRoutes, MainScreenProps } from 'navigation/routes';
+import { StyleSheet } from 'react-native-unistyles';
 
 type Props = MainScreenProps<MainRoutes.WorkList>;
 
@@ -24,9 +23,9 @@ export class WorkListScreen extends Component<Props> {
 
   render() {
     return (
-      <View style={s.container}>
+      <Screen safeBottom>
         <Fetcher
-          contentContainerStyle={s.scroll}
+          contentContainerStyle={styles.scroll}
           api={this.works}
           collection='books'
           emptyText='Книги не найдены'
@@ -34,7 +33,7 @@ export class WorkListScreen extends Component<Props> {
         >
           {this.renderResult}
         </Fetcher>
-      </View>
+      </Screen>
     );
   }
 
@@ -55,13 +54,9 @@ export class WorkListScreen extends Component<Props> {
   };
 }
 
-const s = StyleSheet.create({
-  container: {
-    backgroundColor: color.Background,
-    flex: 1,
-  } as ViewStyle,
+const styles = StyleSheet.create({
   scroll: {
     paddingHorizontal: 10,
     paddingBottom: 10,
-  } as ViewStyle,
+  },
 });

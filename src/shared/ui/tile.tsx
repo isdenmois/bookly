@@ -1,6 +1,7 @@
 import React, { FC } from 'react';
-import { StyleSheet } from 'react-native';
-import { Box, Text, TouchableBox } from 'components/theme';
+import { View, TouchableOpacity } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+import { Text } from 'components/text';
 
 type Props = {
   children?: React.ReactNode;
@@ -11,11 +12,11 @@ type Props = {
 };
 
 export const Tile: FC<Props> = ({ title, onPress, onLongPress, onTitlePress, children }) => {
-  const Wrapper = onPress ? TouchableBox : Box;
+  const Wrapper: any = onPress ? TouchableOpacity : View;
 
   return (
-    <Wrapper backgroundColor='tile' mx={1} mt={2} p={2} style={s.box} onPress={onPress} onLongPress={onLongPress}>
-      <Text variant='tile' style={s.title} onPress={onTitlePress}>
+    <Wrapper style={styles.box} onPress={onPress} onLongPress={onLongPress}>
+      <Text variant='tile' color='textSubtle' style={styles.title} onPress={onTitlePress}>
         {title}
       </Text>
       {children}
@@ -23,8 +24,12 @@ export const Tile: FC<Props> = ({ title, onPress, onLongPress, onTitlePress, chi
   );
 };
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create(theme => ({
   box: {
+    backgroundColor: theme.colors.surfaceCard,
+    marginHorizontal: 8,
+    marginTop: 16,
+    padding: 16,
     elevation: 2,
     borderRadius: 10,
     flex: 1,
@@ -33,4 +38,4 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     textAlign: 'center',
   },
-});
+}));

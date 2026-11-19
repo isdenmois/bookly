@@ -1,15 +1,14 @@
 import React, { useMemo } from 'react';
 import Book from 'store/book';
-import { Text, TextStyle } from 'react-native';
+import { Text } from 'react-native';
 import { usePromise, useObservable } from 'utils/use-observable';
 import { database } from 'store';
 import List from 'store/list';
 import ListBook, { prepareListBooks } from 'store/list-book';
 import { Q } from '@nozbe/watermelondb';
 import { ViewLineCheckbox } from './book-details-lines';
-import { dynamicColor } from 'types/colors';
-import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
 import { t } from 'services';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   book: Book;
@@ -24,15 +23,13 @@ function getBookLists([bookId]) {
 }
 
 export function BookLists({ book }: Props): any {
-  const s = useDynamicStyleSheet(ds);
-
   const lists = usePromise(getAllLists, [], []);
   const bookLists = useObservable(getBookLists, [], [book.id]);
   const set = useMemo(() => new Set(bookLists.map(l => l.list.id)), [bookLists]);
 
   return (
     <>
-      <Text style={s.title}>{t('headers.lists').toUpperCase()}</Text>
+      <Text style={styles.title}>{t('headers.lists').toUpperCase()}</Text>
 
       {lists.map(list => {
         const value = set.has(list.id);
@@ -51,10 +48,10 @@ export function BookLists({ book }: Props): any {
   );
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   title: {
-    color: dynamicColor.SecondaryText,
+    color: theme.colors.textSecondary,
     fontSize: 14,
     marginBottom: 10,
-  } as TextStyle,
-});
+  },
+}));

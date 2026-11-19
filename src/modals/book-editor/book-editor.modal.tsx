@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useRef, FC } from 'react';
 import _ from 'lodash';
-import { ViewStyle, StyleSheet, View, ScrollView } from 'react-native';
-
+import { View, ScrollView } from 'react-native';
 import { Dialog, Button, Fetcher } from 'components';
 import Book from 'store/book';
 import { BookExtended } from 'types/book-extended';
@@ -9,6 +8,7 @@ import { api, t } from 'services';
 import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
 import { TitleEdit } from './components/title-edit';
 import { ThumbnailEdit } from './components/thumbnail-edit';
+import { StyleSheet } from 'react-native-unistyles';
 
 type Props = ModalScreenProps<ModalRoutes.BookEditor>;
 
@@ -32,18 +32,18 @@ export const BookEditorModal: FC<Props> = ({ route, navigation }: Props) => {
   const API = isLiveLib ? api.lBook : api.book;
 
   return (
-    <Dialog style={s.dialog} title='modal.edit' onApply={onPress}>
+    <Dialog style={styles.dialog} title='modal.edit' onApply={onPress}>
       <Fetcher api={API} bookId={bookId} collection='books' onModelUpdated={onLoad}>
         {book => (
           <ScrollView showsVerticalScrollIndicator={false}>
             <ThumbnailEdit book={book} thumbnail={thumbnail} onThumbnailChange={setThumbnail} />
-            <View style={s.span} />
+            <View style={styles.span} />
             <TitleEdit book={book} title={title} onTitleChange={setTitle} onSubmit={onPress} />
           </ScrollView>
         )}
       </Fetcher>
 
-      <Button style={s.button} label={t('button.apply')} disabled={!enabled} onPress={onPress} />
+      <Button style={styles.button} label={t('button.apply')} disabled={!enabled} onPress={onPress} />
     </Dialog>
   );
 };
@@ -55,14 +55,14 @@ function updateBook(navigation, book: Book, title: string, thumbnail: string) {
   navigation.goBack();
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   dialog: {
     paddingHorizontal: 20,
     paddingBottom: 30,
-  } as ViewStyle,
+  },
   button: {
     marginTop: 20,
-  } as ViewStyle,
+  },
   span: {
     height: 15,
   },

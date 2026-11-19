@@ -1,9 +1,8 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ViewStyle, TextStyle } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { DynamicStyleSheet } from 'utils/dynamic';
-import { dynamicColor, useSColor } from 'types/colors';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { Icon } from 'components/icon';
 import { t } from 'services';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   title: string;
@@ -15,22 +14,21 @@ interface Props {
 
 function TagComponent({ title, selected, outline, icon, onPress }: Props) {
   const Wrapper: any = onPress && !selected ? TouchableOpacity : View;
-  const { s, color } = useSColor(ds);
-  const wraperStyle = [s.wrapper, outline ? s.outline : null, selected ? s.selected : null];
+  const wraperStyle = [styles.wrapper, outline ? styles.outline : null, selected ? styles.selected : null];
 
   return (
     <Wrapper style={wraperStyle} onPress={onPress}>
-      <Text style={s.text}>{t(title)}</Text>
-      {!!icon && <Icon style={s.icon} name={icon} size={14} color={color.Review} />}
+      <Text style={styles.text}>{t(title)}</Text>
+      {!!icon && <Icon style={styles.icon} name={icon} size={14} color='textBody' />}
     </Wrapper>
   );
 }
 
 export const Tag = React.memo(TagComponent);
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   wrapper: {
-    backgroundColor: dynamicColor.LightBackground,
+    backgroundColor: theme.colors.surfaceAlt,
     paddingHorizontal: 10,
     paddingVertical: 3,
     marginRight: 10,
@@ -38,21 +36,21 @@ const ds = new DynamicStyleSheet({
     borderRadius: 15,
     flexDirection: 'row',
     alignItems: 'center',
-  } as ViewStyle,
+  },
   outline: {
     backgroundColor: null,
-    borderColor: dynamicColor.LightBackground,
+    borderColor: theme.colors.surfaceAlt,
     borderWidth: 1,
-  } as ViewStyle,
+  },
   selected: {
-    backgroundColor: dynamicColor.LightBackground,
-  } as ViewStyle,
+    backgroundColor: theme.colors.surfaceAlt,
+  },
   text: {
-    color: dynamicColor.Review,
+    color: theme.colors.textBody,
     fontSize: 14,
     lineHeight: 16,
-  } as TextStyle,
+  },
   icon: {
     marginLeft: 5,
   },
-});
+}));

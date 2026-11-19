@@ -1,12 +1,12 @@
 import React, { useState, useCallback } from 'react';
 import _ from 'lodash';
-import { ScrollView, StyleSheet, ViewStyle } from 'react-native';
-
+import { ScrollView } from 'react-native';
 import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
 import { Dialog, Button } from 'components';
 import Book from 'store/book';
 import { t } from 'services';
 import { TitleEdit } from 'modals/book-editor/components/title-edit';
+import { StyleSheet } from 'react-native-unistyles';
 
 type Props = ModalScreenProps<ModalRoutes.BookTitleEdit>;
 
@@ -20,12 +20,12 @@ export const BookTitleEditModal = ({ navigation, route }: Props) => {
   const onPress = enabled ? update : null;
 
   return (
-    <Dialog style={s.dialog} title='modal.edit' onApply={onPress}>
+    <Dialog style={styles.dialog} title='modal.edit' onApply={onPress}>
       <ScrollView>
         <TitleEdit book={book} title={title} onTitleChange={setTitle} onSubmit={onPress} />
       </ScrollView>
 
-      <Button style={s.button} label={t('button.apply')} disabled={!enabled} onPress={onPress} />
+      <Button style={styles.button} label={t('button.apply')} disabled={!enabled} onPress={onPress} />
     </Dialog>
   );
 };
@@ -37,12 +37,12 @@ function updateTitle(navigation, book: Book, title: string) {
   book.setData({ title, search });
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   dialog: {
     paddingHorizontal: 20,
     paddingBottom: 30,
-  } as ViewStyle,
+  },
   button: {
     marginTop: 20,
-  } as ViewStyle,
+  },
 });

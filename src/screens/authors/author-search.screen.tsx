@@ -1,12 +1,11 @@
 import React, { Component } from 'react';
-import { StyleSheet, ViewStyle } from 'react-native';
-import { ColorSchemeContext } from 'utils/dynamic';
-
 import { MainRoutes, MainScreenProps } from 'navigation/routes';
 import { api, t } from 'services';
 import Author from 'store/author';
 import { Screen, SearchBar, Fetcher } from 'components';
 import { AuthorItem } from './components/author-item';
+import { StyleSheet } from 'react-native-unistyles';
+import { SafeAreaTop } from 'components/safe-area-top';
 
 type Props = MainScreenProps<MainRoutes.AuthorSearch>;
 
@@ -16,26 +15,24 @@ interface State {
 }
 
 export class AuthorSearchScreen extends Component<Props, State> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
-
   state: State = { query: this.props.route.params.query, q: this.props.route.params.query };
 
   observeColumns = ['fav'];
 
   render() {
     return (
-      <Screen>
-        <SearchBar
-          style={s.header}
-          value={this.state.query}
-          placeholder={t('nav.authors')}
-          onChange={this.setQuery}
-          onSearch={this.search}
-          onBack={this.goBack}
-        />
+      <Screen safeBottom>
+        <SafeAreaTop style={styles.header}>
+          <SearchBar
+            value={this.state.query}
+            placeholder={t('nav.authors')}
+            onChange={this.setQuery}
+            onSearch={this.search}
+            onBack={this.goBack}
+          />
+        </SafeAreaTop>
         <Fetcher
-          contentContainerStyle={s.scroll}
+          contentContainerStyle={styles.scroll}
           api={api.authors}
           q={this.state.q}
           collection='authors'
@@ -49,7 +46,7 @@ export class AuthorSearchScreen extends Component<Props, State> {
     );
   }
 
-  renderResult = (author: Author) => <AuthorItem author={author} mode={this.context} />;
+  renderResult = (author: Author) => <AuthorItem author={author} />;
 
   setQuery = query => this.setState({ query });
   search = () => {
@@ -58,11 +55,11 @@ export class AuthorSearchScreen extends Component<Props, State> {
   goBack = () => this.props.navigation.goBack();
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   header: {
     marginVertical: 10,
     marginHorizontal: 10,
-  } as ViewStyle,
+  },
   scroll: {
     paddingHorizontal: 10,
   },

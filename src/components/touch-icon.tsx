@@ -1,6 +1,7 @@
 import React from 'react';
-import { Insets, TouchableOpacity, ViewStyle } from 'react-native';
-import Icon, { FontAwesome5IconProps } from 'react-native-vector-icons/FontAwesome5';
+import { Insets, TouchableOpacity } from 'react-native';
+import { FontAwesome5IconProps } from 'react-native-vector-icons/FontAwesome5';
+import { Icon } from './icon';
 
 type Props = FontAwesome5IconProps & {
   padding?: number;
@@ -21,7 +22,7 @@ export function TouchIcon({
   onLongPress,
   ...props
 }: Props) {
-  const style: ViewStyle = {};
+  const style: any = {};
 
   if (padding) {
     style.padding = padding;

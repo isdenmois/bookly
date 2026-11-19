@@ -1,18 +1,14 @@
 import React, { FC, useEffect } from 'react';
 import { StatusBar } from 'react-native';
-import { useDarkMode } from 'utils/dynamic';
-import changeNavigationBarColor from 'react-native-navigation-bar-color';
-import { dark, color } from 'types/colors';
+import { UnistylesRuntime, useUnistyles } from 'react-native-unistyles';
 
 export const StatusBarColor: FC = () => {
-  const isDark = useDarkMode();
-
-  const barStyle = isDark ? 'light-content' : 'dark-content';
-  const backgroundColor = isDark ? dark.Background : color.Background;
+  const { theme, rt } = useUnistyles();
+  const isDark = rt.themeName === 'dark';
 
   useEffect(() => {
-    changeNavigationBarColor(backgroundColor, !isDark, false);
-  }, [backgroundColor, isDark]);
+    UnistylesRuntime.setRootViewBackgroundColor(theme.colors.background);
+  }, [theme.colors.background]);
 
-  return <StatusBar backgroundColor={backgroundColor} barStyle={barStyle} />;
+  return <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />;
 };

@@ -1,13 +1,12 @@
 import React from 'react';
-import Icon from 'react-native-vector-icons/FontAwesome5';
 import { ViewStyle, TextStyle, TouchableOpacity } from 'react-native';
+import { Icon } from 'components/icon';
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import { light, dark } from 'types/colors';
 import { BookData } from 'store/book';
 import { Button } from 'components/button';
 import { Rating } from 'components/rating';
 import { t } from 'services';
-import { DynamicStyleSheet, DynamicValue, useDarkModeContext } from 'utils/dynamic';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   openChangeStatus: () => void;
@@ -20,18 +19,15 @@ interface Props {
 
 export function ReadButton(props: Props) {
   const status = props.book.status;
-  const mode = useDarkModeContext();
-  const s = ds[mode];
-  const color = mode === 'dark' ? dark : light;
 
   if (status === BOOK_STATUSES.NOW) {
     return (
       <Button
         testID={props.testID}
         label={t('button.current')}
-        icon={<Icon name='clock' size={18} color={color.Secondary} />}
-        style={[props.style, s.orange]}
-        textStyle={s.textOrange}
+        icon={<Icon name='clock' size={18} color='accent' />}
+        style={[props.style, styles.orange]}
+        textStyle={styles.textOrange}
         onPress={props.openChangeStatus}
         thin
       />
@@ -40,7 +36,7 @@ export function ReadButton(props: Props) {
 
   if (status === BOOK_STATUSES.READ) {
     return (
-      <TouchableOpacity testID={props.testID} style={s.rating} onPress={props.openChangeStatus}>
+      <TouchableOpacity testID={props.testID} style={styles.rating} onPress={props.openChangeStatus}>
         <Rating textStyle={props.ratingStyle} starSize={24} scale={5} value={props.book.rating} />
       </TouchableOpacity>
     );
@@ -50,35 +46,35 @@ export function ReadButton(props: Props) {
     <Button
       testID={props.testID}
       label={t(status === BOOK_STATUSES.WISH ? 'button.wish' : 'button.add')}
-      icon={<Icon name='bookmark' size={18} color={color.Primary} />}
-      style={[props.style, s.green]}
-      textStyle={s.textGreen}
+      icon={<Icon name='bookmark' size={18} color='primary' />}
+      style={[props.style, styles.green]}
+      textStyle={styles.textGreen}
       onPress={props.openChangeStatus}
       thin
     />
   );
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   rating: {
     marginTop: 10,
-  } as ViewStyle,
+  },
   orange: {
-    backgroundColor: new DynamicValue(light.OrangeBackground, dark.OrangeBackground),
+    backgroundColor: theme.colors.warningSurface,
     marginTop: 10,
   },
   textOrange: {
     fontSize: 18,
-    color: new DynamicValue(light.Secondary, dark.Secondary),
+    color: theme.colors.accent,
   },
   green: {
-    backgroundColor: new DynamicValue(light.Background, dark.Background),
-    color: new DynamicValue(light.Primary, dark.Primary),
+    backgroundColor: theme.colors.background,
+    color: theme.colors.primary,
     borderWidth: 1,
     marginTop: 10,
   },
   textGreen: {
     fontSize: 18,
-    color: new DynamicValue(light.Primary, dark.Primary),
+    color: theme.colors.primary,
   },
-});
+}));

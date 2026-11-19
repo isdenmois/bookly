@@ -1,11 +1,12 @@
 import React, { FC, useMemo } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 import { useStore } from '@nanostores/react';
 
 import { Tile } from 'shared/ui';
 import { $maxReadCount, $readByCount } from 'entities/book';
 
-import { Box, Text, TouchableBox } from 'components/theme';
+import { Text } from 'components/text';
 import { MainRoutes } from 'navigation/routes';
 import { getNavigation, t } from 'services';
 import { i18n } from 'services/i18n';
@@ -35,15 +36,15 @@ export const YearStatisticsTile: FC = () => {
   }
 
   return (
-    <Box flexDirection='row'>
+    <View style={styles.row}>
       <Tile title={t('home.statistics')} onTitlePress={openStat}>
-        <ScrollView horizontal contentContainerStyle={s.scroll}>
-          <TouchableBox onPress={openStat} flexDirection='row'>
+        <ScrollView horizontal contentContainerStyle={styles.scroll}>
+          <TouchableOpacity onPress={openStat} style={styles.months}>
             {months.map(m => renderMonth(m, maxReadCount))}
-          </TouchableBox>
+          </TouchableOpacity>
         </ScrollView>
       </Tile>
-    </Box>
+    </View>
   );
 };
 
@@ -53,19 +54,19 @@ function renderMonth(month: Month, max: number) {
   const margin = quarter ? 4 : month.id ? 2 : 0;
 
   return (
-    <Box key={month.id} mr={margin}>
-      <Box style={s.progress} backgroundColor='grey10'>
-        <Box backgroundColor='Primary' height={progress} style={s.progressValue} />
+    <View key={month.id} style={{ marginRight: margin }}>
+      <View style={styles.progress}>
+        <View style={[styles.progressValue, { height: progress }]} />
 
-        <Text mb={2} style={s.text} fontSize={12} color='notBlack'>
+        <Text variant='caption' color='textSubtle' style={styles.text}>
           {month.count}
         </Text>
-      </Box>
+      </View>
 
-      <Text mt={1} fontSize={12} color='notBlack'>
+      <Text variant='caption' color='textSubtle' style={styles.monthName}>
         {month.name}
       </Text>
-    </Box>
+    </View>
   );
 }
 
@@ -78,7 +79,13 @@ function getMonthNames(): string[] {
   return MONTHS[i18n.getLocale()];
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create(theme => ({
+  row: {
+    flexDirection: 'row',
+  },
+  months: {
+    flexDirection: 'row',
+  },
   progress: {
     position: 'relative',
     borderRadius: 10,
@@ -87,6 +94,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
     overflow: 'hidden',
+    backgroundColor: theme.colors.surfaceMuted,
   },
   progressValue: {
     position: 'absolute',
@@ -94,9 +102,14 @@ const s = StyleSheet.create({
     right: 0,
     bottom: 0,
     borderRadius: 10,
+    backgroundColor: theme.colors.primary,
   },
   text: {
     zIndex: 2,
+    marginBottom: 16,
+  },
+  monthName: {
+    marginTop: 8,
   },
   scroll: {
     paddingTop: 16,
@@ -105,4 +118,4 @@ const s = StyleSheet.create({
     paddingBottom: 8,
     zIndex: 2,
   },
-});
+}));

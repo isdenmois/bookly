@@ -1,10 +1,8 @@
 import React, { memo, useMemo } from 'react';
-import { Text, TouchableOpacity, ScrollView, ViewStyle, TextStyle } from 'react-native';
-import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
-import classnames from 'rn-classnames';
-import { dynamicColor } from 'types/colors';
+import { Text, TouchableOpacity, ScrollView } from 'react-native';
 import { getCurrentYear } from 'utils/date';
 import { t } from 'services';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   minYear: number;
@@ -14,20 +12,23 @@ interface Props {
 
 export const YearSelection = memo(({ minYear, year, onChange }: Props) => {
   const years = useMemo(() => createYears(minYear), [minYear]);
-  const s = useDynamicValue(ds);
-  const cn = classnames(s);
 
   return (
-    <ScrollView horizontal style={s.container} contentContainerStyle={s.scroll} showsHorizontalScrollIndicator={false}>
-      <Text style={s.label}>{t('year')}:</Text>
+    <ScrollView
+      horizontal
+      style={styles.container}
+      contentContainerStyle={styles.scroll}
+      showsHorizontalScrollIndicator={false}
+    >
+      <Text style={styles.label}>{t('year')}:</Text>
 
       {years.map(y => (
         <TouchableOpacity
           key={y}
-          style={cn('year', y === year && 'selected')}
+          style={[styles.year, y === year && styles.selected]}
           onPress={y === year ? null : () => onChange(y)}
         >
-          <Text style={cn('text', y === year && 'textSelected')}>{y || t('all')}</Text>
+          <Text style={[styles.text, y === year && styles.textSelected]}>{y || t('all')}</Text>
         </TouchableOpacity>
       ))}
     </ScrollView>
@@ -43,36 +44,36 @@ function createYears(min) {
   return result;
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     marginTop: 15,
     marginHorizontal: 15,
-  } as ViewStyle,
+  },
   scroll: {
     flexDirection: 'row',
     paddingBottom: 5,
-  } as ViewStyle,
+  },
   label: {
     fontSize: 18,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     marginRight: 20,
     paddingVertical: 2,
-  } as TextStyle,
+  },
   year: {
     paddingHorizontal: 5,
     marginHorizontal: 2,
-  } as ViewStyle,
+  },
   selected: {
     borderRadius: 15,
-    backgroundColor: dynamicColor.Primary,
+    backgroundColor: theme.colors.primary,
   },
   text: {
     fontSize: 18,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     paddingHorizontal: 7,
     paddingVertical: 2,
-  } as TextStyle,
+  },
   textSelected: {
-    color: dynamicColor.PrimaryTextInverse,
-  } as TextStyle,
-});
+    color: theme.colors.textInverse,
+  },
+}));

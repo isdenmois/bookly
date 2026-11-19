@@ -1,29 +1,28 @@
 import React from 'react';
-import { View, ViewStyle, TextStyle, FlatList } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { DynamicStyleSheet } from 'utils/dynamic';
-import { dynamicColor, useSColor } from 'types/colors';
+import { View, FlatList } from 'react-native';
 import { openModal, t } from 'services';
 import { database } from 'store';
-import { Button, ListItem, Screen } from 'components';
+import { Button, Icon, ListItem, Screen } from 'components';
 import { useObservable } from 'utils/use-observable';
 import { Observable } from 'rxjs/internal/Observable';
 import List from 'store/list';
 import { MainRoutes, ModalRoutes } from 'navigation/routes';
+import { StyleSheet } from 'react-native-unistyles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 function getLists(): Observable<List[]> {
   return database.collections.get('lists').query().observeWithColumns(['name']) as any;
 }
 
 export function ListsScreen({ navigation }) {
-  const { s, color } = useSColor(ds);
   const lists = useObservable(getLists, [], []);
+  const insets = useSafeAreaInsets();
   const addList = () => openModal(ModalRoutes.ListAdd);
 
   return (
-    <Screen>
+    <Screen safeBottom>
       <FlatList
-        contentContainerStyle={s.content}
+        contentContainerStyle={styles.content}
         data={lists}
         keyExtractor={item => item.id}
         renderItem={({ item }) => (
@@ -35,36 +34,36 @@ export function ListsScreen({ navigation }) {
         )}
       />
 
-      <View style={s.buttonContainer}>
+      <View style={[styles.buttonContainer, { bottom: 24 + insets.bottom }]}>
         <Button
           label={t('button.add')}
           onPress={addList}
-          icon={<Icon name='plus' size={18} color={color.PrimaryText} />}
-          style={s.button}
-          textStyle={s.buttonText}
+          icon={<Icon name='plus' size={18} color='textPrimary' />}
+          style={styles.button}
+          textStyle={styles.buttonText}
         />
       </View>
     </Screen>
   );
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   content: {
     paddingHorizontal: 15,
     paddingBottom: 70,
-  } as ViewStyle,
+  },
   buttonContainer: {
     position: 'absolute',
     bottom: 24,
     left: 0,
     right: 0,
     alignItems: 'center',
-  } as ViewStyle,
+  },
   button: {
-    backgroundColor: dynamicColor.SearchBackground,
+    backgroundColor: theme.colors.inputBackground,
     elevation: 3,
-  } as ViewStyle,
+  },
   buttonText: {
-    color: dynamicColor.PrimaryText,
-  } as TextStyle,
-});
+    color: theme.colors.textPrimary,
+  },
+}));

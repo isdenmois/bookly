@@ -1,6 +1,8 @@
 import * as React from 'react';
-import { Dimensions, StyleSheet, View, ViewStyle } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import Triangle from 'react-native-triangle';
+import { StyleSheet } from 'react-native-unistyles';
+import { loginPalette } from 'styles';
 
 export class LoginTriangles extends React.PureComponent<any> {
   width: number = 0;
@@ -21,60 +23,60 @@ export class LoginTriangles extends React.PureComponent<any> {
       heightStep = height / 5;
 
     return (
-      <View style={s.background}>
+      <View style={styles.background}>
         <Triangle
           width={width * 2}
           height={height}
           direction='up-left'
-          color='#71bac4'
-          style={[s.triangle, { left: -widthStep / 2 }]}
+          color={loginPalette.tealLight}
+          style={[styles.triangle, { left: -widthStep / 2 }]}
         />
         <Triangle
           width={width * 2}
           height={height}
           direction='up-left'
-          color='#20455b'
-          style={[s.triangle, { left: -widthStep }]}
+          color={loginPalette.tealDark}
+          style={[styles.triangle, { left: -widthStep }]}
         />
         <Triangle
           width={width * 2}
           height={height}
           direction='up-left'
-          color='#1c3a4c'
-          style={[s.triangle, { left: -width }]}
+          color={loginPalette.navy}
+          style={[styles.triangle, { left: -width }]}
         />
         <Triangle
           width={width * 2}
           height={height}
           direction='down-left'
-          color='#2f9fad'
-          style={[s.triangle, { top: heightStep }]}
+          color={loginPalette.teal}
+          style={[styles.triangle, { top: heightStep }]}
         />
         <Triangle
           width={width * 2}
           height={height}
           direction='down-right'
-          color='#f1631f'
-          style={[s.triangle, { left: -widthStep / 2 }]}
+          color={loginPalette.orange}
+          style={[styles.triangle, { left: -widthStep / 2 }]}
         />
         <Triangle
           width={width * 2}
           height={height}
           direction='down-left'
-          color='#b8e6e3'
-          style={[s.triangle, { top: height * 0.7 }]}
+          color={loginPalette.mint}
+          style={[styles.triangle, { top: height * 0.7 }]}
         />
       </View>
     );
   }
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   background: {
     zIndex: -1,
     position: 'absolute',
-  } as ViewStyle,
+  },
   triangle: {
     position: 'absolute',
-  } as ViewStyle,
+  },
 });

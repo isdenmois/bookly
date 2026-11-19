@@ -1,12 +1,11 @@
 import React, { FC, useEffect, useMemo, useState } from 'react';
-import { Dimensions, TextStyle, ViewStyle } from 'react-native';
+import { Dimensions } from 'react-native';
 import { Portal } from '@gorhom/portal';
-import { DynamicStyleSheet } from 'utils/dynamic';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { TabView, TabBar, Route } from 'react-native-tab-view';
-
-import { dynamicColor, useSColor } from 'types/colors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TABS_HEIGHT, useCoordinator } from './coordinator-context';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 interface Props {
   initialTab: number;
@@ -23,7 +22,8 @@ const initialLayout = {
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 
 export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, top = 68 }) => {
-  const { s, color } = useSColor(ds);
+  const { theme } = useUnistyles();
+  const insets = useSafeAreaInsets();
   const { ref, onScroll, headerHeight, onScrollEnd, onTabChange } = useCoordinator();
 
   const scrollStyles = useMemo(() => {
@@ -32,6 +32,7 @@ export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, 
         style: { flexGrow: 1 },
         contentContainerStyle: {
           flexGrow: 1,
+          paddingBottom: insets.bottom,
         },
       };
     }
@@ -44,10 +45,11 @@ export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, 
       contentContainerStyle: {
         flexGrow: 1,
         paddingTop: headerHeight + TABS_HEIGHT,
+        paddingBottom: insets.bottom,
         minHeight: WINDOW_HEIGHT + headerHeight - top,
       },
     };
-  }, [headerHeight]);
+  }, [headerHeight, insets.bottom, top]);
 
   const renderTabBar = props => {
     return (
@@ -56,12 +58,12 @@ export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, 
           {...props}
           scrollEnabled
           getLabelText={getLabelText}
-          activeColor={color.PrimaryText}
-          inactiveColor={color.PrimaryText}
-          indicatorStyle={s.indicator}
-          labelStyle={s.label}
-          tabStyle={s.tabBar}
-          style={s.tab}
+          activeColor={theme.colors.textPrimary}
+          inactiveColor={theme.colors.textPrimary}
+          indicatorStyle={styles.indicator}
+          labelStyle={styles.label}
+          tabStyle={styles.tabBar}
+          style={styles.tab}
         />
       </AnimatedTabBar>
     );
@@ -150,22 +152,22 @@ function getLabelText(scene) {
   return scene.route.title;
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   indicator: {
-    backgroundColor: dynamicColor.Primary,
+    backgroundColor: theme.colors.primary,
     opacity: 1,
-  } as ViewStyle,
+  },
   label: {
     fontSize: 18,
     textTransform: 'none',
-  } as TextStyle,
+  },
   tabBar: {
     paddingVertical: 5,
     minHeight: 10,
     width: 'auto',
-  } as ViewStyle,
+  },
   tab: {
-    backgroundColor: dynamicColor.Background,
+    backgroundColor: theme.colors.background,
     zIndex: 1,
-  } as ViewStyle,
-});
+  },
+}));

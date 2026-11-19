@@ -1,15 +1,15 @@
 import React, { ReactNode } from 'react';
 import { Subscription } from 'rxjs/internal/Subscription';
 import _ from 'lodash';
-import { ActivityIndicator, Text, View, StyleSheet, TextStyle, ViewStyle, FlatList, SectionList } from 'react-native';
+import { Text, View, FlatList, SectionList } from 'react-native';
 import { Q } from '@nozbe/watermelondb';
-import { color, dynamicColor } from 'types/colors';
 import { ScrollToTopContext } from 'utils/scroll-to-top';
-import { DynamicStyleSheet } from 'utils/dynamic';
 import { t } from 'services';
 import { database } from 'store';
-import { TextXL } from './text';
+import { Text as AppText } from './text';
+import { ActivityIndicator } from './activity-indicator';
 import { Button } from './button';
+import { StyleSheet } from 'react-native-unistyles';
 
 const OMIT_FIELDS = [
   'children',
@@ -33,7 +33,6 @@ interface GroupBy {
   field: string;
   title: string;
   sort: any;
-  mode: string;
 }
 
 type Props<P = {}> = {
@@ -112,7 +111,7 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
 
   render() {
     if (this.state.isLoading && !this.appending) {
-      return <ActivityIndicator style={s.loading} size='large' color={color.Primary} />;
+      return <ActivityIndicator style={styles.loading} size='large' />;
     }
 
     if (this.state.error) {
@@ -198,8 +197,8 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
     const renderItem = (this.renderItem = this.renderItem || (row => this.props.children(row.item, row.index)));
 
     if (this.props.groupBy) {
-      const { field, sort, title, mode } = this.props.groupBy;
-      list = _.map(_.groupBy(list, field), (data, id) => ({ id, data, title: data[0][title], mode }));
+      const { field, sort, title } = this.props.groupBy;
+      list = _.map(_.groupBy(list, field), (data, id) => ({ id, data, title: data[0][title] }));
       list = _.orderBy(list, sort);
 
       return (
@@ -234,7 +233,7 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
 
     if (this.state.data.total && this.state.data.items.length < this.state.data.total) {
       footer = (
-        <View key='load-more' style={s.loadMore}>
+        <View key='load-more' style={styles.loadMore}>
           {this.state.isLoading && <ActivityIndicator size='large' />}
           {!this.state.isLoading && <Button label='Загрузить еще' onPress={this.loadMore} />}
         </View>
@@ -308,8 +307,8 @@ function getIds(data) {
   return [data.id];
 }
 
-function renderSectionHeader({ section: { title, mode } }: any): React.ReactElement {
-  return <Text style={ds[mode].section}>{capitalize(title)}</Text>;
+function renderSectionHeader({ section: { title } }: any): React.ReactElement {
+  return <Text style={styles.section}>{capitalize(title)}</Text>;
 }
 
 function mapData(data, it) {
@@ -324,8 +323,8 @@ function mapData(data, it) {
   return it(data);
 }
 
-function capitalize(s) {
-  return s && s[0].toUpperCase() + s.slice(1);
+function capitalize(value) {
+  return value && value[0].toUpperCase() + value.slice(1);
 }
 
 function findModel(item, models) {
@@ -372,37 +371,36 @@ function order(array, sort) {
 
 export function EmptyResult({ text }) {
   return (
-    <View style={s.container}>
-      <TextXL style={s.notFoundText}>{t(text)}</TextXL>
+    <View style={styles.container}>
+      <AppText variant='title' color='textMuted' style={styles.notFoundText}>
+        {t(text)}
+      </AppText>
     </View>
   );
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create(theme => ({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
     flex: 1,
     marginBottom: 38,
-  } as ViewStyle,
+  },
   loading: {
     flex: 1,
     alignSelf: 'center',
-  } as ViewStyle,
+  },
   notFoundText: {
-    color: color.Empty,
-  } as TextStyle,
+    color: theme.colors.textMuted,
+  },
   loadMore: {
     alignItems: 'center',
     paddingTop: 15,
   },
-});
-
-const ds = new DynamicStyleSheet({
   section: {
     paddingHorizontal: 10,
     marginBottom: 10,
     fontSize: 18,
-    color: dynamicColor.PrimaryText,
-  } as TextStyle,
-});
+    color: theme.colors.textPrimary,
+  },
+}));

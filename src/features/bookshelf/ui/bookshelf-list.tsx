@@ -1,9 +1,9 @@
 import React, { FC } from 'react';
+import { View, TouchableOpacity } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 
 import { BookThumbnail } from 'entities/book';
-
-import { Box, Text } from 'components/theme';
-import { TouchableOpacity } from 'react-native';
+import { Text } from 'components/text';
 import { ReadableAtom } from 'nanostores';
 import { useStore } from '@nanostores/react';
 
@@ -24,7 +24,7 @@ export const Bookshelf: FC<Props> = ({ title, counterTestId, list, onViewAllPres
   return (
     <>
       {!!title && (
-        <Box flexDirection='row' justifyContent='space-between'>
+        <View style={styles.header}>
           <Text variant='body'>{title}</Text>
 
           <TouchableOpacity onPress={onViewAllPress}>
@@ -33,10 +33,10 @@ export const Bookshelf: FC<Props> = ({ title, counterTestId, list, onViewAllPres
               {totalCount > 0 ? ` (${totalCount})` : ''}
             </Text>
           </TouchableOpacity>
-        </Box>
+        </View>
       )}
 
-      <Box mt={1} height={144}>
+      <View style={styles.list}>
         <RecyclerList
           data={items}
           itemHeight={144}
@@ -45,9 +45,20 @@ export const Bookshelf: FC<Props> = ({ title, counterTestId, list, onViewAllPres
           isHorizontal
           showsHorizontalScrollIndicator={false}
         />
-      </Box>
+      </View>
     </>
   );
 };
 
 const renderBook = (type, book: Book) => <BookThumbnail book={book} title='title' />;
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  list: {
+    marginTop: 8,
+    height: 144,
+  },
+});

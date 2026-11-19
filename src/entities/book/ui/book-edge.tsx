@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import { type FC, useMemo } from 'react';
-import { StyleSheet } from 'react-native';
 import { Path, Svg } from 'react-native-svg';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 const pathCreator = () =>
   _.times(
@@ -11,21 +11,22 @@ const pathCreator = () =>
 
 export const BookEdge: FC = () => {
   const d = useMemo(pathCreator, []);
+  const { theme } = useUnistyles();
 
   return (
-    <Svg height={224} width={38} style={s.svg}>
-      <Path d={d} fill='transparent' stroke='#DDD' strokeWidth={0.5} />
+    <Svg height={224} width={38} style={styles.svg}>
+      <Path d={d} fill='transparent' stroke={theme.colors.border} strokeWidth={0.5} />
     </Svg>
   );
 };
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create(theme => ({
   svg: {
     marginLeft: -20,
     zIndex: 0,
     borderTopRightRadius: 20,
     borderBottomRightRadius: 20,
-    backgroundColor: '#F3F4F1',
+    backgroundColor: theme.colors.surfaceCard,
     elevation: 2,
   },
-});
+}));

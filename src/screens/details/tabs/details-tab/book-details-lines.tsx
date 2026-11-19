@@ -1,11 +1,10 @@
 import React from 'react';
-import { Text, View, TouchableOpacity, ViewStyle, TextStyle, Alert, ToastAndroid, Insets } from 'react-native';
+import { Text, View, TouchableOpacity, Alert, ToastAndroid, Insets } from 'react-native';
 import { Model } from '@nozbe/watermelondb';
-import { dynamicColor } from 'types/colors';
 import { database } from 'store';
 import { t } from 'services';
-import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
 import { Checkbox } from 'components';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   description: string;
@@ -41,86 +40,73 @@ interface ViewMultilineProps {
 const hitSlop: Insets = { top: 20, right: 20, bottom: 20, left: 20 };
 
 export const BookDescriptionLine = (props: Props) => {
-  const s = useDynamicStyleSheet(ds);
-
   return (
-    <View style={s.descriptionRow}>
-      <Text style={s.headerTitle}>{t('details.desc')}</Text>
-      <Text style={s.value}>{props.description}</Text>
+    <View style={styles.descriptionRow}>
+      <Text style={styles.headerTitle}>{t('details.desc')}</Text>
+      <Text style={styles.value}>{props.description}</Text>
     </View>
   );
 };
 
 export const ViewLine = (props: ViewListProps) => {
-  const s = useDynamicStyleSheet(ds);
-
   return (
-    <View style={s.row}>
-      <Text style={s.title}>{props.title}</Text>
-      <Text style={s.value}>{props.value}</Text>
+    <View style={styles.row}>
+      <Text style={styles.title}>{props.title}</Text>
+      <Text style={styles.value}>{props.value}</Text>
     </View>
   );
 };
 
 export const ViewLineCheckbox = ({ title, value, onToggle }) => {
-  const s = useDynamicStyleSheet(ds);
-
   return (
-    <TouchableOpacity style={s.checkboxRow} onPress={onToggle}>
-      <Text style={s.value}>{title}</Text>
+    <TouchableOpacity style={styles.checkboxRow} onPress={onToggle}>
+      <Text style={styles.value}>{title}</Text>
       <Checkbox value={value} onValueChange={onToggle} />
     </TouchableOpacity>
   );
 };
 
 export const ViewLineTouchable = (props: ViewListTouchableProps) => {
-  const s = useDynamicStyleSheet(ds);
-
   return (
-    <View style={s.row}>
-      <Text style={s.title}>{props.title}</Text>
-      <TouchableOpacity onPress={props.onPress} onLongPress={props.onLongPress} style={s.value} hitSlop={hitSlop}>
-        <Text style={s.value}>{props.value}</Text>
+    <View style={styles.row}>
+      <Text style={styles.title}>{props.title}</Text>
+      <TouchableOpacity onPress={props.onPress} onLongPress={props.onLongPress} style={styles.value} hitSlop={hitSlop}>
+        <Text style={styles.value}>{props.value}</Text>
       </TouchableOpacity>
     </View>
   );
 };
 
 export function ViewLineModelRemove(props: ViewLineModelRemoveProps) {
-  const s = useDynamicStyleSheet(ds);
   const onPress = () => confirmRemoveModel(props.model, props.warning);
 
   return (
-    <View style={s.row}>
-      <TouchableOpacity onPress={onPress} style={s.value} hitSlop={hitSlop}>
-        <Text style={s.dangerousText}>{props.warning}</Text>
+    <View style={styles.row}>
+      <TouchableOpacity onPress={onPress} style={styles.value} hitSlop={hitSlop}>
+        <Text style={styles.dangerousText}>{props.warning}</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 export function ViewLineAction({ title, onPress, onLongPress }: ViewLineActionProps) {
-  const s = useDynamicStyleSheet(ds);
-
   return (
-    <View style={s.row}>
-      <TouchableOpacity onPress={onPress} onLongPress={onLongPress} style={s.value} hitSlop={hitSlop}>
-        <Text style={s.actionText}>{title}</Text>
+    <View style={styles.row}>
+      <TouchableOpacity onPress={onPress} onLongPress={onLongPress} style={styles.value} hitSlop={hitSlop}>
+        <Text style={styles.actionText}>{title}</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 export function ViewMultiline({ title, items, onPress }: ViewMultilineProps) {
-  const s = useDynamicStyleSheet(ds);
-
   return (
-    <View style={s.row}>
-      <Text style={s.title}>{title}</Text>
+    <View style={styles.row}>
+      <Text style={styles.title}>{title}</Text>
 
       {items.map(item => (
-        <TouchableOpacity key={item} onPress={() => onPress(item)} style={s.value}>
-          <Text style={s.value}>{item}</Text>
+        <TouchableOpacity key={item} onPress={() => onPress(item)} style={styles.value}>
+          <Text style={styles.value}>{item}</Text>
         </TouchableOpacity>
       ))}
     </View>
@@ -146,38 +132,38 @@ function removeModel(model: any) {
   database.write(() => model.markAsDeleted()).then(() => ToastAndroid.show('Удалено из коллекции', ToastAndroid.LONG));
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   row: {
     marginBottom: 20,
-  } as ViewStyle,
+  },
   checkboxRow: {
     marginBottom: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
-  } as ViewStyle,
+  },
   descriptionRow: {
     marginTop: 10,
     marginBottom: 20,
-  } as ViewStyle,
+  },
   title: {
-    color: dynamicColor.SecondaryText,
+    color: theme.colors.textSecondary,
     fontSize: 12,
-  } as TextStyle,
+  },
   headerTitle: {
-    color: dynamicColor.SecondaryText,
+    color: theme.colors.textSecondary,
     fontSize: 14,
     marginBottom: 10,
-  } as TextStyle,
+  },
   value: {
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     fontSize: 18,
-  } as TextStyle,
+  },
   dangerousText: {
-    color: dynamicColor.ErrorText,
+    color: theme.colors.danger,
     fontSize: 18,
-  } as TextStyle,
+  },
   actionText: {
-    color: dynamicColor.BlueIcon,
+    color: theme.colors.link,
     fontSize: 18,
-  } as TextStyle,
-});
+  },
+}));

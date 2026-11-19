@@ -1,12 +1,12 @@
 import React from 'react';
-import { View, ViewStyle, TextStyle } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { dynamicColor, getColor } from 'types/colors';
+import { View } from 'react-native';
 import { api } from 'services';
 import Book from 'store/book';
-import { BookItem, Button, Fetcher, SearchBar, Screen } from 'components';
-import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
+import { BookItem, Button, Fetcher, Icon, SearchBar, Screen } from 'components';
 import { MainRoutes, MainScreenProps } from 'navigation/routes';
+import { StyleSheet } from 'react-native-unistyles';
+import { SafeAreaInsetsContext, type EdgeInsets } from 'react-native-safe-area-context';
+import { SafeAreaTop } from 'components/safe-area-top';
 
 type Props = MainScreenProps<MainRoutes.Search>;
 
@@ -20,8 +20,8 @@ export const fantlab = 'FantLab';
 export const livelib = 'LiveLib';
 
 export class SearchScreen extends React.Component<Props, State> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
+  static contextType = SafeAreaInsetsContext;
+  declare context: EdgeInsets | null;
 
   state: State = {
     q: this.props.route.params.query,
@@ -31,20 +31,14 @@ export class SearchScreen extends React.Component<Props, State> {
 
   render() {
     const apiProp = this.state.source === fantlab ? api.searchBooks : api.lBooksSearch;
-    const s = ds[this.context];
-    const color = getColor(this.context);
 
     return (
-      <Screen testID='searchScreen'>
-        <SearchBar
-          style={s.header}
-          value={this.state.query}
-          onChange={this.setQuery}
-          onSearch={this.search}
-          onBack={this.goBack}
-        />
+      <Screen testID='searchScreen' safeBottom>
+        <SafeAreaTop style={styles.header}>
+          <SearchBar value={this.state.query} onChange={this.setQuery} onSearch={this.search} onBack={this.goBack} />
+        </SafeAreaTop>
         <Fetcher
-          contentContainerStyle={s.scroll}
+          contentContainerStyle={styles.scroll}
           api={apiProp}
           q={this.state.q}
           collection='books'
@@ -55,13 +49,13 @@ export class SearchScreen extends React.Component<Props, State> {
           {this.renderResult}
         </Fetcher>
 
-        <View style={s.buttonContainer}>
+        <View style={[styles.buttonContainer, { bottom: 10 + (this.context?.bottom ?? 0) }]}>
           <Button
             label={this.state.source}
             onPress={this.toggleSearchSource}
-            icon={<Icon name='globe' size={18} color={color.PrimaryText} />}
-            style={s.button}
-            textStyle={s.buttonText}
+            icon={<Icon name='globe' size={18} color='textPrimary' />}
+            style={styles.button}
+            textStyle={styles.buttonText}
             testID='sourceToggler'
             textTestID='sourceTogglerText'
           />
@@ -122,27 +116,27 @@ function isEqual(a: string, b: string, withStartsWith: boolean) {
   return a === b;
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   header: {
     marginVertical: 10,
     marginHorizontal: 10,
-  } as ViewStyle,
+  },
   scroll: {
     paddingHorizontal: 10,
     paddingBottom: 60,
-  } as ViewStyle,
+  },
   buttonContainer: {
     position: 'absolute',
     bottom: 10,
     left: 0,
     right: 0,
     alignItems: 'center',
-  } as ViewStyle,
+  },
   button: {
-    backgroundColor: dynamicColor.SearchBackground,
+    backgroundColor: theme.colors.inputBackground,
     elevation: 3,
-  } as ViewStyle,
+  },
   buttonText: {
-    color: dynamicColor.PrimaryText,
-  } as TextStyle,
-});
+    color: theme.colors.textPrimary,
+  },
+}));

@@ -1,16 +1,14 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import _ from 'lodash';
-import { TouchableOpacity, Text, View, ViewStyle, ImageStyle, TextStyle, Linking } from 'react-native';
+import { TouchableOpacity, Text, View, Linking } from 'react-native';
 import withObservables from '@nozbe/with-observables';
 import { Where } from '@nozbe/watermelondb/QueryDescription';
-import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
-
 import { MainRoutes } from 'navigation/routes';
 import Book from 'store/book';
 import { Button, Thumbnail } from 'components';
-import { dynamicColor, boldText, lightText } from 'types/colors';
 import { getNavigation, t } from 'services';
 import { database } from 'store';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   query: Where[];
@@ -32,13 +30,12 @@ function BookSelectorComponent({ books, openFilters }: Props) {
     () => getNavigation().push(MainRoutes.Details, { bookId: list[index].id }),
     [list, index],
   );
-  const s = useDynamicValue(ds);
 
   if (!list || !list[index]) {
     return (
-      <View style={s.container}>
-        <View style={s.book}>
-          <Text style={s.empty}>Ничего не найдено</Text>
+      <View style={styles.container}>
+        <View style={styles.book}>
+          <Text style={styles.empty}>Ничего не найдено</Text>
         </View>
 
         <Button label='Изменить фильтры' onPress={openFilters} />
@@ -49,11 +46,11 @@ function BookSelectorComponent({ books, openFilters }: Props) {
   const book = list[index];
 
   return (
-    <View style={s.container}>
-      <View style={s.book}>
+    <View style={styles.container}>
+      <View style={styles.book}>
         <TouchableOpacity onPress={openBook}>
           <Thumbnail
-            style={s.thumbnail}
+            style={styles.thumbnail}
             width={230}
             height={370}
             auto='width'
@@ -62,63 +59,63 @@ function BookSelectorComponent({ books, openFilters }: Props) {
             cache
           />
         </TouchableOpacity>
-        <Text style={s.title} numberOfLines={1}>
+        <Text style={styles.title} numberOfLines={1}>
           {book.title}
         </Text>
-        <Text style={s.author} numberOfLines={1}>
+        <Text style={styles.author} numberOfLines={1}>
           {book.author}
         </Text>
       </View>
 
-      <View style={s.buttons}>
+      <View style={styles.buttons}>
         <Button label={t('button.book-search')} onPress={openTelegram} />
-        <Button style={s.more} label={t('button.more')} onPress={more} />
+        <Button style={styles.more} label={t('button.more')} onPress={more} />
       </View>
     </View>
   );
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     flex: 1,
     alignItems: 'center',
     paddingTop: 30,
     paddingBottom: 30,
     paddingHorizontal: 20,
-  } as ViewStyle,
+  },
   book: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  } as ViewStyle,
+  },
   thumbnail: {
     borderRadius: 10,
-  } as ImageStyle,
+  },
   title: {
     fontSize: 20,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     marginTop: 20,
-    ...boldText,
-  } as TextStyle,
+    fontFamily: theme.fonts.medium,
+  },
   author: {
     fontSize: 20,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     marginTop: 10,
-    ...lightText,
-  } as TextStyle,
+    fontFamily: theme.fonts.light,
+  },
   buttons: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignSelf: 'stretch',
-  } as ViewStyle,
+  },
   more: {
     width: 167,
-  } as ViewStyle,
+  },
   empty: {
     fontSize: 24,
-    color: dynamicColor.Empty,
-  } as TextStyle,
-});
+    color: theme.colors.textMuted,
+  },
+}));
 
 export const BookSelector = withObservables(['query'], booksQuery)(React.memo(BookSelectorComponent));
 

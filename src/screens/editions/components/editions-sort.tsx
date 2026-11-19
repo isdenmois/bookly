@@ -1,7 +1,8 @@
 import React, { memo } from 'react';
-import { StyleSheet, View, ViewStyle } from 'react-native';
+import { View } from 'react-native';
 import _ from 'lodash';
 import { Tag } from 'components';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   sort: string;
@@ -17,7 +18,7 @@ const sorts = {
 
 export const EditionsSort = memo(({ sort, onChange }: Props) => {
   return (
-    <View style={s.container}>
+    <View style={styles.container}>
       {_.map(sorts, (title, key) => (
         <Tag
           key={key}
@@ -32,9 +33,9 @@ export const EditionsSort = memo(({ sort, onChange }: Props) => {
   );
 });
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     paddingVertical: 10,
-  } as ViewStyle,
+  },
 });

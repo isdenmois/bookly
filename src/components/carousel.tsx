@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { ScrollView, View, StyleSheet, ViewStyle } from 'react-native';
-import { color, dark } from 'types/colors';
-import { DynamicStyleSheet, DynamicValue, useDynamicValue } from 'utils/dynamic';
+import { ScrollView, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 
 const BUBLE_SIZE = 5;
 
@@ -13,9 +12,9 @@ interface Props {
 
 export function Carousel({ children, width, onIndexChange }: Props) {
   const [currentSlide, setSlide] = useState(0);
-  const style: ViewStyle = useMemo(() => ({ width, overflow: 'hidden' }), [width]);
+  const style = useMemo(() => ({ width, overflow: 'hidden' as const }), [width]);
   const onScroll = useCallback(
-    e => {
+    (e: any) => {
       const index = Math.round(e.nativeEvent.contentOffset.x / width);
 
       if (index !== currentSlide) {
@@ -25,7 +24,6 @@ export function Carousel({ children, width, onIndexChange }: Props) {
     },
     [currentSlide, width, children.length],
   );
-  const ds = useDynamicValue(dynamicStyles);
 
   if (children?.length < 2) {
     return children;
@@ -49,28 +47,25 @@ export function Carousel({ children, width, onIndexChange }: Props) {
         ))}
       </ScrollView>
 
-      <View style={s.bubbles}>
+      <View style={styles.bubbles}>
         {children.map((c, i) => (
-          <View key={i} style={i === currentSlide ? ds.filled : ds.empty} />
+          <View key={i} style={i === currentSlide ? styles.filled : styles.empty} />
         ))}
       </View>
     </View>
   );
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create(theme => ({
   bubbles: {
     flexDirection: 'row',
     alignSelf: 'center',
     marginTop: 5,
-  } as ViewStyle,
-});
-
-const dynamicStyles = new DynamicStyleSheet({
+  },
   empty: {
     width: BUBLE_SIZE,
     height: BUBLE_SIZE,
-    backgroundColor: new DynamicValue(color.Border, dark.Border),
+    backgroundColor: theme.colors.border,
     borderRadius: BUBLE_SIZE,
     alignSelf: 'center',
     marginLeft: 3,
@@ -78,9 +73,9 @@ const dynamicStyles = new DynamicStyleSheet({
   filled: {
     width: BUBLE_SIZE,
     height: BUBLE_SIZE,
-    backgroundColor: new DynamicValue(color.Primary, dark.Primary),
+    backgroundColor: theme.colors.primary,
     borderRadius: BUBLE_SIZE,
     alignSelf: 'center',
     marginLeft: 3,
   },
-});
+}));

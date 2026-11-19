@@ -1,16 +1,14 @@
 import React from 'react';
-import { View, TextStyle, ViewStyle, Text, TouchableOpacity, Linking } from 'react-native';
-import { dynamicColor, boldText } from 'types/colors';
+import { View, Text, TouchableOpacity, Linking } from 'react-native';
 import { Thumbnail } from 'components';
 import { t } from 'services';
 import { thousandsSeparator } from 'utils/number-format';
 import { Edition } from 'services/api/fantlab/editions';
-import { DynamicStyleSheet } from 'utils/dynamic';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   edition: Edition;
   translators: string[];
-  mode: string;
 }
 
 export class EditionCard extends React.PureComponent<Props> {
@@ -41,24 +39,23 @@ export class EditionCard extends React.PureComponent<Props> {
 
   render() {
     const edition = this.props.edition;
-    const s = ds[this.props.mode];
 
     return (
-      <View style={s.card}>
-        <View style={s.thumbnail}>
+      <View style={styles.card}>
+        <View style={styles.thumbnail}>
           <TouchableOpacity activeOpacity={0.5} onPress={this.openEditionPage}>
             <Thumbnail width={76} height={117} url={edition.thumbnail} />
           </TouchableOpacity>
-          <View style={s.yearBlock}>
-            <Text style={s.yearText}>{edition.year}</Text>
+          <View style={styles.yearBlock}>
+            <Text style={styles.yearText}>{edition.year}</Text>
           </View>
         </View>
 
-        <View style={s.info}>
-          <Text style={s.title}>{this.title}</Text>
-          <Text style={s.description}>{this.translators}</Text>
-          <Text style={s.description}>{this.pageCount}</Text>
-          <Text style={s.description}>
+        <View style={styles.info}>
+          <Text style={styles.title}>{this.title}</Text>
+          <Text style={styles.description}>{this.translators}</Text>
+          <Text style={styles.description}>{this.pageCount}</Text>
+          <Text style={styles.description}>
             {thousandsSeparator(edition.copies)} {t('copies')}
           </Text>
         </View>
@@ -69,38 +66,38 @@ export class EditionCard extends React.PureComponent<Props> {
   openEditionPage = () => Linking.openURL(`https:${this.props.edition.url}`);
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   card: {
     flexDirection: 'row',
     marginBottom: 20,
     marginHorizontal: 10,
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
-  } as ViewStyle,
+  },
   info: {
     flex: 1,
-  } as ViewStyle,
+  },
   title: {
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     marginBottom: 10,
-    ...boldText,
-  } as TextStyle,
+    fontFamily: theme.fonts.medium,
+  },
   thumbnail: {
     marginRight: 20,
     position: 'relative',
-  } as ViewStyle,
+  },
   description: {
     fontSize: 14,
-    color: dynamicColor.SecondaryText,
+    color: theme.colors.textSecondary,
     marginBottom: 10,
-  } as TextStyle,
+  },
   yearBlock: {
-    backgroundColor: '#FFDE03',
+    backgroundColor: theme.colors.highlight,
     borderTopLeftRadius: 5,
     padding: 2,
     position: 'absolute',
     bottom: 0,
     right: 0,
-  } as ViewStyle,
-  yearText: { color: 'black', fontSize: 16 } as TextStyle,
-});
+  },
+  yearText: { color: theme.colors.highlightContrast, fontSize: 16 },
+}));

@@ -1,7 +1,0 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
-
-exports[`Button renders button 1`] = `null`;
-
-exports[`Button renders disabled 1`] = `null`;
-
-exports[`Button renders icon 1`] = `null`;

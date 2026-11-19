@@ -43,4 +43,15 @@ buildscript {
     }
 }
 
+// Third-party libraries (e.g. react-native-unistyles) declare their own buildscript
+// classpath. Make sure Maven Central is available to every subproject so those
+// dependencies resolve even when plugins.gradle.org is unreachable.
+subprojects {
+    buildscript {
+        repositories {
+            mavenCentral()
+        }
+    }
+}
+
 apply plugin: "com.facebook.react.rootproject"

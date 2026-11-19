@@ -1,7 +1,6 @@
 import React from 'react';
-import { Text, View, ViewStyle, TextStyle, Linking, ToastAndroid, Clipboard, TouchableOpacity } from 'react-native';
+import { Text, View, Linking, ToastAndroid, Clipboard, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
-import { dynamicColor } from 'types/colors';
 import { formatDate } from 'utils/date';
 import Book, { Read } from 'store/book';
 import { hasUpdates } from 'utils/has-updates';
@@ -20,10 +19,10 @@ import {
 } from './book-details-lines';
 import { BookLists } from './book-lists';
 import { t, database, openModal, getNavigation } from 'services';
-import { DarkModeContext, DynamicStyleSheet } from 'utils/dynamic';
 import { openInTelegram } from 'screens/book-select/book-selector';
 import { thousandsSeparator } from 'utils/number-format';
 import { MainRoutes, ModalRoutes } from 'navigation/routes';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   book: Book & BookExtended & LiveLibBook;
@@ -46,8 +45,6 @@ const paths = [
 ];
 
 export class DetailsTab extends React.Component<Props> {
-  static contextType = DarkModeContext;
-  declare context: 'light' | 'dark';
   shouldComponentUpdate(props, state) {
     return hasUpdates(this, props, state, paths);
   }
@@ -69,7 +66,7 @@ export class DetailsTab extends React.Component<Props> {
     const showLists = isExist && book.status === BOOK_STATUSES.WISH;
 
     return (
-      <View style={ds.dark.container}>
+      <View style={styles.container}>
         {isRead && <ViewLine title={t('details.read-date')} value={this.allReads} />}
 
         {!isExist && fantlabId && <ViewLineAction title='Ассоциировать книгу' onPress={this.associate} />}
@@ -179,15 +176,13 @@ export class DetailsTab extends React.Component<Props> {
   }
 
   renderClassification() {
-    const s = ds[this.context];
-
     return _.map(this.props.book.classification, detail => (
-      <View key={detail.id} style={s.classification}>
-        <Text style={s.title}>{detail.title}</Text>
+      <View key={detail.id} style={styles.classification}>
+        <Text style={styles.title}>{detail.title}</Text>
 
         {detail.genres.map(g => (
-          <TouchableOpacity key={g.id} onPress={() => this.openGenre(g.ids)} style={s.value}>
-            <Text style={s.value}>{g.title}</Text>
+          <TouchableOpacity key={g.id} onPress={() => this.openGenre(g.ids)} style={styles.value}>
+            <Text style={styles.value}>{g.title}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -195,11 +190,9 @@ export class DetailsTab extends React.Component<Props> {
   }
 
   renderParentBooks() {
-    const s = ds[this.context];
-
     return (
-      <View style={s.parentBooks}>
-        <Text style={s.header}>{t('details.series')}</Text>
+      <View style={styles.parentBooks}>
+        <Text style={styles.header}>{t('details.series')}</Text>
 
         {this.props.book.parent.map(book => (
           <ViewLineTouchable key={book.id} onPress={() => this.openBook(book)} title={book.type} value={book.title} />
@@ -209,11 +202,9 @@ export class DetailsTab extends React.Component<Props> {
   }
 
   renderFilms() {
-    const s = ds[this.context];
-
     return (
-      <View style={s.parentBooks}>
-        <Text style={s.header}>{t('details.films')}</Text>
+      <View style={styles.parentBooks}>
+        <Text style={styles.header}>{t('details.films')}</Text>
 
         {this.props.book.films.map(f => this.renderFilm(f))}
       </View>
@@ -227,12 +218,9 @@ export class DetailsTab extends React.Component<Props> {
   }
 
   renderCycles() {
-    const mode = this.context;
-    const s = ds[mode];
-
     return (
-      <View style={s.parentBooks}>
-        <Text style={s.header}>ВХОДИТ В</Text>
+      <View style={styles.parentBooks}>
+        <Text style={styles.header}>ВХОДИТ В</Text>
 
         {this.props.book.cycles.map(book => (
           <ViewLine key={book.id} title={book.type} value={book.title} />
@@ -323,27 +311,27 @@ function formatReadDate(read: Read) {
     .toLowerCase();
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     padding: 16,
   },
   header: {
-    color: dynamicColor.SecondaryText,
+    color: theme.colors.textSecondary,
     fontSize: 14,
     marginBottom: 10,
-  } as TextStyle,
+  },
   parentBooks: {
     marginTop: 10,
-  } as ViewStyle,
+  },
   classification: {
     marginBottom: 20,
-  } as ViewStyle,
+  },
   title: {
-    color: dynamicColor.SecondaryText,
+    color: theme.colors.textSecondary,
     fontSize: 12,
-  } as TextStyle,
+  },
   value: {
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     fontSize: 18,
-  } as TextStyle,
-});
+  },
+}));

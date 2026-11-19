@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Text, View, ViewStyle } from 'react-native';
 import { Camera, useCameraDevice, useCodeScanner } from 'react-native-vision-camera';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   style?: ViewStyle;
@@ -37,8 +38,8 @@ export function BarcodeScanner({ style, onScan }: Props) {
 
   if (!device || !hasPermission) {
     return (
-      <View style={[style, s.placeholder]}>
-        <Text style={s.placeholderText}>camera.unavailable</Text>
+      <View style={[style, styles.placeholder]}>
+        <Text style={styles.placeholderText}>camera.unavailable</Text>
       </View>
     );
   }
@@ -50,12 +51,12 @@ export function BarcodeScanner({ style, onScan }: Props) {
   );
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create(theme => ({
   placeholder: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   placeholderText: {
-    color: '#757575',
+    color: theme.colors.textSecondary,
   },
-});
+}));

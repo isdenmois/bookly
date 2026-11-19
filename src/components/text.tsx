@@ -1,45 +1,36 @@
-import React, { ReactNode } from 'react';
-import { StyleSheet, StyleProp, Text, TextProps, TextStyle } from 'react-native';
+import React from 'react';
+import { Text as RNText, TextProps, StyleProp, TextStyle } from 'react-native';
+import { useUnistyles } from 'react-native-unistyles';
+import type { ColorToken } from 'styles';
 
-interface Props extends TextProps {
+export type TextVariant =
+  | 'display'
+  | 'heading'
+  | 'title'
+  | 'body'
+  | 'bodySm'
+  | 'caption'
+  | 'captionSm'
+  | 'button'
+  | 'tile';
+
+export interface Props extends TextProps {
+  variant?: TextVariant;
+  color?: ColorToken;
   style?: StyleProp<TextStyle>;
-  children: ReactNode;
 }
 
-function withStyle(textStyle): any {
-  return function ({ style, children, ...props }: Props) {
-    return (
-      <Text style={[textStyle, style]} {...props}>
-        {children}
-      </Text>
-    );
-  };
+/**
+ * The single text primitive. Typography comes from tokens; per-instance layout
+ * still belongs in the file's stylesheet.
+ */
+export function Text({ variant = 'body', color = 'textPrimary', style, ...props }: Props) {
+  const { theme } = useUnistyles();
+
+  return (
+    <RNText
+      {...props}
+      style={[theme.typography[variant], { color: theme.colors[color] }, style] as StyleProp<TextStyle>}
+    />
+  );
 }
-
-const s = StyleSheet.create({
-  xs: {
-    fontSize: 11,
-  },
-  s: {
-    fontSize: 12,
-  },
-  m: {
-    fontSize: 16,
-  },
-  l: {
-    fontSize: 21,
-  },
-  xl: {
-    fontSize: 20,
-  },
-});
-
-export const TextXs = withStyle(s.xs);
-
-export const TextS = withStyle(s.s);
-
-export const TextM = withStyle(s.m);
-
-export const TextL = withStyle(s.l);
-
-export const TextXL = withStyle(s.xl);

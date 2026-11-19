@@ -1,11 +1,10 @@
 import React, { ReactNode } from 'react';
 import _ from 'lodash';
-import { Text, TextStyle } from 'react-native';
-import { dynamicColor } from 'types/colors';
+import { Text } from 'react-native';
 import { ListItem } from 'components';
 import { SelectList } from './select-list';
-import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
 import { t } from 'services';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   children?: ReactNode;
@@ -18,9 +17,6 @@ interface Props {
 }
 
 export class EditableListItem extends React.Component<Props> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
-
   state = { edit: false };
 
   fields = this.props.labelKey ? null : _.map(this.props.fields, (label, id) => ({ id, label }));
@@ -39,7 +35,6 @@ export class EditableListItem extends React.Component<Props> {
     const { title, value, clearable, labelKey } = this.props;
     const options = this.fields || this.props.fields;
     const edit = this.state.edit;
-    const s = ds[this.context];
 
     return (
       <ListItem
@@ -61,7 +56,7 @@ export class EditableListItem extends React.Component<Props> {
             {this.props.children}
           </SelectList>
         )}
-        {!edit && <Text style={s.value}>{this.label}</Text>}
+        {!edit && <Text style={styles.value}>{this.label}</Text>}
       </ListItem>
     );
   }
@@ -76,11 +71,11 @@ export class EditableListItem extends React.Component<Props> {
   startEdit = () => this.setState({ edit: true });
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   value: {
     fontSize: 16,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     flex: 1,
     textAlign: 'right',
-  } as TextStyle,
-});
+  },
+}));

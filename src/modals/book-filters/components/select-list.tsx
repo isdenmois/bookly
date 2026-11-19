@@ -1,10 +1,9 @@
 import React from 'react';
 import _ from 'lodash';
-import { Text, TouchableOpacity, View, ViewStyle, TextStyle } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { getColor, dynamicColor } from 'types/colors';
-import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { t } from 'services';
+import { Icon } from 'components/icon';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   children?: React.ReactNode;
@@ -17,17 +16,12 @@ interface Props {
 }
 
 export class SelectList extends React.PureComponent<Props> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
-
   render() {
-    const s = ds[this.context];
-
     return (
-      <View style={s.container}>
-        <View style={s.headerRow}>
+      <View style={styles.container}>
+        <View style={styles.headerRow}>
           <TouchableOpacity onPress={this.props.onClose}>
-            <Text style={s.title}>{t(this.props.title)}</Text>
+            <Text style={styles.title}>{t(this.props.title)}</Text>
           </TouchableOpacity>
           {this.props.children}
         </View>
@@ -39,42 +33,40 @@ export class SelectList extends React.PureComponent<Props> {
   renderList() {
     const { fields, value } = this.props;
     const labelKey = this.props.labelKey || 'label';
-    const s = ds[this.context];
-    const color = getColor(this.context);
 
     return _.map(fields, field => (
-      <TouchableOpacity key={field.id} style={s.row} onPress={() => this.props.onChange(field.id)}>
-        <Icon name={value === field.id ? 'check-circle' : 'circle'} size={18} color={color.PrimaryText} />
-        <Text style={s.optionText}>{field.key ? t(field.key) : field[labelKey]}</Text>
+      <TouchableOpacity key={field.id} style={styles.row} onPress={() => this.props.onChange(field.id)}>
+        <Icon name={value === field.id ? 'check-circle' : 'circle'} size={18} color='textPrimary' />
+        <Text style={styles.optionText}>{field.key ? t(field.key) : field[labelKey]}</Text>
       </TouchableOpacity>
     ));
   }
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     flex: 1,
     alignItems: 'stretch',
     marginBottom: 10,
-  } as ViewStyle,
+  },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-  } as ViewStyle,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 5,
-  } as ViewStyle,
+  },
   title: {
     fontSize: 16,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     paddingVertical: 15,
-  } as TextStyle,
+  },
   optionText: {
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     fontSize: 14,
     marginLeft: 10,
-  } as TextStyle,
-});
+  },
+}));

@@ -1,8 +1,7 @@
 import React from 'react';
-import { Text, View, ViewStyle } from 'react-native';
-import { light, dark } from 'types/colors';
-import { TextXL } from 'components/text';
-import { DynamicStyleSheet, useDynamicValue, DynamicValue } from 'utils/dynamic';
+import { View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+import { Text } from 'components/text';
 
 interface Props {
   value: string | number;
@@ -11,32 +10,31 @@ interface Props {
 }
 
 export function Counter(props: Props) {
-  const s = useDynamicValue(ds);
-
   return (
-    <View style={s.container}>
-      <TextXL style={s.value} testID={props.testID}>
+    <View style={styles.container}>
+      <Text variant='title' style={styles.value} testID={props.testID}>
         {props.value}
-      </TextXL>
-      <Text style={s.label}>{props.label}</Text>
+      </Text>
+      <Text variant='bodySm' style={styles.label}>
+        {props.label}
+      </Text>
     </View>
   );
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     flexDirection: 'column',
     flex: 1,
     alignItems: 'center',
-  } as ViewStyle,
+  },
   value: {
-    color: new DynamicValue(light.PrimaryText, dark.PrimaryText),
+    color: theme.colors.textPrimary,
     textAlign: 'center',
     marginBottom: 5,
     fontWeight: 'bold',
   },
   label: {
-    color: new DynamicValue(light.PrimaryText, dark.PrimaryText),
-    fontSize: 14,
+    color: theme.colors.textPrimary,
   },
-});
+}));

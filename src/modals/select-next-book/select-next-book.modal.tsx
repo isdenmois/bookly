@@ -1,5 +1,6 @@
 import React, { FC, Suspense } from 'react';
-import { ScrollView, StyleSheet, ViewStyle } from 'react-native';
+import { ScrollView } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 import { useStore } from '@nanostores/react';
 
 import { useApi } from 'shared/lib/fetcher';
@@ -9,7 +10,7 @@ import { Button, Dialog } from 'components';
 import { t } from 'services';
 import { api } from 'services';
 import { ActivityIndicator } from 'components/activity-indicator';
-import { Text } from 'components/theme';
+import { Text } from 'components/text';
 
 import { BookChildrenSelect } from './components/book-children-select';
 import { $bookAddingInProgress, $hasSelected, addSelectedBooks } from './model';
@@ -25,9 +26,13 @@ export const SelectNextBook: FC<Props> = ({ route, navigation }) => {
   const addBooks = () => addSelectedBooks(() => navigation.goBack());
 
   return (
-    <Dialog style={s.dialog} title='settings.selectNextBook' onApply={hasSelected && !bookAddingInProgress && addBooks}>
+    <Dialog
+      style={styles.dialog}
+      title='settings.selectNextBook'
+      onApply={hasSelected && !bookAddingInProgress && addBooks}
+    >
       {(loading || bookAddingInProgress) && <ActivityIndicator />}
-      {!!error && <Text variant='error'>{error}</Text>}
+      {!!error && <Text color='danger'>{error}</Text>}
 
       {!bookAddingInProgress && !!book && (
         <Suspense fallback={<ActivityIndicator />}>
@@ -42,18 +47,18 @@ export const SelectNextBook: FC<Props> = ({ route, navigation }) => {
       )}
 
       {!bookAddingInProgress && (
-        <Button style={s.button} label={t('button.add')} disabled={!hasSelected} onPress={addBooks} />
+        <Button style={styles.button} label={t('button.add')} disabled={!hasSelected} onPress={addBooks} />
       )}
     </Dialog>
   );
 };
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   dialog: {
     paddingHorizontal: 20,
     paddingBottom: 30,
-  } as ViewStyle,
+  },
   button: {
     marginTop: 20,
-  } as ViewStyle,
+  },
 });

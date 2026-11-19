@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo } from 'react';
 import { Animated, View, Text, TouchableWithoutFeedback, TouchableOpacity } from 'react-native';
-import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
-import { dynamicColor, light } from 'types/colors';
 import { t } from 'services';
 import { confirm } from 'screens/details/tabs/details-tab/book-details-lines';
 import { useNavigation } from '@react-navigation/core';
+import { StyleSheet } from 'react-native-unistyles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export interface Action {
   id: string;
@@ -19,7 +19,7 @@ type Props = {
 
 export function ActionSheet({ actions, onSelect }: Props) {
   const navigation = useNavigation();
-  const s = useDynamicStyleSheet(ds);
+  const insets = useSafeAreaInsets();
   const value = useMemo(() => new Animated.Value(0), []);
   const sheetStyle = useMemo(
     () => ({
@@ -43,15 +43,15 @@ export function ActionSheet({ actions, onSelect }: Props) {
   const onBack = () => navigation.goBack();
 
   return (
-    <View style={s.modal}>
+    <View style={styles.modal}>
       <TouchableWithoutFeedback onPress={onBack}>
-        <View style={s.backdrop} />
+        <View style={styles.backdrop} />
       </TouchableWithoutFeedback>
 
-      <Animated.View style={[s.container, sheetStyle]}>
+      <Animated.View style={[styles.container, sheetStyle, { paddingBottom: insets.bottom }]}>
         {actions.map(action => (
-          <TouchableOpacity key={action.id} style={s.item} onPress={() => select(action, onSelect, onBack)}>
-            <Text style={[s.text, action.dangerous && s.dangerous]}>{t(action.label)}</Text>
+          <TouchableOpacity key={action.id} style={styles.item} onPress={() => select(action, onSelect, onBack)}>
+            <Text style={[styles.text, action.dangerous && styles.dangerous]}>{t(action.label)}</Text>
           </TouchableOpacity>
         ))}
       </Animated.View>
@@ -69,7 +69,7 @@ function select(action: Action, onSelect, onBack) {
   }
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   modal: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -82,10 +82,10 @@ const ds = new DynamicStyleSheet({
     bottom: 0,
     opacity: 0.5,
     position: 'absolute',
-    backgroundColor: light.Black,
+    backgroundColor: theme.colors.scrim,
   },
   container: {
-    backgroundColor: dynamicColor.DialogBackground,
+    backgroundColor: theme.colors.surfaceElevated,
   },
   item: {
     paddingHorizontal: 16,
@@ -93,9 +93,9 @@ const ds = new DynamicStyleSheet({
   },
   text: {
     fontSize: 16,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
   },
   dangerous: {
-    color: dynamicColor.ErrorText,
+    color: theme.colors.danger,
   },
-});
+}));

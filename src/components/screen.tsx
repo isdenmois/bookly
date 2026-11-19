@@ -1,21 +1,28 @@
 import React from 'react';
-import { DynamicStyleSheet, useDynamicValue, DynamicValue } from 'utils/dynamic';
-import { color, dark } from 'types/colors';
+import { StyleSheet } from 'react-native-unistyles';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-export function Screen({ children, testID }: { children: any; testID?: string }) {
-  const s = useDynamicValue(ds);
+interface Props {
+  children: any;
+  testID?: string;
+  /** Inset the content from the bottom system bar (screens without a tab bar). */
+  safeBottom?: boolean;
+}
+
+export function Screen({ children, testID, safeBottom }: Props) {
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={s.root} testID={testID}>
+    <View style={[styles.root, safeBottom && { paddingBottom: insets.bottom }]} testID={testID}>
       {children}
     </View>
   );
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   root: {
     flex: 1,
-    backgroundColor: new DynamicValue(color.Background, dark.Background),
+    backgroundColor: theme.colors.background,
   },
-});
+}));

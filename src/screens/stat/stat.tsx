@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import _ from 'lodash';
-import { Text, View, StyleSheet, ViewStyle, FlatList } from 'react-native';
+import { Text, View, FlatList } from 'react-native';
 import { HeaderRow } from './components/header-row';
 import { Row } from './components/row';
 import { t } from 'services';
@@ -13,6 +13,7 @@ import { ByAuthor } from './tabs/by-author.factory';
 import { ByType } from './tabs/by-type.factory';
 import { CURRENT_YEAR, StatBook, StatTab, TABS, byYear, Sort, IRow } from './tabs/shared';
 import { $readBookCountThisYear } from 'entities/book';
+import { StyleSheet } from 'react-native-unistyles';
 
 const STAT_GROUPS: Record<string, StatTab> = {
   MONTH: ByMonth,
@@ -43,8 +44,8 @@ export function Stat({ books, minYear }: Props) {
       </View>
 
       <FlatList
-        style={s.body}
-        contentContainerStyle={s.bodyContainer}
+        style={styles.body}
+        contentContainerStyle={styles.bodyContainer}
         data={rows}
         renderItem={({ item }) => (
           <Row row={item} columns={group.columns} flexes={group.flexes} type={type} year={year} />
@@ -113,17 +114,17 @@ function useSort<T extends IRow>(list: T[], sort: Sort): T[] {
   return list;
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     flex: 1,
-  } as ViewStyle,
+  },
   spinner: {
     marginTop: 40,
-  } as ViewStyle,
+  },
   body: {
     marginTop: 15,
-  } as ViewStyle,
+  },
   bodyContainer: {
     paddingHorizontal: 15,
-  } as ViewStyle,
+  },
 });

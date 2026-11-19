@@ -1,9 +1,8 @@
-import React, { FC, useEffect } from 'react';
+import React, { FC, useEffect, useMemo } from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import { DarkTheme, DefaultTheme, LinkingOptions, NavigationContainer, Theme } from '@react-navigation/native';
-import { DynamicValue, useDynamicValue } from 'utils/dynamic';
+import { useUnistyles } from 'react-native-unistyles';
 
-import { light, dark } from 'types/colors';
 import { useSetting } from 'services/settings';
 import { onChanges } from 'store';
 import { syncService } from 'services';
@@ -41,10 +40,27 @@ const AppNavigator: FC = () => {
 
 export const Root = () => {
   const userId = useSetting('userId');
-  const theme = useDynamicValue(themeValue);
+  const { theme, rt } = useUnistyles();
+
+  const navigationTheme = useMemo<Theme>(() => {
+    const base = rt.themeName === 'dark' ? DarkTheme : DefaultTheme;
+
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: theme.colors.primary,
+        background: theme.colors.background,
+        card: theme.colors.background,
+        text: theme.colors.textPrimary,
+        border: theme.colors.border,
+        notification: theme.colors.danger,
+      },
+    };
+  }, [theme, rt.themeName]);
 
   return (
-    <NavigationContainer linking={linking} theme={theme}>
+    <NavigationContainer linking={linking} theme={navigationTheme}>
       <Stack.Navigator
         id='root'
         screenOptions={{
@@ -61,30 +77,3 @@ export const Root = () => {
     </NavigationContainer>
   );
 };
-
-const themeValue = new DynamicValue<Theme>(
-  {
-    ...DefaultTheme,
-    colors: {
-      ...DefaultTheme.colors,
-      primary: light.Primary,
-      background: light.Background,
-      card: light.Background,
-      text: light.PrimaryText,
-      border: light.Border,
-      notification: light.ErrorText,
-    },
-  },
-  {
-    ...DarkTheme,
-    colors: {
-      ...DarkTheme.colors,
-      primary: dark.Primary,
-      background: dark.Background,
-      card: dark.Background,
-      text: dark.PrimaryText,
-      border: dark.Border,
-      notification: dark.ErrorText,
-    },
-  },
-);

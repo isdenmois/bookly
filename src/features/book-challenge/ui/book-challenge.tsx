@@ -1,11 +1,12 @@
 import React, { FC } from 'react';
+import { View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 import { useStore } from '@nanostores/react';
 
 import { Tile } from 'shared/ui';
 
 import { t } from 'services/i18n';
 import { getNavigation, settings } from 'services';
-import { Box } from 'components/theme';
 import { MainRoutes } from 'navigation/routes';
 
 import { $challengeMessage } from '../model';
@@ -32,14 +33,23 @@ export const BookChallenge: FC = () => {
   const openChallenge = () => getNavigation().push(MainRoutes.Challenge);
 
   return (
-    <Box flexDirection='row'>
+    <View style={styles.row}>
       <Tile title={t(`home.challenge.${challengeType}`)} onPress={showProgress} onLongPress={openChallenge}>
-        <Box pt={2}>
+        <View style={styles.progress}>
           <ReadingProgress />
-        </Box>
+        </View>
       </Tile>
 
       <ReadingPlan />
-    </Box>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+  },
+  progress: {
+    paddingTop: 16,
+  },
+});

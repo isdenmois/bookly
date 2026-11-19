@@ -1,17 +1,16 @@
 import React from 'react';
 import { Switch, SwitchProps } from 'react-native';
-import { useColor } from 'types/colors';
+import { useUnistyles } from 'react-native-unistyles';
 
 export function Checkbox({ value, onValueChange, ...props }: SwitchProps) {
-  const color = useColor();
-  const thumbColor = !value ? color.Empty : color.Primary;
+  const { theme } = useUnistyles();
 
   return (
     <Switch
       value={value}
       onValueChange={onValueChange}
-      thumbColor={thumbColor}
-      trackColor={{ false: color.LightBackground, true: color.LightBackground }}
+      thumbColor={!value ? theme.colors.textMuted : theme.colors.primary}
+      trackColor={{ false: theme.colors.surfaceAlt, true: theme.colors.surfaceAlt }}
       {...props}
     />
   );

@@ -1,17 +1,14 @@
 import React, { memo } from 'react';
-import { ViewStyle, TextStyle } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
-
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import { dynamicColor, useSColor } from 'types/colors';
 import Book from 'store/book';
-import { Button } from 'components';
+import { Button, Icon } from 'components';
 import { openModal, t } from 'services';
-import { DynamicStyleSheet } from 'utils/dynamic';
 import { ModalRoutes } from 'navigation/routes';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCoordinator } from 'components/coordinator/coordinator-context';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   book: Book;
@@ -21,8 +18,8 @@ interface Props {
 
 export const ReviewsButtons = memo<Props>(({ book, source, toggleSearchSource }) => {
   const { scrollY } = useCoordinator() ?? {};
-  const { s, color } = useSColor(ds);
-  const style = useTransformStyle(scrollY, s);
+  const insets = useSafeAreaInsets();
+  const style = useTransformStyle(scrollY, insets.bottom);
 
   const openReviewWriteModal = () => openModal(ModalRoutes.ReviewWrite, { book });
 
@@ -38,9 +35,9 @@ export const ReviewsButtons = memo<Props>(({ book, source, toggleSearchSource })
         <Button
           label={t('button.add')}
           onPress={openReviewWriteModal}
-          icon={<Icon name='edit' size={18} color={color.PrimaryText} />}
-          style={s.button}
-          textStyle={s.buttonText}
+          icon={<Icon name='edit' size={18} color='textPrimary' />}
+          style={styles.button}
+          textStyle={styles.buttonText}
         />
       )}
 
@@ -48,9 +45,9 @@ export const ReviewsButtons = memo<Props>(({ book, source, toggleSearchSource })
         <Button
           label={source}
           onPress={toggleSearchSource}
-          icon={<Icon name='globe' size={18} color={color.PrimaryText} />}
-          style={s.button}
-          textStyle={s.buttonText}
+          icon={<Icon name='globe' size={18} color='textPrimary' />}
+          style={styles.button}
+          textStyle={styles.buttonText}
         />
       )}
     </Animated.View>
@@ -59,19 +56,19 @@ export const ReviewsButtons = memo<Props>(({ book, source, toggleSearchSource })
 
 const BUTTON_TOP = 60;
 
-function useTransformStyle(scrollY: SharedValue<number> | undefined, s) {
+function useTransformStyle(scrollY: SharedValue<number> | undefined, bottomInset: number) {
   return useAnimatedStyle(() => {
     if (!scrollY) {
-      return { ...s.buttonContainer, position: 'fixed', bottom: 32 } as any;
+      return { ...styles.buttonContainer, position: 'fixed', bottom: 32 + bottomInset } as any;
     }
 
     const translateY = interpolate(scrollY.value, [0, 2 * BUTTON_TOP], [0, BUTTON_TOP], Extrapolation.CLAMP);
 
-    return { ...s.buttonContainer, transform: [{ translateY }] } as any;
-  }, [scrollY, s.buttonContainer]);
+    return { ...styles.buttonContainer, bottom: 10 + bottomInset, transform: [{ translateY }] } as any;
+  }, [scrollY, styles.buttonContainer, bottomInset]);
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     padding: 16,
   },
@@ -83,15 +80,15 @@ const ds = new DynamicStyleSheet({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-around',
-  } as ViewStyle,
+  },
   button: {
-    backgroundColor: dynamicColor.SearchBackground,
+    backgroundColor: theme.colors.inputBackground,
     elevation: 3,
-  } as ViewStyle,
+  },
   buttonText: {
-    color: dynamicColor.PrimaryText,
-  } as TextStyle,
+    color: theme.colors.textPrimary,
+  },
   sortList: {
     flexDirection: 'row',
   },
-});
+}));

@@ -1,9 +1,8 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { Text, View, ViewStyle, TextStyle } from 'react-native';
-import { useSColor, dynamicColor, boldText } from 'types/colors';
+import { Text, View } from 'react-native';
 import { SearchBar, TouchIcon } from 'components';
 import { t } from 'services';
-import { DynamicStyleSheet } from 'utils/dynamic';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   search: string;
@@ -11,7 +10,6 @@ interface Props {
 }
 
 export function BookSelectHeader(props: Props) {
-  const { s, color } = useSColor(ds);
   const [opened, setOpened] = useState(false);
   const [value, setValue] = useState('');
   const openSearch = useCallback(() => setOpened(true), []);
@@ -30,17 +28,17 @@ export function BookSelectHeader(props: Props) {
   const title = props.search || t('modal.select-book');
 
   return (
-    <View style={s.container}>
+    <View style={styles.container}>
       {!opened && (
-        <Text style={s.title} numberOfLines={1}>
+        <Text style={styles.title} numberOfLines={1}>
           {title}
         </Text>
       )}
-      {!opened && <TouchIcon name='search' size={20} onPress={openSearch} color={color.SecondaryText} />}
+      {!opened && <TouchIcon name='search' size={20} onPress={openSearch} color='textSecondary' />}
       {opened && (
         <SearchBar
           autoFocus
-          style={s.searchBar}
+          style={styles.searchBar}
           value={value}
           onChange={setValue}
           onSearch={toSearch}
@@ -51,22 +49,22 @@ export function BookSelectHeader(props: Props) {
   );
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 15,
-  } as ViewStyle,
+  },
   searchBar: {
     flex: 1,
     height: 40,
     marginTop: 10,
-  } as ViewStyle,
+  },
   title: {
     flex: 1,
     fontSize: 20,
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     paddingVertical: 12,
-    ...boldText,
-  } as TextStyle,
-});
+    fontFamily: theme.fonts.medium,
+  },
+}));

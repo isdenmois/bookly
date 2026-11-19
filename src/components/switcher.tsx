@@ -1,8 +1,6 @@
 import React from 'react';
-import { Text, TouchableOpacity, View, ViewStyle, TextStyle } from 'react-native';
-import classnames from 'rn-classnames';
-import { dynamicColor, boldText } from 'types/colors';
-import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Option {
   key: any;
@@ -12,58 +10,60 @@ interface Option {
 interface Props {
   options: Option[];
   value: any;
-  style?: ViewStyle;
+  style?: any;
   onChange: (value: any) => void;
 }
 
 export function Switcher({ style, value, options, onChange }: Props) {
   const lastIndex = options.length - 1;
-  const s = useDynamicValue(ds);
-  const cn = classnames(s);
 
   return (
-    <View style={[s.container, style]}>
-      {options.map((option, index) => (
-        <TouchableOpacity
-          style={cn('option', { selected: option.key === value, lastOption: index === lastIndex })}
-          key={option.key}
-          onPress={() => onChange(option.key)}
-        >
-          <Text style={cn('text', { selectedText: option.key === value })}>{option.title}</Text>
-        </TouchableOpacity>
-      ))}
+    <View style={[styles.container, style]}>
+      {options.map((option, index) => {
+        const selected = option.key === value;
+
+        return (
+          <TouchableOpacity
+            style={[styles.option, selected && styles.selected, index === lastIndex && styles.lastOption]}
+            key={option.key}
+            onPress={() => onChange(option.key)}
+          >
+            <Text style={[styles.text, selected && styles.selectedText]}>{option.title}</Text>
+          </TouchableOpacity>
+        );
+      })}
     </View>
   );
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     flexDirection: 'row',
-    borderColor: dynamicColor.Primary,
+    borderColor: theme.colors.primary,
     borderWidth: 0.5,
     borderRadius: 5,
     overflow: 'hidden',
-  } as ViewStyle,
+  },
   option: {
     paddingHorizontal: 6,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRightColor: dynamicColor.Primary,
+    borderRightColor: theme.colors.primary,
     borderRightWidth: 0.5,
     paddingVertical: 5,
-  } as ViewStyle,
+  },
   lastOption: {
     borderRightWidth: 0,
-  } as ViewStyle,
+  },
   selected: {
-    backgroundColor: dynamicColor.Primary,
-  } as ViewStyle,
+    backgroundColor: theme.colors.primary,
+  },
   text: {
-    color: dynamicColor.Primary,
+    color: theme.colors.primary,
     fontSize: 13,
-    ...boldText,
-  } as TextStyle,
+    fontFamily: theme.fonts.medium,
+  },
   selectedText: {
-    color: dynamicColor.PrimaryTextInverse,
-  } as TextStyle,
-});
+    color: theme.colors.textInverse,
+  },
+}));

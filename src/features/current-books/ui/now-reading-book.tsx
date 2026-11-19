@@ -1,8 +1,10 @@
-import { Button2, Thumbnail } from 'components';
-import { Box } from 'components/theme';
+import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+import { Thumbnail } from 'components';
+import { Text } from 'components/text';
 import { BookEdge } from 'entities/book';
 import { MainRoutes, ModalRoutes } from 'navigation/routes';
-import { type ImageStyle, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { getNavigation, openModal, t } from 'services';
 import type Book from 'store/book';
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
@@ -16,33 +18,33 @@ export function NowReadingBook({ book }: Props) {
   const openBook = () => getNavigation().push(MainRoutes.Details, { bookId: book.id });
 
   return (
-    <Box alignItems='center' mt={3}>
-      <TouchableOpacity style={s.thumbnail} onPress={openBook} testID='currentThumbnail'>
-        <View style={s.imageBackground} />
-        <Thumbnail cache style={s.image} width={150} height={225} title={book.title} url={book.thumbnail} />
+    <View style={styles.container}>
+      <TouchableOpacity style={styles.thumbnail} onPress={openBook} testID='currentThumbnail'>
+        <View style={styles.imageBackground} />
+        <Thumbnail cache style={styles.image} width={150} height={225} title={book.title} url={book.thumbnail} />
 
         <BookEdge />
       </TouchableOpacity>
 
-      <Button2
-        mt={2}
-        label={t('button.ive-finished')}
-        variant='inverted'
-        onPress={openChangeStatus}
-        testID='iFinishedButton'
-      />
-    </Box>
+      <TouchableOpacity style={styles.button} onPress={openChangeStatus} testID='iFinishedButton'>
+        <Text variant='button'>{t('button.ive-finished')}</Text>
+      </TouchableOpacity>
+    </View>
   );
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create(theme => ({
+  container: {
+    alignItems: 'center',
+    marginTop: 24,
+  },
   imageBackground: {
     position: 'absolute',
     width: 130,
     height: 225,
     left: 0,
     top: 0,
-    backgroundColor: '#F3F4F1',
+    backgroundColor: theme.colors.surfaceCard,
     borderTopLeftRadius: 20,
     borderBottomLeftRadius: 20,
     zIndex: 2,
@@ -50,12 +52,19 @@ const s = StyleSheet.create({
   thumbnail: {
     flexDirection: 'row',
     width: 166,
-    backgroundColor: '#F3F4F1',
+    backgroundColor: theme.colors.surfaceCard,
     borderRadius: 20,
-  } as ImageStyle,
+  },
   image: {
     borderRadius: 20,
     zIndex: 3,
     elevation: 2,
-  } as ImageStyle,
-});
+  },
+  button: {
+    marginTop: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 5,
+    backgroundColor: theme.colors.surfaceMuted,
+  },
+}));

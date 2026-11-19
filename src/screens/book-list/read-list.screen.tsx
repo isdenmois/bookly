@@ -1,19 +1,18 @@
 import React, { createRef } from 'react';
 import _ from 'lodash';
-import { View, ViewStyle, TextStyle } from 'react-native';
+import { View } from 'react-native';
 import { Where } from '@nozbe/watermelondb/QueryDescription';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { getColor, dynamicColor } from 'types/colors';
 import { BookSort, BookFilters } from 'types/book-filters';
 import { BOOK_STATUSES } from 'types/book-statuses.enum';
 import { withScroll } from 'utils/scroll-to-top';
-import { Button, ScreenHeader, Screen } from 'components';
+import { Button, Icon, ScreenHeader, Screen } from 'components';
 import { BookList } from './components/book-list';
 import { createQueryState } from './book-list.service';
 import { openModal, settings, t } from 'services';
 import Book from 'store/book';
-import { ColorSchemeContext, DynamicStyleSheet } from 'utils/dynamic';
 import { MainRoutes, MainScreenProps, ModalRoutes } from 'navigation/routes';
+import { StyleSheet } from 'react-native-unistyles';
+import { SafeAreaInsetsContext, type EdgeInsets } from 'react-native-safe-area-context';
 
 const READ_LIST_FILTERS = ['title', 'year', 'author', 'type', 'date', 'rating', 'paper', 'isLiveLib', 'audio'];
 
@@ -28,8 +27,8 @@ interface State {
 }
 
 export class ReadList extends React.Component<Props, State> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
+  static contextType = SafeAreaInsetsContext;
+  declare context: EdgeInsets | null;
 
   state: State = createQueryState(
     {
@@ -51,12 +50,10 @@ export class ReadList extends React.Component<Props, State> {
   render() {
     const { query, sort, filters } = this.state;
     const readonly = this.readonly;
-    const s = ds[this.context];
-    const color = getColor(this.context);
     const listId = this.props.route.params?.listId;
 
     return (
-      <Screen>
+      <Screen safeBottom>
         <ScreenHeader title={this.title} query={this.state.filters.title} onSearch={!readonly && this.setSearch} />
         <BookList
           query={query}
@@ -64,33 +61,32 @@ export class ReadList extends React.Component<Props, State> {
           filters={filters}
           onChange={this.setFilters}
           readonly={readonly}
-          mode={this.context}
           ref={this.bookListRef}
         />
-        <View style={s.buttonContainer}>
+        <View style={[styles.buttonContainer, { bottom: 10 + (this.context?.bottom ?? 0) }]}>
           <Button
             label={t('modal.filters').toUpperCase()}
             onPress={this.openFiltersModal}
-            icon={<Icon name='sliders-h' size={18} color={color.PrimaryText} />}
-            style={s.button}
-            textStyle={s.buttonText}
+            icon={<Icon name='sliders-h' size={18} color='textPrimary' />}
+            style={styles.button}
+            textStyle={styles.buttonText}
           />
           {this.showTopRate && settings.topRate && (
             <Button
               label={t('common.top').toUpperCase()}
               onPress={this.openTopRated}
-              icon={<Icon name='vials' size={18} color={color.PrimaryText} />}
-              style={s.button}
-              textStyle={s.buttonText}
+              icon={<Icon name='vials' size={18} color='textPrimary' />}
+              style={styles.button}
+              textStyle={styles.buttonText}
             />
           )}
           {this.showListBookSelect && listId && (
             <Button
               label={t('modal.list').toUpperCase()}
               onPress={this.openListBookSelect}
-              icon={<Icon name='plus' size={18} color={color.PrimaryText} />}
-              style={s.button}
-              textStyle={s.buttonText}
+              icon={<Icon name='plus' size={18} color='textPrimary' />}
+              style={styles.button}
+              textStyle={styles.buttonText}
             />
           )}
         </View>
@@ -135,7 +131,7 @@ export class ReadList extends React.Component<Props, State> {
 
 export const ReadListScreen = withScroll(ReadList);
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   buttonContainer: {
     position: 'absolute',
     bottom: 10,
@@ -144,12 +140,12 @@ const ds = new DynamicStyleSheet({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-around',
-  } as ViewStyle,
+  },
   button: {
-    backgroundColor: dynamicColor.SearchBackground,
+    backgroundColor: theme.colors.inputBackground,
     elevation: 3,
-  } as ViewStyle,
+  },
   buttonText: {
-    color: dynamicColor.PrimaryText,
-  } as TextStyle,
-});
+    color: theme.colors.textPrimary,
+  },
+}));

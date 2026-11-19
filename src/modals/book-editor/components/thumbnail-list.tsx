@@ -1,13 +1,11 @@
 import React from 'react';
-import { ScrollView, ViewStyle, View, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { dynamicColor, getColor } from 'types/colors';
+import { ScrollView, View, TouchableOpacity } from 'react-native';
 import { api } from 'services';
 import { FantlabThumnail } from 'services/api/fantlab/thumbnails';
-import { Fetcher, Thumbnail } from 'components';
-import { DynamicStyleSheet, ColorSchemeContext } from 'utils/dynamic';
+import { Fetcher, Icon, Thumbnail } from 'components';
 import Book from 'store/book';
 import { BookExtended } from 'types/book-extended';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   book: Book & BookExtended;
@@ -18,17 +16,13 @@ interface Props {
 const OBSERVE_FIELDS = ['bookId'];
 
 export class ThumbnailList extends React.PureComponent<Props> {
-  static contextType = ColorSchemeContext;
-  declare context: 'light' | 'dark';
-
   additional = getAdditional(this.props.book.lid);
 
   render() {
-    const s = ds[this.context];
     const book = this.props.book;
 
     return (
-      <ScrollView style={s.container} contentContainerStyle={s.content} horizontal>
+      <ScrollView style={styles.container} contentContainerStyle={styles.content} horizontal>
         <Fetcher
           observe={OBSERVE_FIELDS}
           api={api.thumbnails}
@@ -44,17 +38,15 @@ export class ThumbnailList extends React.PureComponent<Props> {
   }
 
   renderThumbnail = (thumbnail: FantlabThumnail) => {
-    const s = ds[this.context];
-    const color = getColor(this.context);
     const isSelected = thumbnail.url === this.props.selected;
     const onPress: any = isSelected ? null : () => this.props.onSelect(thumbnail.url);
 
     return (
-      <TouchableOpacity key={thumbnail.id} style={s.thumbnail} onPress={onPress}>
+      <TouchableOpacity key={thumbnail.id} style={styles.thumbnail} onPress={onPress}>
         <Thumbnail url={thumbnail.url} auto='width' height={120} />
         {isSelected && (
-          <View style={s.check}>
-            <Icon name='check' size={12} color={color.PrimaryTextInverse} />
+          <View style={styles.check}>
+            <Icon name='check' size={12} color='textInverse' />
           </View>
         )}
       </TouchableOpacity>
@@ -70,27 +62,27 @@ function getAdditional(lid: string): any[] {
   }
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
-    borderTopColor: dynamicColor.Border,
+    borderTopColor: theme.colors.border,
     borderTopWidth: 0.5,
     marginTop: 25,
-  } as ViewStyle,
+  },
   content: {
     flexDirection: 'row',
     paddingVertical: 15,
     paddingRight: 15,
-  } as ViewStyle,
+  },
   thumbnail: {
     marginLeft: 15,
     position: 'relative',
-  } as ViewStyle,
+  },
   check: {
     borderRadius: 50,
-    backgroundColor: dynamicColor.Primary,
+    backgroundColor: theme.colors.primary,
     position: 'absolute',
     padding: 4,
     top: 5,
     right: 5,
-  } as ViewStyle,
-});
+  },
+}));

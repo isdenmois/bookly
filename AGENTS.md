@@ -97,8 +97,9 @@ src/
   modals/              # Modal components
   services/            # API and services
   store/               # WatermelonDB database
-  types/               # Type definitions and colors
-  utils/               # Utility functions (incl. utils/dynamic dark-mode shim)
+  styles/              # Design tokens + Unistyles configuration
+  types/               # Type definitions
+  utils/               # Utility functions
   shared/              # Shared code across features
   entities/            # Data models
 ```
@@ -114,16 +115,24 @@ src/
 ### Component Patterns
 
 - Functional components with TypeScript interfaces
-- Use `@shopify/restyle` for styled components
 - Components should be pure when possible
 - Use `testID` prop for testing (stripped in release via babel plugin)
-- Dark mode: use `utils/dynamic` (local shim replacing react-native-dynamic: `DynamicStyleSheet`, `DynamicValue`, `useDynamicValue`, `useDarkModeContext`) or restyle's dual-theme provider
+- Theme values come from `react-native-unistyles`; there is no provider
 
 ### Styling
 
-- Use `@shopify/restyle` for theme-aware styling; themes in `src/components/theme.tsx`
-- Colors defined in `src/types/colors.ts` (`light` / `dark` palettes + `dynamicColor`)
-- Prefer restyle Box/Text components over raw RN components
+One system: **react-native-unistyles 3** (configured in `src/styles/unistyles.ts`).
+
+- Import `StyleSheet` from `react-native-unistyles`, never from `react-native`.
+- Define styles at module scope: `const styles = StyleSheet.create(theme => ({ container: { backgroundColor: theme.colors.background } }))`.
+- Use plain RN `View` / `Text` / `Pressable` / `TouchableOpacity` with `style={styles.x}`. Style arrays handle conditionals: `style={[styles.row, active && styles.rowActive]}`.
+- Tokens only: `theme.colors`, `theme.spacing`, `theme.radii`, `theme.typography`, `theme.fonts` (see `src/styles/themes.ts`). No hex literals or palette names in feature code; prefer the typography variants.
+- Theme values needed as component props (`Icon color`, `placeholderTextColor`, SVG `stroke`) use the semantic token (`<Icon color='textPrimary' />`) or `useUnistyles()` at the leaf.
+- Use `components/text` (`<Text variant='title' color='textSecondary'>`) for body copy; do not add new text-scale helpers.
+- `settings.mode` (`null` = follow device) is applied through `applyThemeMode` from `src/styles`; it is wired in `Initializator` and `ThemeSelector`.
+- Babel: `react-native-unistyles/plugin` must stay before `react-native-worklets/plugin` (worklets last).
+- Tests: `react-native-unistyles/mocks` is loaded first in `jest.config.js`, then `tests/unistyles.setup.js` configures the themes.
+- Edge-to-edge is enabled. Screens with custom headers use `useSafeAreaInsets` (or `components/safe-area-top`); screens with the native React Navigation header let it apply the inset.
 
 ### Testing
 

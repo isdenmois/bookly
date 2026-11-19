@@ -1,10 +1,9 @@
 import React, { memo } from 'react';
-import { Text, View, ViewStyle, TextStyle, TouchableOpacity } from 'react-native';
-import { DynamicStyleSheet, useDynamicValue } from 'utils/dynamic';
+import { Text, View, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome5';
-import { dynamicColor, boldText } from 'types/colors';
 import { t } from 'services';
 import { Sort } from '../tabs/shared';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   columns: string[];
@@ -15,16 +14,14 @@ interface Props {
 }
 
 export const HeaderRow = memo(({ columns, fields, flexes, sort, onSort }: Props) => {
-  const s = useDynamicValue(ds);
-
   return (
-    <View style={s.container}>
+    <View style={styles.container}>
       {columns.map((c, i) => (
         <TouchableOpacity key={c} style={flexes && { flex: flexes[i] }} onPress={() => onSort(fields[i])}>
-          <Text key={c} style={s.text}>
+          <Text key={c} style={styles.text}>
             {t(c)}
             {!!sort && sort.field === fields[i] && (
-              <Icon style={s.icon} name={sort.asc ? 'sort-alpha-down' : 'sort-alpha-up'} />
+              <Icon style={styles.icon} name={sort.asc ? 'sort-alpha-down' : 'sort-alpha-up'} />
             )}
           </Text>
         </TouchableOpacity>
@@ -33,18 +30,18 @@ export const HeaderRow = memo(({ columns, fields, flexes, sort, onSort }: Props)
   );
 });
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   container: {
     flexDirection: 'row',
     marginTop: 20,
     marginHorizontal: 15,
-  } as ViewStyle,
+  },
   text: {
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     fontSize: 16,
-    ...boldText,
-  } as TextStyle,
+    fontFamily: theme.fonts.medium,
+  },
   icon: {
     fontSize: 14,
   },
-});
+}));

@@ -1,11 +1,9 @@
 import React from 'react';
 import _ from 'lodash';
-import { ScrollView, StyleSheet, ViewStyle } from 'react-native';
-
+import { ScrollView } from 'react-native';
 import { t } from 'services';
 import { Form, SubmitButton, FormDialog } from 'utils/form';
 import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
-
 import { FormBookListSort } from './components/book-list-sort';
 import { BookFilters as IBookFilters } from 'types/book-filters';
 import { BookYearFilter } from './components/book-year-filter';
@@ -18,6 +16,7 @@ import { BookIsLiveLibFilter } from './components/book-is-livelib-filter';
 import { BookPaperFilter } from './components/book-paper-filter';
 import { BookInListFilter } from './components/book-in-list-filter';
 import { BookReadAsAudioFilter } from './components/book-read-as-audio-filter';
+import { StyleSheet } from 'react-native-unistyles';
 
 const FILTER_COMPONENTS_MAP = {
   title: BookTitleFilter,
@@ -42,14 +41,14 @@ export class BookFiltersModal extends React.Component<Props> {
 
     return (
       <Form defaultValues={this.initial} onSubmit={this.save}>
-        <FormDialog style={s.modalStyle} title='modal.filters'>
-          <ScrollView style={s.scroll} contentContainerStyle={s.filters}>
+        <FormDialog style={styles.modalStyle} title='modal.filters'>
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.filters}>
             {!!sortFields && <FormBookListSort fields={sortFields} />}
 
             {_.map(filterFields, this.renderFilter)}
           </ScrollView>
 
-          <SubmitButton style={s.buttonRow} label={t('button.apply')} />
+          <SubmitButton style={styles.buttonRow} label={t('button.apply')} />
         </FormDialog>
       </Form>
     );
@@ -84,19 +83,19 @@ function isEmpty(value) {
   return value === null || value === '';
 }
 
-const s = StyleSheet.create({
+const styles = StyleSheet.create({
   modalStyle: {
     paddingBottom: 10,
-  } as ViewStyle,
+  },
   scroll: {
     flexGrow: 0,
     marginBottom: 15,
-  } as ViewStyle,
+  },
   filters: {
     paddingHorizontal: 20,
-  } as ViewStyle,
+  },
   buttonRow: {
     alignItems: 'center',
     paddingBottom: 5,
-  } as ViewStyle,
+  },
 });

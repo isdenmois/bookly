@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text } from 'react-native';
 import Tag from 'bbcode-to-react/lib/tag';
-import { color } from 'types/colors';
+import { useUnistyles } from 'react-native-unistyles';
 
 export class SpoilerTag extends Tag {
   toReact() {
@@ -11,10 +11,11 @@ export class SpoilerTag extends Tag {
 
 export const SpoilerText = props => {
   const [spoiler, toggleSpoiler] = React.useState(true);
-  const backgroundColor = spoiler ? color.Review : color.LightBackground;
+  const { theme } = useUnistyles();
+  const backgroundColor = spoiler ? theme.colors.textBody : theme.colors.surfaceAlt;
 
   return (
-    <Text style={{ backgroundColor, color: color.Review }} onPress={() => toggleSpoiler(prev => !prev)}>
+    <Text style={{ backgroundColor, color: theme.colors.textBody }} onPress={() => toggleSpoiler(prev => !prev)}>
       {props.children}
     </Text>
   );

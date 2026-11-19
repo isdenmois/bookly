@@ -1,16 +1,5 @@
 import React, { memo, useMemo } from 'react';
-import {
-  ImageBackground,
-  Text,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-  TextStyle,
-  ImageStyle,
-  ToastAndroid,
-  Clipboard,
-} from 'react-native';
-import { dynamicColor, boldText, lightText } from 'types/colors';
+import { ImageBackground, Text, TouchableOpacity, View, ToastAndroid, Clipboard } from 'react-native';
 import Book from 'store/book';
 import { BookExtended } from 'types/book-extended';
 import { ReadButton, Thumbnail } from 'components';
@@ -19,10 +8,10 @@ import { getAvatarBgColor } from 'components/avatar';
 import { withBook } from 'components/book-item';
 import { BookDetailsHeader } from './book-details-header';
 import { getNavigation, openModal, t } from 'services';
-import { DynamicStyleSheet, useDynamicStyleSheet } from 'utils/dynamic';
 import { openInTelegram } from 'screens/book-select/book-selector';
 import { MainRoutes, ModalRoutes } from 'navigation/routes';
 import { CoordinatorPinned } from 'components/coordinator/coordinator-header';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   book: Book & BookExtended;
@@ -35,12 +24,10 @@ export const BookMainInfo = memo<Props>(
     const Background: any = book.thumbnail ? ThumbnailBackground : AvatarBackground;
     const bookTitle = book.title || book.originalTitle;
 
-    const s = useDynamicStyleSheet(ds); // eslint-disable-line react-hooks/rules-of-hooks
-
     return (
       <>
         <Background bookTitle={bookTitle} book={book}>
-          <View style={s.darkOverlay} testID={`details${book.id}`}>
+          <View style={styles.darkOverlay} testID={`details${book.id}`}>
             <Header bookTitle={bookTitle} bookId={book.id} testID />
             <BookAuthor book={book} />
             {!book.thumbnail && <SecondaryData book={book} />}
@@ -51,7 +38,7 @@ export const BookMainInfo = memo<Props>(
 
         <CoordinatorPinned>
           <Background bookTitle={bookTitle} book={book}>
-            <View style={s.darkOverlay}>
+            <View style={styles.darkOverlay}>
               <Header bookTitle={bookTitle} bookId={book.id} />
             </View>
           </Background>
@@ -68,17 +55,14 @@ function AvatarBackground({ children, bookTitle }) {
 }
 
 function ThumbnailBackground({ children, book }) {
-  const s = useDynamicStyleSheet(ds);
-
   return (
-    <ImageBackground style={s.imageBackground} blurRadius={1.5} source={{ uri: getThumbnailUrl(book.thumbnail) }}>
+    <ImageBackground style={styles.imageBackground} blurRadius={1.5} source={{ uri: getThumbnailUrl(book.thumbnail) }}>
       {children}
     </ImageBackground>
   );
 }
 
 function Header({ bookTitle, bookId, testID }: { bookTitle: string; bookId: string; testID?: boolean }) {
-  const s = useDynamicStyleSheet(ds);
   const copyBookTitle = () => {
     Clipboard.setString(bookTitle);
     ToastAndroid.show(t('details.copied'), ToastAndroid.SHORT);
@@ -87,20 +71,19 @@ function Header({ bookTitle, bookId, testID }: { bookTitle: string; bookId: stri
 
   return (
     <BookDetailsHeader bookId={bookId} testID={testID}>
-      <TouchableOpacity style={s.titleWrapper} onPress={openTelegram} onLongPress={copyBookTitle}>
-        <Text style={s.title}>{bookTitle}</Text>
+      <TouchableOpacity style={styles.titleWrapper} onPress={openTelegram} onLongPress={copyBookTitle}>
+        <Text style={styles.title}>{bookTitle}</Text>
       </TouchableOpacity>
     </BookDetailsHeader>
   );
 }
 
 function BookAuthor({ book }) {
-  const s = useDynamicStyleSheet(ds);
   const searchAuthor = () => getNavigation().push(MainRoutes.Search, { query: book.author });
 
   return (
-    <View style={book.thumbnail ? s.thumbnailPlaceholder : null}>
-      <Text style={s.author} onPress={searchAuthor}>
+    <View style={book.thumbnail ? styles.thumbnailPlaceholder : null}>
+      <Text style={styles.author} onPress={searchAuthor}>
         {book.author}
       </Text>
     </View>
@@ -108,13 +91,12 @@ function BookAuthor({ book }) {
 }
 
 function SecondaryData({ book }) {
-  const s = useDynamicStyleSheet(ds);
   const openChangeStatus = () => openModal(ModalRoutes.ChangeStatus, { book });
 
   return (
-    <View style={s.status}>
+    <View style={styles.status}>
       <ReadButton
-        ratingStyle={s.whiteRating}
+        ratingStyle={styles.whiteRating}
         openChangeStatus={openChangeStatus}
         book={book}
         status={book.status}
@@ -125,7 +107,6 @@ function SecondaryData({ book }) {
 }
 
 function SecondaryWithThumbnailData({ book }) {
-  const s = useDynamicStyleSheet(ds);
   const openChangeStatus = () => openModal(ModalRoutes.ChangeStatus, { book });
   const openChangeThumbnail = () => {
     if (book.id.startsWith('l_')) {
@@ -144,123 +125,123 @@ function SecondaryWithThumbnailData({ book }) {
   };
 
   return (
-    <View style={s.mainInformationContainer}>
-      <View style={s.secondaryBlock}>
-        <View style={s.ratingButton}>
-          <ReadButton ratingStyle={s.blackRating} openChangeStatus={openChangeStatus} book={book} />
+    <View style={styles.mainInformationContainer}>
+      <View style={styles.secondaryBlock}>
+        <View style={styles.ratingButton}>
+          <ReadButton ratingStyle={styles.blackRating} openChangeStatus={openChangeStatus} book={book} />
         </View>
 
-        {!!book.publishing && <Text style={s.secondary}>{book.publishing}</Text>}
-        {!!book.genre && <Text style={s.secondary}>{book.genre}</Text>}
+        {!!book.publishing && <Text style={styles.secondary}>{book.publishing}</Text>}
+        {!!book.genre && <Text style={styles.secondary}>{book.genre}</Text>}
         {!!book.year && (
-          <Text style={s.secondary}>
+          <Text style={styles.secondary}>
             {book.avgRating ? book.avgRating + ', ' : ''}
             {book.year}
           </Text>
         )}
-        {!book.year && !!book.avgRating && <Text style={s.secondary}>{book.avgRating}</Text>}
+        {!book.year && !!book.avgRating && <Text style={styles.secondary}>{book.avgRating}</Text>}
       </View>
 
-      <TouchableOpacity onPress={openChangeThumbnail} style={s.thumbnailContainer}>
-        <Thumbnail style={s.thumbnail} width={120} height={180} url={book.thumbnail} cache />
+      <TouchableOpacity onPress={openChangeThumbnail} style={styles.thumbnailContainer}>
+        <Thumbnail style={styles.thumbnail} width={120} height={180} url={book.thumbnail} cache />
       </TouchableOpacity>
     </View>
   );
 }
 
-const ds = new DynamicStyleSheet({
+const styles = StyleSheet.create(theme => ({
   scroll: {
     flex: 1,
-  } as ViewStyle,
+  },
   container: {
     flexDirection: 'column',
     alignItems: 'stretch',
-  } as ViewStyle,
+  },
   collapsible: {
-    backgroundColor: dynamicColor.Background,
+    backgroundColor: theme.colors.background,
     overflow: 'hidden',
-  } as ViewStyle,
+  },
   tabbar: {
     overflow: 'hidden',
     paddingBottom: 2,
     zIndex: 5,
-    backgroundColor: dynamicColor.Background,
-  } as ViewStyle,
+    backgroundColor: theme.colors.background,
+  },
   imageBackground: {
     width: '100%',
-  } as ViewStyle,
+  },
   darkOverlay: {
-    backgroundColor: 'rgba(0,0,0,.5)',
+    backgroundColor: theme.colors.overlay,
     paddingBottom: 10,
-  } as ViewStyle,
+  },
   mainInformationContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 15,
     marginTop: 5,
-  } as ViewStyle,
+  },
   ratingButton: {
     alignSelf: 'flex-start',
-  } as ViewStyle,
+  },
   thumbnailContainer: {
     transform: [{ translateY: -40 }],
     marginBottom: -40,
-  } as ViewStyle,
+  },
   thumbnail: {
     marginLeft: MARGIN,
     zIndex: 1,
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
     borderWidth: 5,
-    borderColor: dynamicColor.Background,
-    backgroundColor: dynamicColor.Background,
-  } as ImageStyle,
+    borderColor: theme.colors.background,
+    backgroundColor: theme.colors.background,
+  },
   titleWrapper: {
     flex: 1,
-  } as ViewStyle,
+  },
   title: {
-    color: dynamicColor.PrimaryTextInverse,
+    color: theme.colors.textInverse,
     fontSize: 24,
     lineHeight: 30,
-    ...boldText,
-  } as TextStyle,
+    fontFamily: theme.fonts.medium,
+  },
   author: {
-    color: dynamicColor.PrimaryTextInverse,
+    color: theme.colors.textInverse,
     fontSize: 24,
     lineHeight: 26,
     paddingLeft: 52,
     paddingRight: 20,
-    ...lightText,
-  } as TextStyle,
+    fontFamily: theme.fonts.light,
+  },
   secondaryBlock: {
     flex: 1,
-  } as ViewStyle,
+  },
   secondary: {
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     fontSize: 18,
     marginTop: 15,
     lineHeight: 20,
-  } as TextStyle,
+  },
   thumbnailPlaceholder: {
     paddingRight: 120,
-  } as ViewStyle,
+  },
   status: {
     paddingLeft: 52,
     alignSelf: 'flex-start',
-  } as ViewStyle,
+  },
   blackRating: {
-    color: dynamicColor.PrimaryText,
+    color: theme.colors.textPrimary,
     fontSize: 18,
-  } as TextStyle,
+  },
   whiteRating: {
-    color: dynamicColor.PrimaryTextInverse,
+    color: theme.colors.textInverse,
     fontSize: 18,
-  } as TextStyle,
+  },
   header: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     zIndex: 1,
-  } as ViewStyle,
-});
+  },
+}));

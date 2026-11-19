@@ -1,58 +1,29 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View, Text } from 'react-native';
+import { TouchableOpacity, View, Text } from 'react-native';
 import { DayType } from './utils';
-
-const styles = StyleSheet.create({
-  activeDate: {},
-  container: {
-    alignItems: 'center',
-    flex: 1,
-    marginVertical: 5,
-    paddingVertical: 10,
-  },
-  endDate: {
-    borderBottomRightRadius: 60,
-    borderTopRightRadius: 60,
-  },
-  startDate: {
-    borderBottomLeftRadius: 60,
-    borderTopLeftRadius: 60,
-  },
-});
+import { styles } from './styles';
 
 interface Props {
   onPress: (date: Date) => void;
   item: DayType;
-  theme: any;
 }
 
 export const Day = React.memo<Props>(
   (props: Props) => {
     const {
       item: { date, isVisible, isActive, isStartDate, isEndDate },
-      theme,
     } = props;
 
     const Cmp: any = isVisible ? TouchableOpacity : View;
 
-    let containerStyle = [
+    const containerStyle = [
       styles.container,
-      isActive ? theme.activeDayContainer : {},
+      !isVisible && styles.dayContainer,
+      isActive ? styles.activeDayContainer : {},
       isStartDate ? styles.startDate : {},
       isEndDate ? styles.endDate : {},
     ];
-    let textStyle = [theme.dayText, isActive ? theme.activeDayText : {}];
-
-    if (!isVisible) {
-      containerStyle = [
-        styles.container,
-        theme.dayContainer,
-        isActive ? theme.activeDayContainer : {},
-        isStartDate ? styles.startDate : {},
-        isEndDate ? styles.endDate : {},
-      ];
-      textStyle = [theme.disabledText];
-    }
+    const textStyle = isVisible ? [styles.dayText, isActive ? styles.activeDayText : {}] : [styles.disabledText];
 
     return (
       <Cmp style={containerStyle} onPress={() => props.onPress(props.item.date)}>
@@ -65,8 +36,7 @@ export const Day = React.memo<Props>(
       prevProps.item.isActive === nextProps.item.isActive &&
       prevProps.item.isVisible === nextProps.item.isVisible &&
       prevProps.item.isStartDate === nextProps.item.isStartDate &&
-      prevProps.item.isEndDate === nextProps.item.isEndDate &&
-      prevProps.theme === nextProps.theme
+      prevProps.item.isEndDate === nextProps.item.isEndDate
     );
   },
 );
