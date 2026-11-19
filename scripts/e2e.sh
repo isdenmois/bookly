@@ -48,7 +48,7 @@ serial="$("$ADB" devices | awk 'NR>1 && $2=="device" { print $1; exit }')"
 if [ -n "$serial" ]; then
   echo "    reusing $serial"
 else
-  nohup "$EMULATOR" -avd "$AVD" -no-audio -no-boot-anim -no-snapshot >/tmp/emulator.log 2>&1 &
+  nohup "$EMULATOR" -avd "$AVD" -no-audio -no-boot-anim >/tmp/emulator.log 2>&1 &
   "$ADB" wait-for-device
   serial="$("$ADB" devices | awk 'NR>1 && $2=="device" { print $1; exit }')"
   printf '    waiting for boot'
