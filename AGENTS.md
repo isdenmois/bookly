@@ -32,32 +32,34 @@ Date-dependent tests expect `TZ=Europe/Moscow`.
 
 ### E2E (Detox, Android)
 
-Prerequisites: docker (Go sync server + Postgres), Android emulator AVD `Pixel_9_API_34`, Java 21 (mise).
+Prerequisites: docker (Go sync server + Postgres), Android emulator AVD `Pixel_9_API_34`, Java 21 and go-task (mise).
 
 One command runs the whole thing (reset Postgres → seed → boot emulator → Metro → Detox → full teardown):
 
 ```bash
-just e2e          # one-shot: reset+seed, emulator, Metro, run suite, then tear down all of it
-E2E_AVD=Other_API_34 just e2e   # override the AVD
+task e2e          # one-shot: reset+seed, emulator, Metro, run suite, then tear down all of it
+E2E_AVD=Other_API_34 task e2e   # override the AVD
 ```
 
 Or drive the steps manually:
 
 ```bash
-just e2e-server   # start Go sync server + Postgres (docker compose, port 8080)
-just e2e-seed     # seed user "e2e" from e2e/stubs/db.json (one-time; re-run is safe, not a reset)
-just e2e-start    # Metro with RN_SRC_EXT=e2e.ts (separate terminal, keep running)
-just e2e-build    # build debug + androidTest APKs
-just e2e-test     # run the suite (starts/stops the fantlab+livelib stub on :9001 itself)
-just e2e-reset    # escape hatch: fresh Postgres volume + reseed
+task e2e-server   # start Go sync server + Postgres (docker compose, port 8080)
+task e2e-seed     # seed user "e2e" from e2e/stubs/db.json (one-time; re-run is safe, not a reset)
+task e2e-start    # Metro with RN_SRC_EXT=e2e.ts (separate terminal, keep running)
+task e2e-build    # build debug + androidTest APKs
+task e2e-test     # run the suite (starts/stops the fantlab+livelib stub on :9001 itself)
+task e2e-reset    # escape hatch: fresh Postgres volume + reseed
 ```
+
+The runner lives in `Taskfile.yml`; the one-shot orchestration is `scripts/e2e.sh`. `task --list` shows every recipe.
 
 How it works:
 
 - The app is built as a **debug** APK; Metro must run with `RN_SRC_EXT=e2e.ts` so `src/services/config.e2e.ts` resolves (sync → `localhost:8080`, fantlab/livelib → stub `localhost:9001`; detox adb-reverses 8081/8080/9001).
 - Sync and settings hit the **real** Go server; only fantlab and livelib are stubbed (`e2e/mock-server/`, Express, fixtures in `e2e/stubs/`).
 - Screen transitions are disabled in e2e builds: `IS_E2E` (from `src/services/config.e2e.ts`) makes `src/navigation/animation.ts` return `animation: 'none'`, so Detox never waits on a push, pop or modal dismissal. Tab switches are not animated by default.
-- `e2e/bookly.spec.ts` is **one app session** (a single `launchFreshApp`) whose blocks run top to bottom and build on each other: login → home (marks 293 read, starts 289) → search → add book (adds 111/333 to wish) → lists. Shelf counters (`View all (2)`) therefore assume the seeded baseline, and a fully deterministic pass starts from `just e2e-reset`.
+- `e2e/bookly.spec.ts` is **one app session** (a single `launchFreshApp`) whose blocks run top to bottom and build on each other: login → home (marks 293 read, starts 289) → search → add book (adds 111/333 to wish) → lists. Shelf counters (`View all (2)`) therefore assume the seeded baseline, and a fully deterministic pass starts from `task e2e-reset`.
 - Specs can assert server-side truth via `waitForServerBook` (helpers.ts), which polls the sync API directly.
 
 ### Development
@@ -76,6 +78,11 @@ bun run dev-bundle        # Dump Android JS bundle (metro)
 
 # Android debug APK (JDK 21 required — provided by mise)
 cd android && ./gradlew assembleDebug
+
+# Signed arm64 release APK from .env signing vars, then size / upload to SERVER_URL
+task build-apk
+task upload-apk
+task android-deploy       # build-apk + upload-apk
 ```
 
 ## Code Style Guidelines

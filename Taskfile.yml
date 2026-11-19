@@ -1,0 +1,98 @@
+version: '3'
+
+dotenv: ['.env']
+
+vars:
+  # Path is relative to android/ for gradle, and to the repo root for the other tasks.
+  APK_FILE: 'app/build/outputs/apk/release/app-arm64-v8a-release.apk'
+  APK_PATH: 'android/{{.APK_FILE}}'
+  DETOX_CONFIG: android.emu.debug
+  # Detox requires ANDROID_SDK_ROOT specifically; derive it from ANDROID_HOME when unset.
+  # (Distinct name so the lookup below sees the real env var, not itself.)
+  SDK_ROOT: '{{.ANDROID_SDK_ROOT | default .ANDROID_HOME}}'
+
+env:
+  ANDROID_SDK_ROOT: '{{.SDK_ROOT}}'
+
+tasks:
+  default:
+    desc: List tasks
+    silent: true
+    cmds:
+      - task --list
+
+  build-apk:
+    desc: Build the signed arm64 release APK
+    dir: android
+    requires:
+      vars: [KEY_STORE_FILE, KEY_ALIAS, KEY_PASSWORD]
+    cmds:
+      - rm -f '{{.APK_FILE}}'
+      - >-
+        ./gradlew assembleRelease
+        -Pandroid.injected.signing.store.file="$KEY_STORE_FILE"
+        -Pandroid.injected.signing.store.password="$KEY_PASSWORD"
+        -Pandroid.injected.signing.key.alias="$KEY_ALIAS"
+        -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+      - task: print-apk-size
+
+  print-apk-size:
+    desc: Print the release APK size
+    silent: true
+    cmds:
+      - 'echo "Apk size: $(stat -c%s {{.APK_PATH}} | numfmt --to=iec)"'
+
+  upload-apk:
+    desc: Upload the release APK to SERVER_URL
+    requires:
+      vars: [SERVER_URL]
+    cmds:
+      - 'curl -i -X POST -H "Content-Type: multipart/form-data" -F "file=@{{.APK_PATH}}" $SERVER_URL'
+
+  android-deploy:
+    desc: Build the release APK and upload it
+    cmds:
+      - task: build-apk
+      - task: upload-apk
+
+  # E2E (Detox) ----------------------------------------------------------
+
+  e2e-server:
+    desc: Start the Go sync server + Postgres (docker compose, port 8080)
+    dir: server
+    cmds:
+      - docker compose up -d --build
+
+  e2e-seed:
+    desc: Seed user "e2e" from e2e/stubs/db.json via POST /api/import (safe to re-run, not a reset)
+    cmds:
+      - bun run e2e/scripts/seed.ts
+
+  e2e-start:
+    desc: Metro with e2e config resolution (src/services/config.e2e.ts) -- keep it running in another terminal
+    cmds:
+      # RN_SRC_EXT must be "e2e.ts" (a real extension), not "e2e".
+      - RN_SRC_EXT=e2e.ts bun run start --reset-cache
+
+  e2e-build:
+    desc: Build the debug + androidTest APKs used by Detox
+    cmds:
+      - bunx detox build -c {{.DETOX_CONFIG}}
+
+  e2e-test:
+    desc: Run the Detox suite on the Pixel_9_API_34 emulator (fantlab/livelib stub on :9001 starts automatically)
+    cmds:
+      - bunx detox test -c {{.DETOX_CONFIG}}
+
+  e2e-reset:
+    desc: Escape hatch -- fresh Postgres volume + reseed (the suite accumulates server state by design)
+    dir: server
+    cmds:
+      - docker compose down -v
+      - task: e2e-server
+      - task: e2e-seed
+
+  e2e:
+    desc: One-shot e2e -- reset+seed, emulator, Metro, Detox suite, then tear it all down (E2E_AVD=... to override)
+    cmds:
+      - ./scripts/e2e.sh
