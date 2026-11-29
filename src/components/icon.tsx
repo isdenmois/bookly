@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { memo } from 'react';
 import type { ColorValue, TextProps } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 
@@ -34,8 +35,7 @@ function resolveColor(colors: Record<string, unknown>, color?: ThemedColor) {
   return typeof token === 'string' ? token : color;
 }
 
-/** The one icon used across the app. Resolves theme tokens without leaking palette names. */
-export function Icon({ color, iconStyle = 'solid', ...props }: IconProps) {
+function IconComponent({ color, iconStyle = 'solid', ...props }: IconProps) {
   const { theme } = useUnistyles();
   const resolvedColor = resolveColor(theme.colors, color);
 
@@ -45,3 +45,6 @@ export function Icon({ color, iconStyle = 'solid', ...props }: IconProps) {
 
   return <FontAwesome5 iconStyle='solid' {...(props as SolidProps)} color={resolvedColor} />;
 }
+
+/** The one icon used across the app. Resolves theme tokens without leaking palette names. */
+export const Icon = memo(IconComponent);

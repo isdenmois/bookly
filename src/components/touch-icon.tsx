@@ -1,4 +1,5 @@
-import type { Insets } from 'react-native';
+import { memo, useMemo } from 'react';
+import type { Insets, ViewStyle } from 'react-native';
 import { TouchableOpacity } from 'react-native';
 
 import { Icon, type IconProps } from './icon';
@@ -13,7 +14,7 @@ type Props = IconProps & {
 
 const hitSlop: Insets = { top: 5, right: 20, bottom: 5, left: 20 };
 
-export function TouchIcon({
+function TouchIconComponent({
   padding,
   paddingHorizontal,
   paddingVertical,
@@ -22,23 +23,10 @@ export function TouchIcon({
   onLongPress,
   ...props
 }: Props) {
-  const style: any = {};
-
-  if (padding) {
-    style.padding = padding;
-  }
-
-  if (paddingHorizontal) {
-    style.paddingHorizontal = paddingHorizontal;
-  }
-
-  if (paddingVertical) {
-    style.paddingVertical = paddingVertical;
-  }
-
-  if (paddingLeft) {
-    style.paddingLeft = paddingLeft;
-  }
+  const style = useMemo<ViewStyle>(
+    () => ({ padding, paddingHorizontal, paddingVertical, paddingLeft }),
+    [padding, paddingHorizontal, paddingVertical, paddingLeft],
+  );
 
   return (
     <TouchableOpacity style={style} onPress={onPress} onLongPress={onLongPress} hitSlop={hitSlop} disabled={!onPress}>
@@ -46,3 +34,5 @@ export function TouchIcon({
     </TouchableOpacity>
   );
 }
+
+export const TouchIcon = memo(TouchIconComponent);

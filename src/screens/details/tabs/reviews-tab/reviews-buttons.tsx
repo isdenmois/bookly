@@ -20,7 +20,8 @@ interface Props {
 export const ReviewsButtons = memo<Props>(({ book, source, toggleSearchSource }) => {
   const { scrollY } = useCoordinator() ?? {};
   const insets = useSafeAreaInsets();
-  const style = useTransformStyle(scrollY, insets.bottom);
+  const animatedStyle = useTransformStyle(scrollY);
+  const containerStyle = { bottom: (scrollY ? 10 : 32) + insets.bottom };
 
   const openReviewWriteModal = () => openModal(ModalRoutes.ReviewWrite, { book });
 
@@ -31,7 +32,7 @@ export const ReviewsButtons = memo<Props>(({ book, source, toggleSearchSource })
   }
 
   return (
-    <Animated.View style={style}>
+    <Animated.View style={[styles.buttonContainer, containerStyle, animatedStyle]}>
       {hasRead && (
         <Button
           label={t('button.add')}
@@ -55,18 +56,18 @@ export const ReviewsButtons = memo<Props>(({ book, source, toggleSearchSource })
   );
 });
 
-const BUTTON_TOP = 60;
+const BUTTON_TOP = 80;
 
-function useTransformStyle(scrollY: SharedValue<number> | undefined, bottomInset: number) {
+function useTransformStyle(scrollY: SharedValue<number> | undefined) {
   return useAnimatedStyle(() => {
     if (!scrollY) {
-      return { ...styles.buttonContainer, position: 'fixed', bottom: 32 + bottomInset } as any;
+      return { transform: [{ translateY: 0 }] };
     }
 
     const translateY = interpolate(scrollY.value, [0, 2 * BUTTON_TOP], [0, BUTTON_TOP], Extrapolation.CLAMP);
 
-    return { ...styles.buttonContainer, bottom: 10 + bottomInset, transform: [{ translateY }] } as any;
-  }, [scrollY, styles.buttonContainer, bottomInset]);
+    return { transform: [{ translateY }] };
+  }, [scrollY]);
 }
 
 const styles = StyleSheet.create(theme => ({

@@ -10,12 +10,13 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { Portal } from '@gorhom/portal';
 
-import { TABS_HEIGHT, useCoordinator } from './coordinator-context';
+import { TABS_HEIGHT, useCoordinator, usePinnedHeight } from './coordinator-context';
 
 interface Props {
   initialTab: number;
   tabs: Route[];
   extraProps: any;
+  /** Resting position of the tab bar; defaults to the collapsed header height. */
   top?: number;
 }
 
@@ -26,10 +27,12 @@ const initialLayout = {
 
 const WINDOW_HEIGHT = Dimensions.get('window').height;
 
-export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, top = 68 }) => {
+export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, top }) => {
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
   const { ref, onScroll, headerHeight, onScrollEnd, onTabChange } = useCoordinator();
+  const pinnedHeight = usePinnedHeight();
+  const barTop = top ?? pinnedHeight;
 
   const scrollStyles = useMemo(() => {
     if (headerHeight === 0) {
@@ -51,14 +54,14 @@ export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, 
         flexGrow: 1,
         paddingTop: headerHeight + TABS_HEIGHT,
         paddingBottom: insets.bottom,
-        minHeight: WINDOW_HEIGHT + headerHeight - top,
+        minHeight: WINDOW_HEIGHT + headerHeight - barTop,
       },
     };
-  }, [headerHeight, insets.bottom, top]);
+  }, [headerHeight, insets.bottom, barTop]);
 
   const renderTabBar = (props: any) => {
     return (
-      <AnimatedTabBar top={top}>
+      <AnimatedTabBar top={barTop}>
         <TabBar
           {...props}
           scrollEnabled

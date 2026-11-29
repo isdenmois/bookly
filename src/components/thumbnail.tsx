@@ -5,7 +5,7 @@ import { Avatar } from '@/components/avatar';
 
 import { AutoSizeImage } from './auto-size-image';
 
-const THUMBNAIL_URL = 'https://data.fantlab.ru/images/editions/big';
+const THUMBNAIL_URL = 'https://fantlab.ru/images/editions/big';
 const getLURL = (id: string) => `https://s1.livelib.ru/boocover/${id}/200x305/d261/boocover.jpg`;
 
 export function getThumbnailUrl(url: string) {

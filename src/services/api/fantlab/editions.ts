@@ -11,7 +11,7 @@ export default api
   .response<Edition[]>(obj => editions((obj as any).editions));
 
 function editions(e: any): Edition[] {
-  return _.map(e, (el: any) => ({ ...el, thumbnail: el.image ? `https:${el.image}` : null }));
+  return _.map(e, (el: any) => ({ ...el, thumbnail: el.image ? `https://fantlab.ru${el.image}` : null }));
 }
 
 export interface Edition {

@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { TouchableOpacity } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
@@ -7,6 +7,7 @@ import { Icon } from '@/components/icon';
 import type { HomeTabParamList, MainRoutes, MainScreenProps } from '@/navigation/routes';
 import { setNavigation } from '@/services/navigation';
 
+import { TabButton } from './components/tab-button';
 import { BookshelvesScreen } from './screens/bookshelves.screen';
 import { MainScreen } from './screens/main';
 import { ProfileScreen } from './screens/profile.screen';
@@ -14,10 +15,14 @@ import { HomeSearchScreen } from './screens/search.screen';
 
 const Tab = createBottomTabNavigator<HomeTabParamList>();
 
+const TAB_BAR_HEIGHT = 49;
+
 type Props = MainScreenProps<MainRoutes.Home>;
 
 export const HomeScreen: FC<Props> = ({ navigation }) => {
   setNavigation(navigation);
+
+  const insets = useSafeAreaInsets();
 
   return (
     <Tab.Navigator
@@ -25,7 +30,8 @@ export const HomeScreen: FC<Props> = ({ navigation }) => {
       screenOptions={{
         headerShown: false,
         tabBarShowLabel: false,
-        tabBarButton: TouchableOpacity,
+        tabBarButton: TabButton,
+        tabBarStyle: { height: TAB_BAR_HEIGHT + insets.bottom },
       }}
     >
       <Tab.Screen
