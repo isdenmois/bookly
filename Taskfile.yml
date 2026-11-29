@@ -47,7 +47,7 @@ tasks:
     requires:
       vars: [SERVER_URL]
     cmds:
-      - 'curl -i -X POST -H "Content-Type: multipart/form-data" -F "file=@{{.APK_PATH}}" $SERVER_URL'
+      - 'curl -i -X POST -H "Content-Type: multipart/form-data" -H "X-API-Key: $SERVER_API_KEY" -F "file=@{{.APK_PATH}}" $SERVER_URL'
 
   android-deploy:
     desc: Build the release APK and upload it
