@@ -333,8 +333,9 @@ func TestPushSemantics(t *testing.T) {
 	// tombstone.
 	push(t, srv, user, 2000, `{"books": {"created": [{"id": "r1", "title": "B"}], "updated": [{"id": "r2", "v": null}], "deleted": ["r3"]}}`)
 
-	// server-only / client-only fields are stripped.
-	push(t, srv, user, 1000, `{"authors": {"created": [{"id": "r5", "_status": "synced", "_changed": "x", "created_at": 1, "updated_at": 2, "keep": "v"}], "updated": [], "deleted": []}}`)
+	// server-only / client-only fields are stripped, including the c/u column
+	// copies that would otherwise leak back through the pull.
+	push(t, srv, user, 1000, `{"authors": {"created": [{"id": "r5", "_status": "synced", "_changed": "x", "created_at": 1, "updated_at": 2, "c": 111, "u": 222, "keep": "v"}], "updated": [], "deleted": []}}`)
 
 	books := pull(t, srv, user, 1500, "books")["books"]
 

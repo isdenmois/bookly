@@ -1,14 +1,23 @@
-FROM golang:1.25-alpine AS build
+FROM golang:1.27-alpine AS build
 
 WORKDIR /src
 
 COPY go.mod go.sum ./
-RUN go mod download
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    go mod download
 
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/syncer ./cmd/syncer
 
-FROM alpine:3.22
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 go build \
+        -trimpath \
+        -buildvcs=false \
+        -ldflags '-s -w' \
+        -o /out/syncer ./cmd/syncer
+
+FROM alpine:3.24
 
 COPY --from=build /out/syncer /usr/local/bin/syncer
 
