@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"sort"
+	"strings"
 	"time"
 
 	"bookly-server/internal/firebase"
@@ -27,7 +28,18 @@ type backupService struct {
 // credentials are all present. A malformed configuration that is present is a
 // startup error, not a silent 503.
 func newBackupService(opts Options) (*backupService, error) {
-	if opts.BackupToken == "" || opts.FirebaseDBURL == "" || opts.FirebaseCredentials == "" {
+	var missing []string
+	if opts.BackupToken == "" {
+		missing = append(missing, "BACKUP_TOKEN")
+	}
+	if opts.FirebaseDBURL == "" {
+		missing = append(missing, "FIREBASE_DB_URL")
+	}
+	if opts.FirebaseCredentials == "" {
+		missing = append(missing, "FIREBASE_CREDENTIALS")
+	}
+	if len(missing) > 0 {
+		log.Printf("backup: disabled (missing %s); /api/backup answers 503", strings.Join(missing, ", "))
 		return nil, nil
 	}
 
@@ -45,6 +57,7 @@ func newBackupService(opts Options) (*backupService, error) {
 		now = time.Now
 	}
 
+	log.Printf("backup: enabled (db=%s, keep=%d)", opts.FirebaseDBURL, opts.BackupKeep)
 	return &backupService{client: client, token: opts.BackupToken, keep: opts.BackupKeep, now: now}, nil
 }
 
