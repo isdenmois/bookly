@@ -1,17 +1,21 @@
 import React from 'react';
+import type { Route } from 'react-native-tab-view';
+
 import _ from 'lodash';
 
-import { MainRoutes, MainScreenProps } from 'navigation/routes';
-import { api, t } from 'services';
-import { Fetcher, Screen } from 'components';
-import Book from 'store/book';
-import { BookExtended } from 'types/book-extended';
-import { BOOK_TYPES } from 'types/book-types';
+import { Fetcher, Screen } from '@/components';
+import type { MainRoutes, MainScreenProps } from '@/navigation/routes';
+import { api, t } from '@/services';
+import type { LiveLibBook } from '@/services/api/livelib/book';
+import type Book from '@/store/book';
+import type { BookExtended } from '@/types/book-extended';
+import { BOOK_TYPES } from '@/types/book-types';
+
+import { BookDetails } from './details';
 import { ChildrenTab } from './tabs/children-tab';
+import { DetailsTab } from './tabs/details-tab';
 import { ReviewsTab } from './tabs/reviews-tab';
 import { SimilarTab } from './tabs/similar-tab';
-import { DetailsTab } from './tabs/details-tab';
-import { BookDetails } from './details';
 
 type Props = MainScreenProps<MainRoutes.Details>;
 
@@ -36,10 +40,10 @@ export class DetailsScreen extends React.Component<Props> {
   }
 
   showSimilar(book: BookExtended) {
-    return !this.isLiveLib && SHOW_SIMILARS_ON.includes(book.type);
+    return !this.isLiveLib && !!book.type && SHOW_SIMILARS_ON.includes(book.type as any);
   }
 
-  tabs = null;
+  tabs: Route[] | null = null;
 
   render() {
     return (
@@ -51,7 +55,7 @@ export class DetailsScreen extends React.Component<Props> {
     );
   }
 
-  renderResult = (book: Book & BookExtended) => {
+  renderResult = (book: Book & BookExtended & LiveLibBook) => {
     const isExist = book && !!book.status;
     const params = this.props.route.params;
 
@@ -59,26 +63,22 @@ export class DetailsScreen extends React.Component<Props> {
       Object.assign(book, params.extra);
     }
 
-    this.tabs =
-      this.tabs ||
-      [
+    if (!this.tabs) {
+      this.tabs = [
         ...(this.isLiveLib ? [TABS.LIVELIB] : [TABS.MAIN]),
         ...(this.showChildren(book) ? [TABS.CHILDREN] : []),
         TABS.REVIEWS,
         ...(this.showSimilar(book) ? [TABS.SIMILAR] : []),
         ...(this.isLiveLib ? [] : [TABS.DETAILS]),
       ].map(tab => Object.assign(tab, { title: t(tab.title) }));
-    let initialTab = params.initialTab ? this.tabs.findIndex(tab => tab.key === params.initialTab) : 0;
-    initialTab = initialTab < 0 ? 0 : initialTab;
+    }
+
+    const tabs = this.tabs;
+    let initialTab = params.initialTab ? tabs.findIndex(tab => tab.key === params.initialTab) : 0;
+    initialTab = Math.max(initialTab, 0);
 
     return (
-      <BookDetails
-        tabs={this.tabs}
-        initialTab={initialTab}
-        book={book}
-        isExist={isExist}
-        fantlabId={params.fantlabId}
-      />
+      <BookDetails tabs={tabs} initialTab={initialTab} book={book} isExist={isExist} fantlabId={params.fantlabId} />
     );
   };
 

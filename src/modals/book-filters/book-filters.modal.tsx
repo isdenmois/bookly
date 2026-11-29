@@ -1,24 +1,27 @@
 import React from 'react';
-import _ from 'lodash';
 import { ScrollView } from 'react-native';
-import { t } from 'services';
-import { Form, SubmitButton, FormDialog } from 'utils/form';
-import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
-import { FormBookListSort } from './components/book-list-sort';
-import { BookFilters as IBookFilters } from 'types/book-filters';
-import { BookYearFilter } from './components/book-year-filter';
-import { BookAuthorFilter } from './components/book-author-filter';
-import { BookTypeFilter } from './components/book-type-filter';
-import { BookDateFilter } from './components/book-date-filter';
-import { BookRatingFilter } from './components/book-rating-filter';
-import { BookTitleFilter } from './components/book-title-fitler';
-import { BookIsLiveLibFilter } from './components/book-is-livelib-filter';
-import { BookPaperFilter } from './components/book-paper-filter';
-import { BookInListFilter } from './components/book-in-list-filter';
-import { BookReadAsAudioFilter } from './components/book-read-as-audio-filter';
 import { StyleSheet } from 'react-native-unistyles';
 
-const FILTER_COMPONENTS_MAP = {
+import _ from 'lodash';
+
+import type { ModalRoutes, ModalScreenProps } from '@/navigation/routes';
+import { t } from '@/services';
+import type { BookSort, BookFilters as IBookFilters } from '@/types/book-filters';
+import { Form, FormDialog, SubmitButton } from '@/utils/form';
+
+import { BookAuthorFilter } from './components/book-author-filter';
+import { BookDateFilter } from './components/book-date-filter';
+import { BookInListFilter } from './components/book-in-list-filter';
+import { BookIsLiveLibFilter } from './components/book-is-livelib-filter';
+import { FormBookListSort } from './components/book-list-sort';
+import { BookPaperFilter } from './components/book-paper-filter';
+import { BookRatingFilter } from './components/book-rating-filter';
+import { BookReadAsAudioFilter } from './components/book-read-as-audio-filter';
+import { BookTitleFilter } from './components/book-title-fitler';
+import { BookTypeFilter } from './components/book-type-filter';
+import { BookYearFilter } from './components/book-year-filter';
+
+const FILTER_COMPONENTS_MAP: Partial<Record<keyof IBookFilters, React.ComponentType<any>>> = {
   title: BookTitleFilter,
   year: BookYearFilter,
   author: BookAuthorFilter,
@@ -57,20 +60,22 @@ export class BookFiltersModal extends React.Component<Props> {
   renderFilter = (field: keyof IBookFilters) => {
     const Component = FILTER_COMPONENTS_MAP[field];
 
+    if (!Component) return null;
+
     return <Component key={field} status={this.props.route.params.filters.status} onApply={this.save} />;
   };
 
   close = () => this.props.navigation.goBack();
-  save = form => {
+  save = (form: Partial<IBookFilters> & { sort?: BookSort }) => {
     const fields = this.props.route.params.filterFields;
 
-    this.props.route.params.setFilters(getFilters(form, fields), form.sort);
+    this.props.route.params.setFilters(getFilters(form, fields), form.sort ?? { field: 'title', desc: false });
 
     this.close();
   };
 }
 
-function getFilters(form, fields: Array<keyof IBookFilters>): Partial<IBookFilters> {
+function getFilters(form: Partial<IBookFilters>, fields: Array<keyof IBookFilters>): Partial<IBookFilters> {
   const filters: Partial<IBookFilters> = _.pick(form, fields.concat('status'));
 
   if (filters.title) {
@@ -79,8 +84,8 @@ function getFilters(form, fields: Array<keyof IBookFilters>): Partial<IBookFilte
 
   return _.omitBy(filters, isEmpty);
 }
-function isEmpty(value) {
-  return value === null || value === '';
+function isEmpty(value: unknown) {
+  return value === null || value === undefined || value === '';
 }
 
 const styles = StyleSheet.create({

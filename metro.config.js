@@ -1,4 +1,5 @@
 const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
+const { withUnistylesConfig } = require('react-native-unistyles/metro');
 const exclusionList = require('metro-config/private/defaults/exclusionList').default;
 
 const defaultConfig = getDefaultConfig(__dirname);
@@ -35,4 +36,4 @@ const config = {
   },
 };
 
-module.exports = mergeConfig(defaultConfig, config);
+module.exports = withUnistylesConfig(mergeConfig(defaultConfig, config));

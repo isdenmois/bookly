@@ -1,11 +1,14 @@
-import React, { memo, useContext, useState, useCallback, useEffect } from 'react';
-import { View, Text } from 'react-native';
-import { getNavigation, t } from 'services';
-import { ScrollToTopContext } from 'utils/scroll-to-top';
-import { TouchIcon } from './touch-icon';
-import { SearchBar } from './search-bar';
-import { StyleSheet } from 'react-native-unistyles';
+import { memo, useContext, useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native-unistyles';
+
+import { getNavigation, t } from '@/services';
+import { ScrollToTopContext } from '@/utils/scroll-to-top';
+import { useEvent } from '@/utils/use-event';
+
+import { SearchBar } from './search-bar';
+import { TouchIcon } from './touch-icon';
 
 interface Props {
   title: string;
@@ -15,13 +18,13 @@ interface Props {
   onSearch?: (value: string) => void;
 }
 
-export function headerRightButton(name, onPress) {
-  return ({ tintColor }) => (
+export function headerRightButton(name: string, onPress: () => void) {
+  return ({ tintColor }: { tintColor?: string }) => (
     <TouchIcon name={name} size={18} color={tintColor} onPress={onPress} paddingHorizontal={16} />
   );
 }
 
-export const headerBackImage = ({ tintColor }) => (
+export const headerBackImage = ({ tintColor }: { tintColor?: string }) => (
   <TouchIcon name='arrow-left' size={18} color={tintColor} onPress={goBack} onLongPress={goToHome} />
 );
 
@@ -32,13 +35,13 @@ export const ScreenHeader = memo((props: Props) => {
   const [query, setQuery] = useState('');
 
   useEffect(() => {
-    setQuery(props.query);
+    setQuery(props.query ?? '');
     setSearch(false);
   }, [props.query]);
 
-  const openSearch = useCallback(() => setSearch(true), []);
-  const clearSearch = useCallback(() => props.onSearch(''), []);
-  const onSearch = useCallback(() => props.onSearch(query), [query]);
+  const openSearch = useEvent(() => setSearch(true));
+  const clearSearch = useEvent(() => props.onSearch?.(''));
+  const onSearch = useEvent(() => props.onSearch?.(query));
 
   if (search) {
     return (
@@ -72,7 +75,9 @@ export const ScreenHeader = memo((props: Props) => {
       </Text>
       {props.onSearch && <TouchIcon name='search' size={24} color='textPrimary' onPress={openSearch} />}
       {!props.onSearch && <View style={styles.noSearch} />}
-      {props.right && <TouchIcon name={props.right} size={24} color='textPrimary' onPress={props.onRight} />}
+      {props.right && props.onRight && (
+        <TouchIcon name={props.right} size={24} color='textPrimary' onPress={props.onRight} />
+      )}
     </View>
   );
 });

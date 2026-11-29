@@ -1,7 +1,8 @@
-import _ from 'lodash';
 import { type FC, useMemo } from 'react';
 import { Path, Svg } from 'react-native-svg';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+
+import _ from 'lodash';
 
 const pathCreator = () =>
   _.times(

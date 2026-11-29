@@ -1,10 +1,10 @@
-import { Sort } from 'screens/stat/tabs/shared';
-import { BookFilters } from 'types/book-filters';
-import { getForm } from 'utils/form';
+import type { BookFilters, BookSort } from '@/types/book-filters';
+import { getForm } from '@/utils/form';
 
-type BookForm = BookFilters & {
-  sort: Sort;
+export type BookForm = Partial<BookFilters> & {
+  sort?: BookSort;
 };
+export type BookFormState = ReturnType<typeof useForm>['form'];
 
 const { useForm, useFormState, useFormValue } = getForm<BookForm>();
 

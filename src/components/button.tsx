@@ -1,7 +1,8 @@
-import React from 'react';
+import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
-import { Text } from 'components/text';
+
+import { Text } from '@/components/text';
 
 interface Props {
   label: string;
@@ -9,8 +10,8 @@ interface Props {
   thin?: boolean;
   disabled?: boolean;
   bordered?: boolean;
-  style?: ViewStyle | ViewStyle[];
-  textStyle?: TextStyle;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
   testID?: string;
   textTestID?: string;
   onPress?: () => void;

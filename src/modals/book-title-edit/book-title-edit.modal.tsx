@@ -1,12 +1,15 @@
-import React, { useState, useCallback } from 'react';
-import _ from 'lodash';
+import { useState } from 'react';
 import { ScrollView } from 'react-native';
-import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
-import { Dialog, Button } from 'components';
-import Book from 'store/book';
-import { t } from 'services';
-import { TitleEdit } from 'modals/book-editor/components/title-edit';
 import { StyleSheet } from 'react-native-unistyles';
+
+import _ from 'lodash';
+
+import { Button, Dialog } from '@/components';
+import { TitleEdit } from '@/modals/book-editor/components/title-edit';
+import type { ModalRoutes, ModalScreenProps } from '@/navigation/routes';
+import { t } from '@/services';
+import type Book from '@/store/book';
+import { useEvent } from '@/utils/use-event';
 
 type Props = ModalScreenProps<ModalRoutes.BookTitleEdit>;
 
@@ -15,9 +18,9 @@ const TITLE_SEPARATOR = /\s*;\s*/g;
 export const BookTitleEditModal = ({ navigation, route }: Props) => {
   const book = route.params.book;
   const [title, setTitle] = useState(book.title);
-  const update = useCallback(() => updateTitle(navigation, book, title), [title]);
+  const update = useEvent(() => updateTitle(navigation, book, title));
   const enabled = title && title.trim() !== book.title;
-  const onPress = enabled ? update : null;
+  const onPress = enabled ? update : undefined;
 
   return (
     <Dialog style={styles.dialog} title='modal.edit' onApply={onPress}>
@@ -30,7 +33,7 @@ export const BookTitleEditModal = ({ navigation, route }: Props) => {
   );
 };
 
-function updateTitle(navigation, book: Book, title: string) {
+function updateTitle(navigation: { goBack: () => void }, book: Book, title: string) {
   const search = _.uniq((book.search || '').split(TITLE_SEPARATOR).concat(title)).join(';');
 
   navigation.goBack();

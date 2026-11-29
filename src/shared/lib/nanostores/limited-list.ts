@@ -1,5 +1,6 @@
-import { map, mapCreator, onMount, ReadableAtom } from 'nanostores';
-import { Observable } from 'rxjs';
+import type { ReadableAtom } from 'nanostores';
+import { map, mapCreator, onMount } from 'nanostores';
+import type { Observable } from 'rxjs';
 
 export interface LimitedList<T> {
   id: string;
@@ -11,7 +12,7 @@ export const createLimitedList = <T>(
   limitedQuery: () => Observable<T[]>,
   totalCountQuery: () => Observable<number>,
 ): ReadableAtom<LimitedList<T>> => {
-  const store = map<LimitedList<T>>({ id: null, items: [], totalCount: 0 });
+  const store = map<LimitedList<T>>({ id: '', items: [], totalCount: 0 });
 
   onMount(store, () => {
     const itemssSubscription = limitedQuery().subscribe(items => {

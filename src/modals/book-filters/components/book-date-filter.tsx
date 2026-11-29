@@ -1,11 +1,14 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { formatDate } from 'utils/date';
-import { Calendar } from 'components';
-import { OpenableListItem } from './openable-list-item';
-import { useForm } from '../book-filters.form';
+import { useMemo, useState } from 'react';
 
-export function formatPeriod(period) {
-  const value: any = period || {};
+import { Calendar } from '@/components';
+import { formatDate } from '@/utils/date';
+import { useEvent } from '@/utils/use-event';
+
+import { useForm } from '../book-filters.form';
+import { OpenableListItem } from './openable-list-item';
+
+export function formatPeriod(period?: { from?: Date; to?: Date } | null) {
+  const value = period || ({} as { from?: Date; to?: Date });
   const { from, to } = value;
 
   return from && to ? `${formatDate(from)} - ${formatDate(to)}` : '';
@@ -16,30 +19,27 @@ export function BookDateFilter() {
   const date = formatPeriod(useValue('date'));
   const today = useMemo(() => new Date(), []);
 
-  const [startDate, setStartDate] = useState<Date>(form.date?.from);
-  const [endDate, setEndDate] = useState<Date>(form.date?.to);
+  const [startDate, setStartDate] = useState<Date | undefined>(form.date?.from);
+  const [endDate, setEndDate] = useState<Date | undefined>(form.date?.to);
 
-  const setDate = useCallback((from: Date, to: Date) => {
+  const setDate = useEvent((from: Date, to: Date) => {
     form.set('date', { from, to });
-    form.set('year', null);
-  }, []);
-  const onChange = useCallback(
-    ({ startDate, endDate }) => {
-      setStartDate(startDate);
-      setEndDate(startDate);
+    form.set('year', undefined);
+  });
+  const onChange = useEvent(({ startDate, endDate }: { startDate: Date; endDate?: Date }) => {
+    setStartDate(startDate);
+    setEndDate(startDate);
 
-      if (endDate) {
-        setDate(startDate, endDate);
-      }
-    },
-    [startDate],
-  );
+    if (endDate) {
+      setDate(startDate, endDate);
+    }
+  });
 
-  const clear = useCallback(() => form.set('date', null), []);
-  const resetState = useCallback(() => {
-    setStartDate(null);
-    setEndDate(null);
-  }, []);
+  const clear = useEvent(() => form.set('date', undefined));
+  const resetState = useEvent(() => {
+    setStartDate(undefined);
+    setEndDate(undefined);
+  });
 
   return (
     <OpenableListItem title='modal.date' viewValue={date} onClear={clear} onClose={resetState}>

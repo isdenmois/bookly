@@ -1,15 +1,16 @@
-import React, { Component } from 'react';
-import { api } from 'services';
-import { BookItem, Fetcher, Screen } from 'components';
-import Book from 'store/book';
-import { MainRoutes, MainScreenProps } from 'navigation/routes';
+import { Component } from 'react';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { BookItem, Fetcher, Screen } from '@/components';
+import type { MainRoutes, MainScreenProps } from '@/navigation/routes';
+import { api } from '@/services';
+import type Book from '@/store/book';
 
 type Props = MainScreenProps<MainRoutes.WorkList>;
 
 export class WorkListScreen extends Component<Props> {
   map = new Map();
-  constructor(props) {
+  constructor(props: Props) {
     super(props);
 
     this.props.route.params.works.forEach(work => {

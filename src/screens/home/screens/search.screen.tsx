@@ -1,14 +1,16 @@
-import _ from 'lodash';
 import React from 'react';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { SafeAreaTop } from 'components/safe-area-top';
-import { getNavigation, openModal, api } from 'services';
-import { SearchBar, Tag } from 'components';
-import { t } from 'services/i18n';
-import { livelib } from 'screens/search/search.screen';
-import { MainRoutes, ModalRoutes } from 'navigation/routes';
-import { ActivityIndicator } from 'components/activity-indicator';
+
+import _ from 'lodash';
+
+import { SearchBar, Tag } from '@/components';
+import { ActivityIndicator } from '@/components/activity-indicator';
+import { SafeAreaTop } from '@/components/safe-area-top';
+import { MainRoutes, ModalRoutes } from '@/navigation/routes';
+import { livelib } from '@/screens/search/search.screen';
+import { api, getNavigation, openModal } from '@/services';
+import { t } from '@/services/i18n';
 
 interface State {
   query: string;
@@ -47,7 +49,7 @@ export class HomeSearchScreen extends React.Component<any, State> {
     );
   }
 
-  queryChange = query => this.setState({ query });
+  queryChange = (query: string) => this.setState({ query });
 
   setFantLab = () => this.setState({ source: 'FantLab' });
   setLiveLib = () => this.setState({ source: 'LiveLib' });
@@ -71,7 +73,7 @@ export class HomeSearchScreen extends React.Component<any, State> {
     }, 500);
   };
 
-  async isbnSearch(query): Promise<[MainRoutes, any]> {
+  async isbnSearch(query: string): Promise<[MainRoutes, any]> {
     try {
       const works = await searchWorkIds(query);
 
@@ -83,7 +85,7 @@ export class HomeSearchScreen extends React.Component<any, State> {
         return [MainRoutes.WorkList, { works, title: 'Поиск по ISBN' }];
       }
     } catch (e) {
-      console.warn(e.toString());
+      console.warn(String(e));
     }
 
     return [MainRoutes.Search, { query, source: livelib, paper: true }];
@@ -96,19 +98,22 @@ export class HomeSearchScreen extends React.Component<any, State> {
   };
 }
 
-async function searchWorkIds(q): Promise<any[]> {
-  const works = [];
+type IsbnWork = { bookId: string; extra: { thumbnail: string; paper: boolean; title?: string } };
+
+async function searchWorkIds(q: string): Promise<IsbnWork[]> {
+  const works: IsbnWork[] = [];
 
   try {
     const editions = await api.searchEditions(q);
-    let bookId: string;
 
     for (let i = 0; i < editions?.length; i++) {
       const editionId = String(editions[i].edition_id);
       const extra = { thumbnail: editionId, paper: true, title: editions[i].name?.replace(/\[(.+?)\]/g, '') };
 
-      if ((bookId = editions[i].name?.match(/\[work=(\d+)\]/)?.[1])) {
-        works.push({ bookId, extra });
+      const workId = editions[i].name?.match(/\[work=(\d+)\]/)?.[1];
+
+      if (workId) {
+        works.push({ bookId: workId, extra });
         continue;
       }
 
@@ -117,23 +122,23 @@ async function searchWorkIds(q): Promise<any[]> {
 
       const edition = await api.edition(editionId);
 
-      _.map(edition.content, s => {
-        bookId = s.match(/\/work(\d+)/)?.[1];
+      _.map(edition.content, (s: string) => {
+        const editionWorkId = s.match(/\/work(\d+)/)?.[1];
 
-        if (bookId) {
-          works.push({ bookId, extra });
+        if (editionWorkId) {
+          works.push({ bookId: editionWorkId, extra });
         }
       });
     }
   } catch (e) {
-    console.warn(e.toString());
+    console.warn(String(e));
   }
 
   return _.uniqBy(works, 'bookId');
 }
 
 function sleep(t: number) {
-  return new Promise(r => setTimeout(r, t));
+  return new Promise<void>(r => setTimeout(r, t));
 }
 
 function isISBN(query: string) {

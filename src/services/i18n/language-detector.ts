@@ -6,7 +6,7 @@ export default {
   init: Function.prototype,
   async: true,
   type: 'languageDetector',
-  detect: callback =>
+  detect: (callback: (lang: string) => void) =>
     AsyncStorage.getItem(STORAGE_KEY)
       .then(value => value || DEFAULT_LANG)
       .catch(() => DEFAULT_LANG)

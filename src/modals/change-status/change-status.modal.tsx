@@ -1,37 +1,60 @@
-import _ from 'lodash';
 import React from 'react';
 import { Text, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+
 import { Q } from '@nozbe/watermelondb';
-import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
-import { api, settings, t } from 'services';
-import { formatDate } from 'utils/date';
-import Book, { BookData, createBook, READ_FIELDS } from 'store/book';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import { dbAction } from 'services/db';
-import { database } from 'store';
+import _ from 'lodash';
+
 import {
   Button,
   Checkbox,
-  Dialog,
   DateTimePicker,
+  Dialog,
   Icon,
   ListItem,
   RatingSelect,
   Switcher,
   TouchIcon,
-} from 'components';
-import ListBook, { prepareListBooks, prepareRemove } from 'store/list-book';
+} from '@/components';
+import type { ModalScreenProps } from '@/navigation/routes';
+import { ModalRoutes } from '@/navigation/routes';
+import { api, settings, t } from '@/services';
+import { dbAction } from '@/services/db';
+import { database } from '@/store';
+import type Book from '@/store/book';
+import type { BookCreateData, BookData } from '@/store/book';
+import { createBook, READ_FIELDS } from '@/store/book';
+import type ListBook from '@/store/list-book';
+import { prepareListBooks, prepareRemove } from '@/store/list-book';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
+import { formatDate } from '@/utils/date';
+
 import { AddToList } from './add-to-list';
-import { StyleSheet } from 'react-native-unistyles';
 
 const PRIMARY_BOOK_FIELDS = ['id', 'title', 'author', 'authors', 'thumbnail', 'type', 'search', 'paper'];
 
 type Props = ModalScreenProps<ModalRoutes.ChangeStatus>;
 
+interface State {
+  date: Date;
+  rating: number;
+  status: BOOK_STATUSES;
+  audio: boolean | null;
+  withoutTranslation: boolean | null;
+  leave: boolean | null;
+  paper: boolean | null;
+  statusEditable: boolean;
+  dateEditable: boolean;
+  initialLists: string[];
+  lists: Set<string>;
+  reread: boolean;
+  inProgress: boolean;
+}
+
 let defaultDate: Date;
 
-export class ChangeStatusModal extends React.Component<Props> {
-  state = {
+export class ChangeStatusModal extends React.Component<Props, State> {
+  state: State = {
     date: this.defaultDate,
     rating: this.props.route.params.book.rating || 0,
     status: this.defaultStatus,
@@ -72,7 +95,7 @@ export class ChangeStatusModal extends React.Component<Props> {
     const book: Book = this.props.route.params.book;
 
     if (book.status === BOOK_STATUSES.READ) {
-      return book.date;
+      return book.date ?? new Date();
     }
 
     if (settings.saveDateInChangeStatus) {
@@ -99,7 +122,7 @@ export class ChangeStatusModal extends React.Component<Props> {
   }
 
   async componentDidMount() {
-    if (this.isCreation) return null;
+    if (this.isCreation) return;
     const listBooks = database.collections.get<ListBook>('list_books');
     const listModels = await listBooks.query(Q.where('book_id', this.props.route.params.book.id)).fetch();
     const lists = listModels.map(list => list.list.id);
@@ -124,7 +147,7 @@ export class ChangeStatusModal extends React.Component<Props> {
         <View style={styles.list}>
           <ListItem
             rowStyle={styles.row}
-            onPress={!statusEditable && this.toggleStatus}
+            onPress={!statusEditable ? this.toggleStatus : undefined}
             icon={<Icon name='book-reader' style={styles.icon} size={20} color='textPrimary' />}
             border={!statusEditable}
             value={this.statusMap[status]}
@@ -159,7 +182,7 @@ export class ChangeStatusModal extends React.Component<Props> {
                   icon={<Icon name='headphones' style={styles.icon} size={20} color='textPrimary' />}
                   onPress={this.toggleAudio}
                 >
-                  <Checkbox value={this.state.audio} onValueChange={this.toggleAudio} />
+                  <Checkbox value={!!this.state.audio} onValueChange={this.toggleAudio} />
                 </ListItem>
               )}
 
@@ -170,7 +193,7 @@ export class ChangeStatusModal extends React.Component<Props> {
                   icon={<Icon name='language' style={styles.icon} size={20} color='textPrimary' />}
                   onPress={this.toggleWithoutTranslation}
                 >
-                  <Checkbox value={this.state.withoutTranslation} onValueChange={this.toggleWithoutTranslation} />
+                  <Checkbox value={!!this.state.withoutTranslation} onValueChange={this.toggleWithoutTranslation} />
                 </ListItem>
               )}
 
@@ -181,7 +204,7 @@ export class ChangeStatusModal extends React.Component<Props> {
                   icon={<Icon name='book' style={styles.icon} size={20} color='textPrimary' />}
                   onPress={this.togglePaper}
                 >
-                  <Checkbox value={this.state.paper} onValueChange={this.togglePaper} />
+                  <Checkbox value={!!this.state.paper} onValueChange={this.togglePaper} />
                 </ListItem>
               )}
 
@@ -192,7 +215,7 @@ export class ChangeStatusModal extends React.Component<Props> {
                   icon={<Icon name='ban' style={styles.icon} size={20} color='textPrimary' />}
                   onPress={this.toggleLeave}
                 >
-                  <Checkbox value={this.state.leave} onValueChange={this.toggleLeave} />
+                  <Checkbox value={!!this.state.leave} onValueChange={this.toggleLeave} />
                 </ListItem>
               )}
 
@@ -240,9 +263,9 @@ export class ChangeStatusModal extends React.Component<Props> {
   showDatePicker = () => this.setState({ dateEditable: true });
   closeDatePicker = () => this.setState({ dateEditable: false });
 
-  setRating = rating => this.setState({ rating });
-  setDate = date => this.setState({ date, dateEditable: false });
-  setStatus = status => this.setState({ status, statusEditable: false });
+  setRating = (rating: number) => this.setState({ rating });
+  setDate = (date: Date) => this.setState({ date, dateEditable: false });
+  setStatus = (status: BOOK_STATUSES) => this.setState({ status, statusEditable: false });
   toggleAudio = () => this.setState({ audio: !this.state.audio });
   toggleWithoutTranslation = () => this.setState({ withoutTranslation: !this.state.withoutTranslation });
   toggleLeave = () => this.setState({ leave: !this.state.leave });
@@ -252,7 +275,7 @@ export class ChangeStatusModal extends React.Component<Props> {
 
     this.setState({ reread, date: reread ? new Date() : this.defaultDate });
   };
-  setLists = lists => this.setState({ lists });
+  setLists = (lists: Set<string>) => this.setState({ lists });
 
   fillData(data: Partial<BookData> = {}) {
     const { status, rating, date, withoutTranslation, audio, leave, paper } = this.state;
@@ -264,7 +287,7 @@ export class ChangeStatusModal extends React.Component<Props> {
     data.paper = paper;
     data.leave = leave;
     data.date = date;
-    data.date.setHours(12, 0, 0, 0);
+    date.setHours(12, 0, 0, 0);
 
     return data;
   }
@@ -294,7 +317,7 @@ export class ChangeStatusModal extends React.Component<Props> {
   }
 
   @dbAction createBook() {
-    const book: Partial<BookData> = _.pick(this.props.route.params.book, PRIMARY_BOOK_FIELDS);
+    const book = _.pick(this.props.route.params.book, PRIMARY_BOOK_FIELDS) as BookCreateData;
 
     this.fillData(book);
 

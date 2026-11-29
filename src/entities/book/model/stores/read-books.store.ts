@@ -1,8 +1,11 @@
 import { computed } from 'nanostores';
-import { fromRx } from 'shared/lib';
-import Book from 'store/book';
+
+import type { ChallengeType } from '@/entities/settings';
+import { $challengeType } from '@/entities/settings';
+import { fromRx } from '@/shared/lib';
+import type Book from '@/store/book';
+
 import { readBooksThisYearQuery } from '../queries';
-import { $challengeType, ChallengeType } from 'entities/settings';
 
 export const $readBooksThisYear = fromRx(
   () => readBooksThisYearQuery().observeWithColumns(['date', 'audio', 'paper', 'without_translation']),
@@ -45,6 +48,8 @@ export function getReadCountByMonth(books: Book[]): Map<number, number> {
   const map = new Map<number, number>();
 
   books.forEach(book => {
+    if (!book.date) return;
+
     const month = book.date.getMonth();
 
     map.set(month, (map.get(month) ?? 0) + 1);

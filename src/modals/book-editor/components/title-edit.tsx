@@ -1,17 +1,20 @@
-import React, { useMemo, FC } from 'react';
+import type { FC } from 'react';
+import { useMemo } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import _ from 'lodash';
-import { Icon } from 'components/icon';
-import Book from 'store/book';
-import { BookExtended } from 'types/book-extended';
-import { t } from 'services';
 import { StyleSheet } from 'react-native-unistyles';
+
+import _ from 'lodash';
+
+import { Icon } from '@/components/icon';
+import { t } from '@/services';
+import type Book from '@/store/book';
+import type { BookExtended } from '@/types/book-extended';
 
 interface Props {
   book: Book & BookExtended;
   title: string;
   onTitleChange: (title: string) => void;
-  onSubmit: () => void;
+  onSubmit?: () => void;
 }
 
 const TITLE_SEPARATOR = /\s*;\s*/g;

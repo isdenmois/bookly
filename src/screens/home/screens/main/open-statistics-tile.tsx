@@ -1,9 +1,10 @@
-import React, { FC } from 'react';
+import type { FC } from 'react';
 import { StyleSheet } from 'react-native-unistyles';
-import { Tile } from 'shared/ui';
-import { Text } from 'components/text';
-import { MainRoutes } from 'navigation/routes';
-import { getNavigation, t } from 'services';
+
+import { Text } from '@/components/text';
+import { MainRoutes } from '@/navigation/routes';
+import { getNavigation, t } from '@/services';
+import { Tile } from '@/shared/ui';
 
 export const OpenStatisticsTile: FC = () => {
   const openStat = () => getNavigation().push(MainRoutes.Stat);

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
 interface ICoordinatorContext {
@@ -14,8 +14,16 @@ interface ICoordinatorContext {
   ref: (node: any, key: string) => void;
 }
 
-export const CoordinatorContext = createContext<ICoordinatorContext>(null);
-export const useCoordinator = (): ICoordinatorContext => useContext(CoordinatorContext);
+export const CoordinatorContext = createContext<ICoordinatorContext | null>(null);
+export const useCoordinator = (): ICoordinatorContext => {
+  const context = useContext(CoordinatorContext);
+
+  if (!context) {
+    throw new Error('Coordinator context is not available');
+  }
+
+  return context;
+};
 
 export const PINNED_HEIGHT = 80;
 export const TABS_HEIGHT = 46;

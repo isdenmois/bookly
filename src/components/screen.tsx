@@ -1,7 +1,6 @@
-import React from 'react';
-import { StyleSheet } from 'react-native-unistyles';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   children: any;

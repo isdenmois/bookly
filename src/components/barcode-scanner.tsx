@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { Text, View, ViewStyle } from 'react-native';
-import { Camera, useCameraDevice, useCodeScanner } from 'react-native-vision-camera';
+import { useEffect } from 'react';
+import type { ViewStyle } from 'react-native';
+import { Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+import { useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
+import { CodeScanner } from 'react-native-vision-camera-barcode-scanner';
 
 interface Props {
   style?: ViewStyle;
@@ -10,31 +12,13 @@ interface Props {
 
 export function BarcodeScanner({ style, onScan }: Props) {
   const device = useCameraDevice('back');
-  const [hasPermission, setHasPermission] = useState(false);
+  const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
 
   useEffect(() => {
-    (async () => {
-      const status = await Camera.getCameraPermissionStatus();
-      if (status === 'granted') {
-        setHasPermission(true);
-
-        return;
-      }
-
-      const request = await Camera.requestCameraPermission();
-      setHasPermission(request === 'granted');
-    })();
-  }, []);
-
-  const codeScanner = useCodeScanner({
-    codeTypes: ['ean-13', 'ean-8', 'upc-a'],
-    onCodeScanned: codes => {
-      const code = codes[0]?.value;
-      if (code) {
-        onScan(code);
-      }
-    },
-  });
+    if (!hasPermission && canRequestPermission) {
+      void requestPermission();
+    }
+  }, [hasPermission, canRequestPermission, requestPermission]);
 
   if (!device || !hasPermission) {
     return (
@@ -46,7 +30,18 @@ export function BarcodeScanner({ style, onScan }: Props) {
 
   return (
     <View style={style}>
-      <Camera {...({ style: StyleSheet.absoluteFill } as any)} device={device} isActive codeScanner={codeScanner} />
+      <CodeScanner
+        style={StyleSheet.absoluteFill}
+        isActive
+        barcodeFormats={['ean-13', 'ean-8', 'upc-a']}
+        onBarcodeScanned={barcodes => {
+          const code = barcodes[0]?.rawValue;
+          if (code) {
+            onScan(code);
+          }
+        }}
+        onError={error => console.error(error)}
+      />
     </View>
   );
 }

@@ -1,16 +1,18 @@
-import React, { memo, useCallback } from 'react';
-import { Icon } from 'components';
-import { CollapsibleBookChild } from 'entities/book';
-import { MainRoutes } from 'navigation/routes';
-import { getNavigation } from 'services';
-import { ChildBook } from 'types/book-extended';
+import { memo } from 'react';
+
+import { Icon } from '@/components';
+import { CollapsibleBookChild } from '@/entities/book';
+import { MainRoutes } from '@/navigation/routes';
+import { getNavigation } from '@/services';
+import type { ChildBook } from '@/types/book-extended';
+import { useEvent } from '@/utils/use-event';
 
 interface Props {
   book: ChildBook;
 }
 
 export const CollapsibleChildren = memo<Props>(({ book }) => {
-  const openBook = useCallback(() => getNavigation().push(MainRoutes.Details, { bookId: String(book.id) }), []);
+  const openBook = useEvent(() => getNavigation().push(MainRoutes.Details, { bookId: String(book.id) }));
 
   return (
     <CollapsibleBookChild

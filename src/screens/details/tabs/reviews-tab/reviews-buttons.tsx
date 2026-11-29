@@ -1,14 +1,15 @@
-import React, { memo } from 'react';
-import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
+import { memo } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import Book from 'store/book';
-import { Button, Icon } from 'components';
-import { openModal, t } from 'services';
-import { ModalRoutes } from 'navigation/routes';
+import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCoordinator } from 'components/coordinator/coordinator-context';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Button, Icon } from '@/components';
+import { useCoordinator } from '@/components/coordinator/coordinator-context';
+import { ModalRoutes } from '@/navigation/routes';
+import { openModal, t } from '@/services';
+import type Book from '@/store/book';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
 
 interface Props {
   book: Book;

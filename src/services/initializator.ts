@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { applyThemeMode } from 'styles';
-import { syncService } from 'services';
-import { loadLocalSettings } from './settings-sync';
+import { syncService } from '@/services';
+import { applyThemeMode } from '@/styles';
+
 import { i18n } from './i18n';
 import { settings } from './settings';
+import { loadLocalSettings } from './settings-sync';
 
-export const Initializator = ({ children }) => {
+export const Initializator = ({ children }: { children: ReactNode }) => {
   const [initing, setIniting] = useState(true);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ async function init() {
 }
 
 async function sync() {
-  const lastSync: number = +(await AsyncStorage.getItem('lastSync')) || 0;
+  const lastSync: number = Number(await AsyncStorage.getItem('lastSync')) || 0;
   const hour = 60 * 60 * 1000;
   const now = Date.now();
 

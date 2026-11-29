@@ -1,18 +1,18 @@
-version: '3'
+version: "3"
 
-dotenv: ['.env']
+dotenv: [".env"]
 
 vars:
   # Path is relative to android/ for gradle, and to the repo root for the other tasks.
-  APK_FILE: 'app/build/outputs/apk/release/app-arm64-v8a-release.apk'
-  APK_PATH: 'android/{{.APK_FILE}}'
+  APK_FILE: "app/build/outputs/apk/release/app-arm64-v8a-release.apk"
+  APK_PATH: "android/{{.APK_FILE}}"
   DETOX_CONFIG: android.emu.debug
   # Detox requires ANDROID_SDK_ROOT specifically; derive it from ANDROID_HOME when unset.
   # (Distinct name so the lookup below sees the real env var, not itself.)
-  SDK_ROOT: '{{.ANDROID_SDK_ROOT | default .ANDROID_HOME}}'
+  SDK_ROOT: "{{.ANDROID_SDK_ROOT | default .ANDROID_HOME}}"
 
 env:
-  ANDROID_SDK_ROOT: '{{.SDK_ROOT}}'
+  ANDROID_SDK_ROOT: "{{.SDK_ROOT}}"
 
 tasks:
   default:

@@ -1,19 +1,24 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { FlatList, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+
 import _ from 'lodash';
-import { Text, View, FlatList } from 'react-native';
+
+import { $readBookCountThisYear } from '@/entities/book';
+import { t } from '@/services';
+import { useEvent } from '@/utils/use-event';
+
 import { HeaderRow } from './components/header-row';
 import { Row } from './components/row';
-import { t } from 'services';
 import { StatGroups } from './components/stat-groups';
 import { YearSelection } from './components/year-selection';
+import { ByAuthor } from './tabs/by-author.factory';
 import { ByMonth } from './tabs/by-month.factory';
 import { ByRating } from './tabs/by-rating.factory';
-import { ByYear } from './tabs/by-year.factory';
-import { ByAuthor } from './tabs/by-author.factory';
 import { ByType } from './tabs/by-type.factory';
-import { CURRENT_YEAR, StatBook, StatTab, TABS, byYear, Sort, IRow } from './tabs/shared';
-import { $readBookCountThisYear } from 'entities/book';
-import { StyleSheet } from 'react-native-unistyles';
+import { ByYear } from './tabs/by-year.factory';
+import type { IRow, Sort, StatBook, StatTab } from './tabs/shared';
+import { byYear, CURRENT_YEAR, TABS } from './tabs/shared';
 
 const STAT_GROUPS: Record<string, StatTab> = {
   MONTH: ByMonth,
@@ -40,7 +45,13 @@ export function Stat({ books, minYear }: Props) {
       <View>
         <StatGroups type={type} onChange={setType} />
         {!group.allYears && <YearSelection year={year} minYear={minYear} onChange={setYear} />}
-        <HeaderRow columns={group.header} fields={group.columns} flexes={group.flexes} sort={sort} onSort={setSort} />
+        <HeaderRow
+          columns={group.header}
+          fields={group.columns}
+          flexes={group.flexes}
+          sort={sort ?? undefined}
+          onSort={setSort}
+        />
       </View>
 
       <FlatList
@@ -59,19 +70,19 @@ export function Stat({ books, minYear }: Props) {
 function useStatParams() {
   const [type, setTypeRaw] = useState(TABS.MONTH);
   const [year, setYearRaw] = useState($readBookCountThisYear.get() > 0 ? CURRENT_YEAR : CURRENT_YEAR - 1);
-  const [sort, setSortRaw] = useState<Sort>(null);
+  const [sort, setSortRaw] = useState<Sort | null>(null);
 
-  const setType = useCallback(value => {
+  const setType = useEvent((value: string) => {
     setTypeRaw(value);
     setSortRaw(null);
-  }, []);
+  });
 
-  const setYear = useCallback(value => {
+  const setYear = useEvent((value: number) => {
     setYearRaw(value);
     setSortRaw(null);
-  }, []);
+  });
 
-  const setSort = useCallback(field => {
+  const setSort = useEvent((field: string) => {
     setSortRaw(current => {
       if (current === null || current.field !== field) {
         return { field, asc: true };
@@ -79,12 +90,12 @@ function useStatParams() {
 
       return { field, asc: !current.asc };
     });
-  }, []);
+  });
 
   return { type, year, sort, setType, setYear, setSort };
 }
 
-function useRows(books, minYear, type, year) {
+function useRows(books: StatBook[], minYear: number, type: string, year: number) {
   const rows = useMemo(() => {
     const group = STAT_GROUPS[type];
     let items = books;
@@ -99,9 +110,9 @@ function useRows(books, minYear, type, year) {
   return rows;
 }
 
-function useSort<T extends IRow>(list: T[], sort: Sort): T[] {
-  if (sort && list && list.length) {
-    let totalRow = [];
+function useSort<T extends IRow>(list: T[], sort: Sort | null): T[] {
+  if (sort && list?.length) {
+    const totalRow: T[] = [];
 
     if (list[list.length - 1].id === 'total') {
       totalRow.push(list[list.length - 1]);

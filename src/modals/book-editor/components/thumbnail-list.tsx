@@ -1,11 +1,12 @@
 import React from 'react';
-import { ScrollView, View, TouchableOpacity } from 'react-native';
-import { api } from 'services';
-import { FantlabThumnail } from 'services/api/fantlab/thumbnails';
-import { Fetcher, Icon, Thumbnail } from 'components';
-import Book from 'store/book';
-import { BookExtended } from 'types/book-extended';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Fetcher, Icon, Thumbnail } from '@/components';
+import { api } from '@/services';
+import type { FantlabThumnail } from '@/services/api/fantlab/thumbnails';
+import type Book from '@/store/book';
+import type { BookExtended } from '@/types/book-extended';
 
 interface Props {
   book: Book & BookExtended;
@@ -16,7 +17,7 @@ interface Props {
 const OBSERVE_FIELDS = ['bookId'];
 
 export class ThumbnailList extends React.PureComponent<Props> {
-  additional = getAdditional(this.props.book.lid);
+  additional = getAdditional(this.props.book.lid ?? '');
 
   render() {
     const book = this.props.book;
@@ -54,12 +55,14 @@ export class ThumbnailList extends React.PureComponent<Props> {
   };
 }
 
-function getAdditional(lid: string): any[] {
+function getAdditional(lid: string): any[] | undefined {
   if (lid) {
     lid = `l_${lid}`;
 
     return [{ id: lid, url: lid }];
   }
+
+  return undefined;
 }
 
 const styles = StyleSheet.create(theme => ({

@@ -1,15 +1,18 @@
 import _ from 'lodash';
-import { api } from '../base/api';
 
-type PushChanges = (sync: number, changes: any) => Promise<void>;
+import { api } from '../base/api';
+import type { SyncChanges } from './types';
+
+type PushChanges = (sync: number, changes: SyncChanges) => Promise<void>;
 
 export default api
   .post<PushChanges>('/sync/:userId')
   .contentType('application/json')
-  .query(sync => ({ sync: sync - 1 }))
-  .body((sync, body) => preparePushChanges(body));
+  .query((sync: number) => ({ sync: sync - 1 }))
+  .body((sync: number, body: SyncChanges) => preparePushChanges(body));
 
-function preparePushChanges(changes) {
+// The payload is built from unvalidated database rows, hence `any` here.
+function preparePushChanges(changes: any) {
   return {
     authors: changes.authors,
     books: {
@@ -18,7 +21,7 @@ function preparePushChanges(changes) {
       deleted: changes.books.deleted,
     },
     book_authors: {
-      created: _.map(changes.book_authors.created, ba => _.omit(ba, ['author_id', 'book_id'])),
+      created: _.map(changes.book_authors.created, (ba: any) => _.omit(ba, ['author_id', 'book_id'])),
       updated: changes.book_authors.updated,
       deleted: changes.book_authors.deleted,
     },
@@ -33,14 +36,14 @@ function preparePushChanges(changes) {
       deleted: changes.lists.deleted,
     },
     list_books: {
-      created: _.map(changes.list_books.created, ba => _.omit(ba, ['list_id', 'book_id'])),
+      created: _.map(changes.list_books.created, (ba: any) => _.omit(ba, ['list_id', 'book_id'])),
       updated: changes.list_books.updated,
       deleted: changes.list_books.deleted,
     },
   };
 }
 
-function bookSerialize(book) {
+function bookSerialize(book: any) {
   return _.omitBy(
     {
       ...book,
@@ -51,17 +54,17 @@ function bookSerialize(book) {
       thumbnail: +book.thumbnail || book.thumbnail,
       search: book.search
         ?.split(';')
-        .filter(s => s !== book.title)
+        .filter((s: string) => s !== book.title)
         .join(';'),
     },
     isEmpty,
   );
 }
 
-function reviewSerialize(review) {
+function reviewSerialize(review: any) {
   return _.omitBy(_.pick(review, ['id', 'date', 'body']), isEmpty);
 }
 
-function isEmpty(value) {
+function isEmpty(value: unknown) {
   return value === null || value === undefined || value === '';
 }

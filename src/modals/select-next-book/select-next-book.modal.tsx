@@ -1,20 +1,20 @@
-import React, { FC, Suspense } from 'react';
+import type { FC } from 'react';
+import { Suspense } from 'react';
 import { ScrollView } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
 import { useStore } from '@nanostores/react';
 
-import { useApi } from 'shared/lib/fetcher';
-
-import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
-import { Button, Dialog } from 'components';
-import { t } from 'services';
-import { api } from 'services';
-import { ActivityIndicator } from 'components/activity-indicator';
-import { Text } from 'components/text';
+import { Button, Dialog } from '@/components';
+import { ActivityIndicator } from '@/components/activity-indicator';
+import { Text } from '@/components/text';
+import type { ModalRoutes, ModalScreenProps } from '@/navigation/routes';
+import { api, t } from '@/services';
+import { useApi } from '@/shared/lib/fetcher';
 
 import { BookChildrenSelect } from './components/book-children-select';
-import { $bookAddingInProgress, $hasSelected, addSelectedBooks } from './model';
 import { SelectedLists } from './components/selected-lists';
+import { $bookAddingInProgress, $hasSelected, addSelectedBooks } from './model';
 
 type Props = ModalScreenProps<ModalRoutes.SelectNextBook>;
 
@@ -29,7 +29,7 @@ export const SelectNextBook: FC<Props> = ({ route, navigation }) => {
     <Dialog
       style={styles.dialog}
       title='settings.selectNextBook'
-      onApply={hasSelected && !bookAddingInProgress && addBooks}
+      onApply={hasSelected && !bookAddingInProgress ? addBooks : undefined}
     >
       {(loading || bookAddingInProgress) && <ActivityIndicator />}
       {!!error && <Text color='danger'>{error}</Text>}

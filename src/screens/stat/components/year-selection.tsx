@@ -1,8 +1,9 @@
-import React, { memo, useMemo } from 'react';
-import { Text, TouchableOpacity, ScrollView } from 'react-native';
-import { getCurrentYear } from 'utils/date';
-import { t } from 'services';
+import { memo, useMemo } from 'react';
+import { ScrollView, Text, TouchableOpacity } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { t } from '@/services';
+import { getCurrentYear } from '@/utils/date';
 
 interface Props {
   minYear: number;
@@ -26,7 +27,7 @@ export const YearSelection = memo(({ minYear, year, onChange }: Props) => {
         <TouchableOpacity
           key={y}
           style={[styles.year, y === year && styles.selected]}
-          onPress={y === year ? null : () => onChange(y)}
+          onPress={y === year ? undefined : () => onChange(y)}
         >
           <Text style={[styles.text, y === year && styles.textSelected]}>{y || t('all')}</Text>
         </TouchableOpacity>
@@ -35,7 +36,7 @@ export const YearSelection = memo(({ minYear, year, onChange }: Props) => {
   );
 });
 
-function createYears(min) {
+function createYears(min: number) {
   const result = [0];
   for (let year = getCurrentYear(); year >= min; year--) {
     result.push(year);

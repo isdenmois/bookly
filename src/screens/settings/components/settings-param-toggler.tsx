@@ -1,8 +1,9 @@
-import React, { useCallback } from 'react';
-import { Checkbox, ListItem } from 'components';
-import { Setting } from 'services/settings';
-import { settings, useSetting } from 'services/settings';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Checkbox, ListItem } from '@/components';
+import type { Setting } from '@/services/settings';
+import { settings, useSetting } from '@/services/settings';
+import { useEvent } from '@/utils/use-event';
 
 interface Props {
   title: string;
@@ -11,7 +12,7 @@ interface Props {
 
 export function SettingsParamToggler({ title, param }: Props) {
   const value = useSetting(param);
-  const toggle = useCallback(() => settings.set(param, !settings[param]), []);
+  const toggle = useEvent(() => settings.set(param, !settings[param]));
 
   return (
     <ListItem style={styles.container} rowStyle={styles.row} label={title} onPress={toggle}>

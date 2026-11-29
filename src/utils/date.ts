@@ -1,10 +1,12 @@
-import { i18n } from 'services/i18n';
+import { i18n } from '@/services/i18n';
 
 const DATE_FORMAT = 'DD.MM.YYYY';
 
 const TOKEN = /YYYY|YY|MM|DD|HH|mm/g;
 
-const flags = {
+type DateInput = Date | number | string;
+
+const flags: Record<string, (d: Date) => string | number> = {
   YYYY: (d: Date) => d.getFullYear(),
   YY: (d: Date) => String(d.getFullYear()).slice(2),
   MM: (d: Date) => p(d.getMonth() + 1),
@@ -14,17 +16,17 @@ const flags = {
 };
 export const ONE_DAY = 1000 * 60 * 60 * 24;
 
-function toDate(date) {
+function toDate(date: DateInput): Date {
   return date instanceof Date ? date : new Date(date);
 }
 
-export function format(date: any, mask: string): string {
-  date = toDate(date);
+export function format(date: DateInput, mask: string): string {
+  const value = toDate(date);
 
-  return mask.replace(TOKEN, $0 => flags[$0](date));
+  return mask.replace(TOKEN, $0 => String(flags[$0](value)));
 }
 
-export function formatDate(date): string {
+export function formatDate(date: DateInput): string {
   return format(date, DATE_FORMAT);
 }
 
@@ -70,7 +72,7 @@ export function isSameDate(one: Date, other: Date) {
   );
 }
 
-const MONTHS = {
+const MONTHS: Record<string, string[]> = {
   ru: [
     'Январь',
     'Февраль',
@@ -101,17 +103,17 @@ const MONTHS = {
   ],
 };
 
-const DAYS = {
+const DAYS: Record<string, string[]> = {
   ru: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
   en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
 };
 
 export function getMonthNames(): string[] {
-  return MONTHS[i18n.getLocale()];
+  return MONTHS[i18n.getLocale()] ?? MONTHS.ru;
 }
 
-export function getDayNames() {
-  return DAYS[i18n.getLocale()];
+export function getDayNames(): string[] {
+  return DAYS[i18n.getLocale()] ?? DAYS.ru;
 }
 
 export function getNumberOfDaysInMonth(month: number, year: number) {

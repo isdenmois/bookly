@@ -1,10 +1,10 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
+
 import { useStore } from '@nanostores/react';
 
-import { CollapsibleBookChild } from 'entities/book';
-
-import { ChildBook } from 'types/book-extended';
-import { Checkbox } from 'components';
+import { Checkbox } from '@/components';
+import { CollapsibleBookChild } from '@/entities/book';
+import type { ChildBook } from '@/types/book-extended';
 
 import { $selected, onSelect } from '../model';
 

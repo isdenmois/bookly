@@ -1,7 +1,9 @@
-import React from 'react';
 import { render } from '@testing-library/react-native';
-import { Text, TextVariant } from '../text';
-import { lightTheme } from 'styles/themes';
+
+import { lightTheme } from '@/styles/themes';
+
+import type { TextVariant } from '../text';
+import { Text } from '../text';
 
 describe('Text', () => {
   it.each<[TextVariant, number]>([
@@ -18,13 +20,15 @@ describe('Text', () => {
     const view = await render(<Text testID='text' variant={variant} />);
     const style = view.getByTestId('text').props.style.flat();
 
-    expect(style.reduce((acc, item) => ({ ...acc, ...item }), {}).fontSize).toBe(expected);
+    expect(style.reduce((acc: object, item: object) => Object.assign(acc, item), {}).fontSize).toBe(expected);
   });
 
   it('resolves semantic colours through the theme', async () => {
     const view = await render(<Text testID='text' color='textSecondary' />);
     const style = view.getByTestId('text').props.style.flat();
 
-    expect(style.reduce((acc, item) => ({ ...acc, ...item }), {}).color).toBe(lightTheme.colors.textSecondary);
+    expect(style.reduce((acc: object, item: object) => Object.assign(acc, item), {}).color).toBe(
+      lightTheme.colors.textSecondary,
+    );
   });
 });

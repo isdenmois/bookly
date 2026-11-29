@@ -1,11 +1,13 @@
-import React, { Component } from 'react';
-import { MainRoutes, MainScreenProps } from 'navigation/routes';
-import { api, t } from 'services';
-import Author from 'store/author';
-import { Screen, SearchBar, Fetcher } from 'components';
-import { AuthorItem } from './components/author-item';
+import { Component } from 'react';
 import { StyleSheet } from 'react-native-unistyles';
-import { SafeAreaTop } from 'components/safe-area-top';
+
+import { Fetcher, Screen, SearchBar } from '@/components';
+import { SafeAreaTop } from '@/components/safe-area-top';
+import type { MainRoutes, MainScreenProps } from '@/navigation/routes';
+import { api, t } from '@/services';
+import type Author from '@/store/author';
+
+import { AuthorItem } from './components/author-item';
 
 type Props = MainScreenProps<MainRoutes.AuthorSearch>;
 
@@ -48,7 +50,7 @@ export class AuthorSearchScreen extends Component<Props, State> {
 
   renderResult = (author: Author) => <AuthorItem author={author} />;
 
-  setQuery = query => this.setState({ query });
+  setQuery = (query: string) => this.setState({ query });
   search = () => {
     this.setState({ q: this.state.query });
   };

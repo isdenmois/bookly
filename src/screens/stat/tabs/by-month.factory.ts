@@ -1,5 +1,7 @@
-import { dayOfYear, daysAmount, getMonthNames, getNumberOfDaysInMonth } from 'utils/date';
-import { CURRENT_YEAR, round, IRow, StatTab, TabTransition, notTotal, openRead, StatBook, withReads } from './shared';
+import { dayOfYear, daysAmount, getMonthNames, getNumberOfDaysInMonth } from '@/utils/date';
+
+import type { IRow, StatBook, StatTab, TabTransition } from './shared';
+import { CURRENT_YEAR, notTotal, openRead, round, withReads } from './shared';
 
 export interface MonthRow extends IRow {
   key: string;
@@ -11,7 +13,7 @@ function ByMonthFactory(books: StatBook[], year?: number): MonthRow[] {
   let result: MonthRow[] = getMonthNames().map((key, id) => ({
     id,
     key,
-    d: getNumberOfDaysInMonth(id, year),
+    d: getNumberOfDaysInMonth(id, year ?? CURRENT_YEAR),
     count: 0,
     days: 0,
     rating: 0,
@@ -29,16 +31,20 @@ function ByMonthFactory(books: StatBook[], year?: number): MonthRow[] {
   books.forEach(book => {
     const month = book.month;
 
+    const row = result[month];
+
+    if (!row) return;
+
     totalCount++;
     totalRating += book.rating;
-    result[month].count++;
-    result[month].rating += book.rating;
-    result[month].items.push(book);
+    row.count++;
+    row.rating += book.rating;
+    row.items?.push(book);
     years.add(book.year);
   });
 
   let total = 0;
-  for (let y of years.values()) {
+  for (const y of years.values()) {
     total += daysAmount(y);
   }
 
@@ -67,7 +73,7 @@ function ByMonthFactory(books: StatBook[], year?: number): MonthRow[] {
     const size = hasCurrentYear && i > currentMonth && i < result.length - 1 ? years.size - 1 : years.size;
     const d = isCurrentYear && i === currentMonth ? getCurrentDay() : m.d;
 
-    m.days = m.count ? round((d / m.count) * size) : 0;
+    m.days = m.count ? round(((d ?? 0) / m.count) * size) : 0;
     m.rating = m.count ? round(m.rating / m.count) : 0;
     m.count = m.count ? round(m.count / size) : 0;
   });
@@ -85,7 +91,7 @@ function getCurrentDay() {
 
 export const transition: TabTransition = {
   enabled(row, year) {
-    return year && notTotal(row);
+    return !!year && notTotal(row);
   },
   go(row: MonthRow, year: number) {
     const date = {

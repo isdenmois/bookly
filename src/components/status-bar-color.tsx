@@ -1,4 +1,5 @@
-import React, { FC, useEffect } from 'react';
+import type { FC } from 'react';
+import { useEffect } from 'react';
 import { StatusBar } from 'react-native';
 import { UnistylesRuntime, useUnistyles } from 'react-native-unistyles';
 

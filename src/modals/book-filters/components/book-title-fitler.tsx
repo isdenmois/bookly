@@ -1,5 +1,5 @@
-import React from 'react';
-import { ListItem } from 'components';
+import { ListItem } from '@/components';
+
 import { useFormState } from '../book-filters.form';
 
 export function BookTitleFilter() {

@@ -1,13 +1,13 @@
-import React, { FC } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import type { FC } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { Text } from 'components/text';
-import { Thumbnail } from 'components';
-import { getNavigation } from 'services';
-import { MainRoutes } from 'navigation/routes';
-import Book from 'store/book';
-import { formatDate } from 'utils/date';
+import { Thumbnail } from '@/components';
+import { Text } from '@/components/text';
+import { MainRoutes } from '@/navigation/routes';
+import { getNavigation } from '@/services';
+import type Book from '@/store/book';
+import { formatDate } from '@/utils/date';
 
 interface Props {
   book: Book;
@@ -15,14 +15,21 @@ interface Props {
 }
 
 export const BookThumbnail: FC<Props> = ({ book, title }) => {
-  const text = title === 'title' ? book.title : formatDate(book.date);
+  const text = title === 'title' ? book.title : book.date ? formatDate(book.date) : '';
 
   return (
     <TouchableOpacity
       onPress={() => getNavigation().push(MainRoutes.Details, { bookId: book.id })}
-      testID={'readBook' + book.id}
+      testID={`readBook${book.id}`}
     >
-      <Thumbnail cache style={styles.thumbnail} width={80} height={120} title={book.title} url={book.thumbnail} />
+      <Thumbnail
+        cache
+        style={styles.thumbnail}
+        width={80}
+        height={120}
+        title={book.title}
+        url={book.thumbnail ?? undefined}
+      />
 
       <View style={styles.caption}>
         <Text variant='caption'>{text}</Text>

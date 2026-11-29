@@ -9,4 +9,4 @@ export default api
   .withAuth()
   .notParse()
   .query((responseId: string, type: VoteType = 'plus') => ({ responseId, type }))
-  .response(() => removeFromCache('/responses'));
+  .response<void>(() => removeFromCache('/responses'));

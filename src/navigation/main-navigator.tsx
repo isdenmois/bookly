@@ -1,47 +1,43 @@
-import { createStackNavigator, type StackNavigationOptions } from '@react-navigation/stack';
 import { useUnistyles } from 'react-native-unistyles';
-import { headerBackImage } from 'components/screen-header';
-import { BookActionsModal } from 'modals/book-actions';
-import { BookEditorModal } from 'modals/book-editor/book-editor.modal';
-import { BookFiltersModal } from 'modals/book-filters/book-filters.modal';
-import { BookSelectModal } from 'modals/book-select/book-select.modal';
-import { BookTitleEditModal } from 'modals/book-title-edit/book-title-edit.modal';
-import { ChangeStatusModal } from 'modals/change-status/change-status.modal';
-import { FantlabLoginModal } from 'modals/fantlab-login/fantlab-login.modal';
-import { ListAddModal } from 'modals/list-add.modal';
-import { ListBookSelectModal } from 'modals/list-book-select.modal';
-import { ListEditModal } from 'modals/list-edit.modal';
-import { ReviewWriteModal } from 'modals/review-write/review-write.modal';
-import { ScanIsbnModal } from 'modals/scan-isbn/scan-isbn.modal';
-import { SelectNextBook } from 'modals/select-next-book';
-import { ThumbnailSelectModal } from 'modals/thumbnail-select/thumbnail-select.modal';
-import { AuthorSearchScreen } from 'screens/authors/author-search.screen';
-import { AuthorsScreen } from 'screens/authors/authors.screen';
-import { ReadListScreen } from 'screens/book-list/read-list.screen';
-import { WishListScreen } from 'screens/book-list/wish-list.screen';
-import { BookSelectScreen } from 'screens/book-select/book-select.screen';
-import { ChallengeScreen } from 'screens/challenge/challenge.screen';
-import { DetailsScreen } from 'screens/details/details.screen';
-import { EditionsListScreen } from 'screens/editions/editions.screen';
-import { HomeScreen } from 'screens/home/home.screen';
-import { ListsScreen } from 'screens/lists/lists.screen';
-import { SearchScreen } from 'screens/search/search.screen';
-import { SettingsScreen } from 'screens/settings/settings.screen';
-import { StatScreen } from 'screens/stat/stat.screen';
-import { TopRateScreen } from 'screens/top-rate/top-rate.screen';
-import { WorkListScreen } from 'screens/work-list/work-list.screen';
-import { t } from 'services';
+
+import { createStackNavigator, type StackNavigationOptions } from '@react-navigation/stack';
+
+import { headerBackImage } from '@/components/screen-header';
+import { BookActionsModal } from '@/modals/book-actions';
+import { BookEditorModal } from '@/modals/book-editor/book-editor.modal';
+import { BookFiltersModal } from '@/modals/book-filters/book-filters.modal';
+import { BookSelectModal } from '@/modals/book-select/book-select.modal';
+import { BookTitleEditModal } from '@/modals/book-title-edit/book-title-edit.modal';
+import { ChangeStatusModal } from '@/modals/change-status/change-status.modal';
+import { FantlabLoginModal } from '@/modals/fantlab-login/fantlab-login.modal';
+import { ListAddModal } from '@/modals/list-add.modal';
+import { ListBookSelectModal } from '@/modals/list-book-select.modal';
+import { ListEditModal } from '@/modals/list-edit.modal';
+import { ReviewWriteModal } from '@/modals/review-write/review-write.modal';
+import { ScanIsbnModal } from '@/modals/scan-isbn/scan-isbn.modal';
+import { SelectNextBook } from '@/modals/select-next-book';
+import { ThumbnailSelectModal } from '@/modals/thumbnail-select/thumbnail-select.modal';
+import { AuthorSearchScreen } from '@/screens/authors/author-search.screen';
+import { AuthorsScreen } from '@/screens/authors/authors.screen';
+import { ReadListScreen } from '@/screens/book-list/read-list.screen';
+import { WishListScreen } from '@/screens/book-list/wish-list.screen';
+import { BookSelectScreen } from '@/screens/book-select/book-select.screen';
+import { ChallengeScreen } from '@/screens/challenge/challenge.screen';
+import { DetailsScreen } from '@/screens/details/details.screen';
+import { EditionsListScreen } from '@/screens/editions/editions.screen';
+import { HomeScreen } from '@/screens/home/home.screen';
+import { ListsScreen } from '@/screens/lists/lists.screen';
+import { SearchScreen } from '@/screens/search/search.screen';
+import { SettingsScreen } from '@/screens/settings/settings.screen';
+import { StatScreen } from '@/screens/stat/stat.screen';
+import { TopRateScreen } from '@/screens/top-rate/top-rate.screen';
+import { WorkListScreen } from '@/screens/work-list/work-list.screen';
+import { t } from '@/services';
+
 import { stackAnimation } from './animation';
-import { MainRoutes, ModalRoutes } from './routes';
+import { type AppParamList, MainRoutes, ModalRoutes } from './routes';
 
-export const mainScreens = {
-  screens: {
-    Home: '/',
-    Profile: 'user',
-  },
-};
-
-const Stack = createStackNavigator();
+const Stack = createStackNavigator<AppParamList>();
 
 export function MainNavigator() {
   const { theme } = useUnistyles();

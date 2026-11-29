@@ -1,13 +1,31 @@
-import { LIVELIB_APIKEY } from 'services/config';
 import _ from 'lodash';
+
+import { LIVELIB_APIKEY } from '@/services/config';
+
 import { api } from '../base/api';
 
 type Params = { q: string; page?: number };
 
 const fields = 'id,name,author_name,author_id,pic_200';
 
-function response(r) {
-  const items = _.map(r.data, b => ({
+export interface LiveLibSearchBook {
+  id: string;
+  title: string;
+  author: string;
+  authors: { id: string; name: string }[];
+  thumbnail: string;
+  search: string;
+  type: string;
+}
+
+export interface LiveLibSearchResult {
+  items: LiveLibSearchBook[];
+  total: number;
+}
+
+// The response is unvalidated remote JSON, hence `any` at the mapping boundary.
+function response(r: any): LiveLibSearchResult {
+  const items = _.map(r.data, (b: any) => ({
     id: `l_${b.id}`,
     title: b.name,
     author: b.author_name,
@@ -22,5 +40,5 @@ function response(r) {
 
 export default api
   .get<Params>('/search/books')
-  .query(({ q, page }) => ({ q, andyll: LIVELIB_APIKEY, start: page, count: 24, fields }))
-  .response(response);
+  .query(({ q, page }: Params) => ({ q, andyll: LIVELIB_APIKEY, start: page, count: 24, fields }))
+  .response<LiveLibSearchResult>(response);

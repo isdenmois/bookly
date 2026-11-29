@@ -1,10 +1,12 @@
-import React, { FC, useState } from 'react';
+import type { FC } from 'react';
+import { useState } from 'react';
 import { TextInput } from 'react-native';
-import { Dialog, Button, TouchIcon } from 'components';
-import { t, database } from 'services';
-import { confirm } from 'screens/details/tabs/details-tab/book-details-lines';
-import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Button, Dialog, TouchIcon } from '@/components';
+import type { ModalRoutes, ModalScreenProps } from '@/navigation/routes';
+import { confirm } from '@/screens/details/tabs/details-tab/book-details-lines';
+import { database, t } from '@/services';
 
 type Props = ModalScreenProps<ModalRoutes.ListEdit>;
 
@@ -21,7 +23,7 @@ export const ListEditModal: FC<Props> = ({ navigation, route }) => {
       navigation.goBack();
     });
   const enabled = name && name !== list.name;
-  const onPress = enabled ? update : null;
+  const onPress = enabled ? update : undefined;
   const deleteIcon = <TouchIcon name='trash' size={22} color='textPrimary' onPress={remove} paddingLeft={10} />;
 
   return (

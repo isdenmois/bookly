@@ -1,4 +1,3 @@
-import React from 'react';
 import { useFormState } from '../book-filters.form';
 import { EditableListItem } from './editable-list-item';
 

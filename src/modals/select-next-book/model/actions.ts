@@ -1,10 +1,11 @@
-import { Q } from '@nozbe/watermelondb';
-import { onStop } from 'nanostores';
 import { Alert, ToastAndroid } from 'react-native';
 
-import { api, database } from 'services';
-import { createBook } from 'store/book';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
+import { Q } from '@nozbe/watermelondb';
+import { onStop } from 'nanostores';
+
+import { api, database } from '@/services';
+import { createBook } from '@/store/book';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
 
 import { $bookAddingInProgress, $selected, $selectedIds, $selectedLists } from './model';
 
@@ -44,7 +45,7 @@ export const addSelectedBooks = async (onSuccess: () => void) => {
     ToastAndroid.show('Successfully added new books', ToastAndroid.SHORT);
     onSuccess();
   } catch (e) {
-    Alert.alert('Error', e?.message || e?.toString());
+    Alert.alert('Error', e instanceof Error ? e.message : String(e));
   }
   $bookAddingInProgress.set(false);
 };

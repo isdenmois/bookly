@@ -1,11 +1,14 @@
-import React, { FC, useCallback, useState } from 'react';
-import { Svg, Circle, Text } from 'react-native-svg';
-import { View } from 'react-native';
-import { useStore } from '@nanostores/react';
+import type { FC } from 'react';
+import { useState } from 'react';
+import { type LayoutChangeEvent, View } from 'react-native';
+import { Circle, Svg, Text } from 'react-native-svg';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { $readBooksCountByChallenge } from 'entities/book';
-import { $challengeCount } from 'entities/settings';
+import { useStore } from '@nanostores/react';
+
+import { $readBooksCountByChallenge } from '@/entities/book';
+import { $challengeCount } from '@/entities/settings';
+import { useEvent } from '@/utils/use-event';
 
 const STROKE_WIDTH = 10;
 let priorSize = 139;
@@ -22,17 +25,14 @@ export const ReadingProgress: FC = () => {
   const circumference = 2 * Math.PI * radius;
 
   const offset = (1 - readCount / challengeCount) * circumference;
-  const onLayout = useCallback(
-    e => {
-      const width = e.nativeEvent.layout.width;
+  const onLayout = useEvent((e: LayoutChangeEvent) => {
+    const width = e.nativeEvent.layout.width;
 
-      if (width > 0 && size !== width) {
-        priorSize = width;
-        setSize(priorSize);
-      }
-    },
-    [size],
-  );
+    if (width > 0 && size !== width) {
+      priorSize = width;
+      setSize(priorSize);
+    }
+  });
 
   return (
     <View onLayout={onLayout}>

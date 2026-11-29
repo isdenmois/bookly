@@ -1,14 +1,14 @@
-import React from 'react';
-import { Insets, TouchableOpacity } from 'react-native';
-import { FontAwesome5IconProps } from 'react-native-vector-icons/FontAwesome5';
-import { Icon } from './icon';
+import type { Insets } from 'react-native';
+import { TouchableOpacity } from 'react-native';
 
-type Props = FontAwesome5IconProps & {
+import { Icon, type IconProps } from './icon';
+
+type Props = IconProps & {
   padding?: number;
   paddingHorizontal?: number;
   paddingVertical?: number;
   paddingLeft?: number;
-  onPress: () => void;
+  onPress?: () => void;
 };
 
 const hitSlop: Insets = { top: 5, right: 20, bottom: 5, left: 20 };

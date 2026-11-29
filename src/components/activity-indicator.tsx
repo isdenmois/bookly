@@ -1,7 +1,8 @@
-import React from 'react';
-import { ActivityIndicator as Indicator, ActivityIndicatorProps } from 'react-native';
+import type { ActivityIndicatorProps } from 'react-native';
+import { ActivityIndicator as Indicator } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import type { ColorToken } from 'styles';
+
+import type { ColorToken } from '@/styles';
 
 type Props = Omit<ActivityIndicatorProps, 'color'> & { color?: ColorToken | (string & {}) };
 

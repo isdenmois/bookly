@@ -1,17 +1,21 @@
 import React from 'react';
-import { Q } from '@nozbe/watermelondb';
-import withObservables from '@nozbe/with-observables';
-import { sortBy, prop } from 'rambdax';
 import { FlatList, Text, View } from 'react-native';
-import { database } from 'store';
-import Book from 'store/book';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import { Icon, ListItem, Thumbnail } from 'components';
 import { StyleSheet } from 'react-native-unistyles';
+
+import type { Query } from '@nozbe/watermelondb';
+import { Q } from '@nozbe/watermelondb';
+import type { Clause } from '@nozbe/watermelondb/QueryDescription';
+import withObservables from '@nozbe/with-observables';
+import { prop, sortBy } from 'rambdax';
+
+import { Icon, ListItem, Thumbnail } from '@/components';
+import { database } from '@/store';
+import type Book from '@/store/book';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
 
 interface Props {
   search: string;
-  selected: string | Set<string>;
+  selected?: string | Set<string>;
   books?: Book[];
   onSelect: (book: Book | string) => void;
   onUnselect?: (book: string) => void;
@@ -19,13 +23,14 @@ interface Props {
 
 const ITEM_HEIGHT = 75;
 
-const withBooks: Function = withObservables(['search'], ({ search }: Props) => ({
-  books: database.collections.get('books').query(...bookListQuery(search)),
+type OwnProps = Omit<Props, 'books'>;
+
+const withBooks = withObservables<OwnProps, { books: Query<Book> }>(['search'], ({ search }) => ({
+  books: database.collections.get<Book>('books').query(...bookListQuery(search)),
 }));
 
-@withBooks
-export class BookList extends React.Component<Props> {
-  color: string;
+class BookListComponent extends React.Component<Props> {
+  color!: string;
 
   sortBooks = sortBy(prop('title'));
 
@@ -50,13 +55,13 @@ export class BookList extends React.Component<Props> {
     );
   }
 
-  private getItemLayout(data, index) {
+  private getItemLayout(data: unknown, index: number) {
     return { length: ITEM_HEIGHT, offset: ITEM_HEIGHT * index, index };
   }
 
-  renderBookItem = ({ item: book, index }) => {
-    const selected: any = this.props.selected;
-    const lastIndex = this.props.books.length;
+  renderBookItem = ({ item: book, index }: { item: Book; index: number }) => {
+    const selected = this.props.selected;
+    const lastIndex = (this.props.books || []).length;
     let isSelected: boolean;
 
     if (typeof selected === 'object') {
@@ -95,8 +100,17 @@ export class BookList extends React.Component<Props> {
     );
   };
 
-  thumbnail(book) {
-    return <Thumbnail style={styles.thumbnail} width={60} height={60} title={book.title} url={book.thumbnail} cache />;
+  thumbnail(book: Book) {
+    return (
+      <Thumbnail
+        style={styles.thumbnail}
+        width={60}
+        height={60}
+        title={book.title}
+        url={book.thumbnail ?? undefined}
+        cache
+      />
+    );
   }
 }
 
@@ -133,17 +147,19 @@ const styles = StyleSheet.create(theme => ({
   },
 }));
 
-function bookListQuery(search) {
-  const queries = [booksSearchFilter(search), Q.where('status', BOOK_STATUSES.WISH)].filter(i => i);
+function bookListQuery(search: string): Clause[] {
+  const status = Q.where('status', BOOK_STATUSES.WISH);
+  const searchClause = booksSearchFilter(search);
 
-  return queries.length > 1 ? [Q.and(...queries)] : queries;
+  return searchClause ? [searchClause, status] : [status];
 }
 
-function booksSearchFilter(search) {
-  const queries = [
-    search && Q.where('search', Q.like(`%${search}%`)),
-    search && Q.where('author', Q.like(`%${search}%`)),
-  ].filter(i => i);
+function booksSearchFilter(search: string): Clause | null {
+  if (!search) {
+    return null;
+  }
 
-  return queries.length ? Q.or(...queries) : null;
+  return Q.or(Q.where('search', Q.like(`%${search}%`)), Q.where('author', Q.like(`%${search}%`)));
 }
+
+export const BookList = withBooks(BookListComponent);

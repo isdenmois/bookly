@@ -1,13 +1,17 @@
 import { computed } from 'nanostores';
 
-import { $lastReadDate, $readBooksCountByChallenge } from 'entities/book';
-import { $challengeCount } from 'entities/settings';
+import { $lastReadDate, $readBooksCountByChallenge } from '@/entities/book';
+import { $challengeCount } from '@/entities/settings';
+import { t } from '@/services/i18n';
+import { dayOfYear, daysAmount, getCurrentYear, getStartOfYear } from '@/utils/date';
 
-import { t } from 'services/i18n';
-import { dayOfYear, daysAmount, getCurrentYear, getStartOfYear } from 'utils/date';
+import { dateFromDayOfYear, formatDate } from '../lib';
+import { getSpeed, roundSpeed } from './speed';
 
-import { formatDate } from '../lib';
-import { getSpeed } from './speed';
+export interface NegativeProgressSchedule {
+  day: number;
+  speed: number;
+}
 
 export const $negativeProgressDate = computed(
   [$readBooksCountByChallenge, $challengeCount, $lastReadDate],
@@ -18,64 +22,75 @@ export const $negativeProgressMessage = computed(
   getNegativeProgress,
 );
 
-export function getNegativeProgressDate(readCount: number, totalBooks: number, lastRead: Date): string {
+export function getNegativeProgressSchedule(
+  readCount: number,
+  totalBooks: number,
+  lastRead: Date,
+): NegativeProgressSchedule | null {
+  const today = dayOfYear();
+  const amount = daysAmount();
+  const needToRead = Math.floor((today / amount) * totalBooks);
+
+  if (readCount >= needToRead) {
+    return null;
+  }
+
+  const toRead = totalBooks - readCount;
+  let speed = getSpeed(amount - today, toRead);
+  let day = dayOfYear(lastRead) + speed;
+
+  if (today > day) {
+    day += speed;
+    speed = getSpeed(amount - day, toRead);
+
+    // Once the pace clamps to a day per book, the remaining days can be added at once.
+    while (today > day) {
+      if (speed === 1) {
+        day += Math.ceil(today - day);
+        break;
+      }
+
+      day += speed;
+      speed = getSpeed(amount - day, toRead);
+    }
+  }
+
+  return { day, speed };
+}
+
+export function getNegativeProgressDate(
+  readCount: number,
+  totalBooks: number,
+  lastRead: Date | null | undefined,
+): string | null {
   if (readCount === 0 || !lastRead) {
     return null;
   }
 
-  const today = dayOfYear();
-  const amount = daysAmount();
-  const needToRead = Math.floor((today / amount) * totalBooks);
+  const schedule = getNegativeProgressSchedule(readCount, totalBooks, lastRead);
 
-  if (readCount >= needToRead) return null;
-
-  const remainDays = amount - today;
-  const toRead = totalBooks - readCount;
-  let speed = getSpeed(remainDays, toRead);
-
-  let last = dayOfYear(lastRead) + speed;
-
-  while (today > last) {
-    last += speed;
-    speed = getSpeed(amount - last, toRead);
-  }
-
-  lastRead = new Date(lastRead);
-  lastRead.setMonth(0, last);
-
-  return formatDate(lastRead);
+  return schedule ? formatDate(dateFromDayOfYear(schedule.day)) : null;
 }
 
-export function getNegativeProgress(readCount: number, totalBooks: number, lastRead: Date): string {
+export function getNegativeProgress(
+  readCount: number,
+  totalBooks: number,
+  lastRead: Date | null | undefined,
+): string | null {
   if (!lastRead) {
     return null;
   }
 
-  const today = dayOfYear();
-  const amount = daysAmount();
-  const needToRead = Math.floor((today / amount) * totalBooks);
+  const start = lastRead.getFullYear() !== getCurrentYear() ? getStartOfYear() : lastRead;
+  const schedule = getNegativeProgressSchedule(readCount, totalBooks, start);
 
-  if (lastRead.getFullYear() !== getCurrentYear()) {
-    lastRead = getStartOfYear();
+  if (!schedule) {
+    return null;
   }
 
-  if (readCount >= needToRead) return null;
-
-  const remainDays = amount - today;
-  const toRead = totalBooks - readCount;
-  let speed = getSpeed(remainDays, toRead);
-
-  let last = dayOfYear(lastRead) + speed;
-
-  while (today > last) {
-    last += speed;
-    speed = getSpeed(amount - last, toRead);
-  }
-
-  lastRead = new Date(lastRead);
-  lastRead.setMonth(0, last);
-
-  const rate = Math.round(speed * 10) / 10;
-
-  return t('home.challenge.progress-rate', { date: formatDate(lastRead), rate, postProcess: 'rp' });
+  return t('home.challenge.progress-rate', {
+    date: formatDate(dateFromDayOfYear(schedule.day)),
+    rate: roundSpeed(schedule.speed),
+    postProcess: 'rp',
+  });
 }

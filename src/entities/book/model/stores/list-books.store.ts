@@ -1,5 +1,6 @@
-import { createLimitedList, createLimitedListTemplate } from 'shared/lib';
-import Book from 'store/book';
+import { createLimitedList, createLimitedListTemplate } from '@/shared/lib';
+import type Book from '@/store/book';
+
 import {
   allReadBooksLimitedQuery,
   allReadBooksTotalCountQuery,

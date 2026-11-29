@@ -1,7 +1,8 @@
 import _ from 'lodash';
-import { getCurrentYear } from 'utils/date';
-import { getNavigation } from 'services';
-import { MainRoutes } from 'navigation/routes';
+
+import { MainRoutes } from '@/navigation/routes';
+import { getNavigation } from '@/services';
+import { getCurrentYear } from '@/utils/date';
 
 export const TABS = {
   MONTH: 'MONTH',
@@ -21,7 +22,7 @@ export interface StatTab {
 
 export interface TabTransition {
   enabled(row: IRow, year: number): boolean;
-  go(row: IRow, year: number);
+  go(row: IRow, year: number): void;
 }
 
 export interface StatBook {
@@ -39,7 +40,7 @@ export interface StatBook {
 }
 
 export interface BookItems {
-  items: StatBook[];
+  books: StatBook[];
   minYear: number;
 }
 
@@ -53,11 +54,11 @@ export interface IRow {
 
 export const CURRENT_YEAR = getCurrentYear();
 
-export function byYear(year) {
+export function byYear(year: number) {
   const start = new Date(year, 0, 1, 0, 0, 0);
   const end = new Date(year, 11, 31, 23, 59, 59);
 
-  return book => book.date >= start && book.date <= end;
+  return (book: StatBook) => book.date >= start && book.date <= end;
 }
 
 export function round(n: number) {
@@ -66,16 +67,16 @@ export function round(n: number) {
 
 export function dayOfYear() {
   const start = new Date(CURRENT_YEAR, 0, 0).getTime();
-  const diff = new Date().getTime() - start;
+  const diff = Date.now() - start;
   const oneDay = 1000 * 60 * 60 * 24;
 
   return Math.floor(diff / oneDay);
 }
 
-export function mapBooks(items: any[]) {
+export function mapBooks(items: any[]): BookItems {
   let minYear = CURRENT_YEAR;
   const reads = _.flatMap(items, item =>
-    item.reads.map(read => ({ ..._.pick(item, ['date', 'id', 'author']), ...read, isRead: true })),
+    item.reads.map((read: any) => ({ ..._.pick(item, ['date', 'id', 'author']), ...read, isRead: true })),
   );
 
   const books = items.concat(reads).map(b => {
@@ -105,11 +106,11 @@ export function mapBooks(items: any[]) {
   return { books, minYear };
 }
 
-export function notTotal(row) {
+export function notTotal(row: IRow) {
   return row.id !== 'total';
 }
 
-export function openRead(filters: any, year: number | false) {
+export function openRead(filters: Record<string, any>, year: number | false) {
   if (year) {
     filters.year = year;
   } else if (year !== false) {
@@ -122,7 +123,7 @@ export function openRead(filters: any, year: number | false) {
 export type Sort = { field: string; asc: boolean };
 
 export function withReads(row: IRow, filters: Record<string, any>) {
-  const reads = row.items.filter(book => book.isRead).map(book => book.id);
+  const reads = (row.items || []).filter(book => book.isRead).map(book => book.id);
 
   if (reads.length) {
     filters.reads = reads;

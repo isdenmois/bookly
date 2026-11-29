@@ -1,15 +1,16 @@
-import React, { FC, useMemo } from 'react';
+import type { FC } from 'react';
+import { useMemo } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
 import { useStore } from '@nanostores/react';
 
-import { Tile } from 'shared/ui';
-import { $maxReadCount, $readByCount } from 'entities/book';
-
-import { Text } from 'components/text';
-import { MainRoutes } from 'navigation/routes';
-import { getNavigation, t } from 'services';
-import { i18n } from 'services/i18n';
+import { Text } from '@/components/text';
+import { $maxReadCount, $readByCount } from '@/entities/book';
+import { MainRoutes } from '@/navigation/routes';
+import { getNavigation, t } from '@/services';
+import { i18n } from '@/services/i18n';
+import { Tile } from '@/shared/ui';
 
 interface Month {
   id: number;
@@ -71,13 +72,13 @@ function renderMonth(month: Month, max: number) {
   );
 }
 
-const MONTHS = {
+const MONTHS: Record<string, string[]> = {
   ru: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 };
 
 function getMonthNames(): string[] {
-  return MONTHS[i18n.getLocale()];
+  return MONTHS[i18n.getLocale()] ?? MONTHS.ru;
 }
 
 const styles = StyleSheet.create(theme => ({

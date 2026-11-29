@@ -1,12 +1,14 @@
-import React from 'react';
 import { Text } from 'react-native';
-import { create, act } from 'react-test-renderer';
+import { act, create } from 'react-test-renderer';
+
+import { lightTheme } from '@/styles/themes';
+
 import { SpoilerText } from '../spoiler-tag';
-import { lightTheme } from 'styles/themes';
 
 it('SpoilerText hides and shows its contents', async () => {
-  let tree: ReturnType<typeof create>;
+  let tree!: ReturnType<typeof create>;
   await act(async () => {
+    // biome-ignore lint/correctness/noReactNativeRawText: SpoilerText renders its children inside a Text
     tree = create(<SpoilerText>test</SpoilerText>);
   });
 

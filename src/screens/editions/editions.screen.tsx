@@ -1,18 +1,19 @@
 import React from 'react';
 import { View } from 'react-native';
-import { api } from 'services';
-import { Fetcher, Screen } from 'components';
-import { withScroll } from 'utils/scroll-to-top';
-import { Edition } from 'services/api/fantlab/editions';
-import { EditionsSort } from './components/editions-sort';
-import { EditionCard } from './components/edition-card';
-import { MainRoutes, MainScreenProps } from 'navigation/routes';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Fetcher, Screen } from '@/components';
+import type { MainRoutes, MainScreenProps } from '@/navigation/routes';
+import { api } from '@/services';
+import type { Edition } from '@/services/api/fantlab/editions';
+import { withScroll } from '@/utils/scroll-to-top';
+
+import { EditionCard } from './components/edition-card';
+import { EditionsSort } from './components/editions-sort';
 
 type Props = MainScreenProps<MainRoutes.Editions>;
 
-@withScroll
-export class EditionsListScreen extends React.Component<Props> {
+class EditionsListScreenClass extends React.Component<Props> {
   state = { sort: '-year' };
   e = this.props.route.params.editionIds.join(',');
 
@@ -39,7 +40,7 @@ export class EditionsListScreen extends React.Component<Props> {
     );
   }
 
-  setSort = sort => this.setState({ sort });
+  setSort = (sort: string) => this.setState({ sort });
 
   renderEditionsList = (edition: Edition) => {
     return (
@@ -48,10 +49,12 @@ export class EditionsListScreen extends React.Component<Props> {
   };
 }
 
+export const EditionsListScreen = withScroll(EditionsListScreenClass);
+
 const groupBy = {
   field: 'lang_code',
   title: 'lang',
-  sort: [e => (e.id === 'ru' ? 0 : 1), 'title'],
+  sort: [(e: { id: string | number }) => (e.id === 'ru' ? 0 : 1), 'title'],
 };
 
 const styles = StyleSheet.create({

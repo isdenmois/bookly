@@ -1,22 +1,23 @@
 import React from 'react';
-import { View, Text, TextInput } from 'react-native';
-import { api, settings } from 'services';
-import { FantlabLoginRequest } from 'services/api/fantlab/login';
-import { Button, Dialog, ListItem } from 'components';
-import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
+import { Text, TextInput, type TextInputInstance, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Button, Dialog, ListItem } from '@/components';
+import type { ModalRoutes, ModalScreenProps } from '@/navigation/routes';
+import { api, settings } from '@/services';
+import type { FantlabLoginRequest } from '@/services/api/fantlab/login';
 
 type Props = ModalScreenProps<ModalRoutes.FantlabLogin>;
 
 export class FantlabLoginModal extends React.Component<Props> {
-  state = {
+  state: { isLoading: boolean; login: string | null; password: string; error: string | null } = {
     isLoading: false,
     login: settings.userId,
     password: '',
     error: null,
   };
 
-  passwordRef: TextInput;
+  passwordRef: TextInputInstance | null = null;
 
   get isDisabled() {
     return !this.state.login || !this.state.password || this.state.isLoading;
@@ -35,7 +36,7 @@ export class FantlabLoginModal extends React.Component<Props> {
             style={styles.input}
             placeholder='Логин'
             returnKeyType='next'
-            value={this.state.login}
+            value={this.state.login ?? ''}
             onChangeText={this.setLogin}
             onSubmitEditing={this.focusPassword}
           />
@@ -63,11 +64,13 @@ export class FantlabLoginModal extends React.Component<Props> {
     );
   }
 
-  setLogin = login => this.setState({ login });
-  setPassword = password => this.setState({ password });
-  setPasswordRef = ref => (this.passwordRef = ref);
+  setLogin = (login: string) => this.setState({ login });
+  setPassword = (password: string) => this.setState({ password });
+  setPasswordRef = (ref: TextInputInstance | null) => {
+    this.passwordRef = ref;
+  };
 
-  focusPassword = () => this.passwordRef.focus();
+  focusPassword = () => this.passwordRef?.focus();
 
   login = async () => {
     if (this.isDisabled) {
@@ -80,7 +83,7 @@ export class FantlabLoginModal extends React.Component<Props> {
     let error = null;
 
     try {
-      result = await api.login(this.state.login, this.state.password);
+      result = await api.login(this.state.login ?? '', this.state.password);
     } catch (e) {
       error = e;
     }
@@ -89,7 +92,7 @@ export class FantlabLoginModal extends React.Component<Props> {
       return this.setState({ isLoading: false, error: error || result.error_msg || 'Не удалось залогиниться' });
     }
 
-    settings.set('fantlabAuth', result['X-Session'] as any);
+    settings.set('fantlabAuth', result['X-Session'] ?? '');
     this.props.navigation.goBack();
     this.props.route.params.onSuccess();
   };

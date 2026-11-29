@@ -2,6 +2,12 @@
   "editor.formatOnSave": true,
   "editor.formatOnPaste": true,
   "typescript.tsdk": "node_modules\\typescript\\lib",
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "i18n-ally.localesPaths": ["src/services/i18n"]
+  "editor.defaultFormatter": "biomejs.biome",
+  "i18n-ally.localesPaths": [
+    "src/services/i18n"
+  ],
+  "editor.codeActionsOnSave": {
+    "source.organizeImports.biome": "explicit",
+    "source.fixAll.biome": "explicit"
+  }
 }

@@ -1,7 +1,8 @@
-import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
+
+import { lightTheme } from '@/styles/themes';
+
 import { Button } from '../button';
-import { lightTheme } from 'styles/themes';
 
 describe('Button', () => {
   it('renders its label and calls onPress', async () => {

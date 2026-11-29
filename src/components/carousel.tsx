@@ -1,6 +1,10 @@
-import React, { useState, useMemo, useCallback } from 'react';
+// biome-ignore-all lint/suspicious/noArrayIndexKey: carousel slides are positional children with no stable ids
+import type React from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { useEvent } from '@/utils/use-event';
 
 const BUBLE_SIZE = 5;
 
@@ -13,17 +17,14 @@ interface Props {
 export function Carousel({ children, width, onIndexChange }: Props) {
   const [currentSlide, setSlide] = useState(0);
   const style = useMemo(() => ({ width, overflow: 'hidden' as const }), [width]);
-  const onScroll = useCallback(
-    (e: any) => {
-      const index = Math.round(e.nativeEvent.contentOffset.x / width);
+  const onScroll = useEvent((e: any) => {
+    const index = Math.round(e.nativeEvent.contentOffset.x / (width || 1));
 
-      if (index !== currentSlide) {
-        setSlide(index);
-        onIndexChange?.(index);
-      }
-    },
-    [currentSlide, width, children.length],
-  );
+    if (index !== currentSlide) {
+      setSlide(index);
+      onIndexChange?.(index);
+    }
+  });
 
   if (children?.length < 2) {
     return children;
@@ -40,7 +41,7 @@ export function Carousel({ children, width, onIndexChange }: Props) {
         pagingEnabled
         horizontal
       >
-        {children.map((c, i) => (
+        {children.map((c: React.ReactNode, i: number) => (
           <View key={i} style={style}>
             {c}
           </View>
@@ -48,7 +49,7 @@ export function Carousel({ children, width, onIndexChange }: Props) {
       </ScrollView>
 
       <View style={styles.bubbles}>
-        {children.map((c, i) => (
+        {children.map((_c: React.ReactNode, i: number) => (
           <View key={i} style={i === currentSlide ? styles.filled : styles.empty} />
         ))}
       </View>

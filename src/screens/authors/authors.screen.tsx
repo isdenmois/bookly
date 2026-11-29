@@ -1,17 +1,23 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import { FlatList } from 'react-native';
-import { Q } from '@nozbe/watermelondb';
-import withObservables from '@nozbe/with-observables';
-import { MainRoutes, MainScreenProps } from 'navigation/routes';
-import { t, database } from 'services';
-import Author from 'store/author';
-import { Screen, SearchBar } from 'components';
-import { EmptyResult } from 'components/fetcher';
-import { AuthorItem } from './components/author-item';
 import { StyleSheet } from 'react-native-unistyles';
-import { SafeAreaTop } from 'components/safe-area-top';
 
-type Props = MainScreenProps<MainRoutes.Authors> & {
+import { Q, type Query } from '@nozbe/watermelondb';
+import withObservables from '@nozbe/with-observables';
+
+import { Screen, SearchBar } from '@/components';
+import { EmptyResult } from '@/components/fetcher';
+import { SafeAreaTop } from '@/components/safe-area-top';
+import type { MainScreenProps } from '@/navigation/routes';
+import { MainRoutes } from '@/navigation/routes';
+import { database, t } from '@/services';
+import type Author from '@/store/author';
+
+import { AuthorItem } from './components/author-item';
+
+type OwnProps = MainScreenProps<MainRoutes.Authors>;
+
+type Props = OwnProps & {
   authors: Author[];
 };
 
@@ -19,12 +25,11 @@ interface State {
   query: string;
 }
 
-const withAuthors: Function = withObservables(null, () => ({
-  authors: database.collections.get('authors').query(Q.where('fav', true)),
+const withAuthors = withObservables<OwnProps, { authors: Query<Author> }>([], () => ({
+  authors: database.collections.get<Author>('authors').query(Q.where('fav', true)),
 }));
 
-@withAuthors
-export class AuthorsScreen extends Component<Props, State> {
+class AuthorsScreenClass extends Component<Props, State> {
   state: State = { query: '' };
 
   render() {
@@ -58,13 +63,15 @@ export class AuthorsScreen extends Component<Props, State> {
   key(item: Author) {
     return item.id;
   }
-  setQuery = query => this.setState({ query });
+  setQuery = (query: string) => this.setState({ query });
   search = () => {
     this.props.navigation.push(MainRoutes.AuthorSearch, { query: this.state.query });
     this.setState({ query: '' });
   };
   goBack = () => this.props.navigation.goBack();
 }
+
+export const AuthorsScreen = withAuthors(AuthorsScreenClass);
 
 function Empty() {
   return <EmptyResult text='authors.no-added' />;

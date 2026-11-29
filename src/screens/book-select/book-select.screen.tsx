@@ -1,16 +1,20 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import { View } from 'react-native';
-import { Where } from '@nozbe/watermelondb/QueryDescription';
-import { Screen } from 'components';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import { BookSort, BookFilters } from 'types/book-filters';
-import { createQueryState } from 'screens/book-list/book-list.service';
-import { BookListFilters } from 'screens/book-list/components/book-list-filters';
-import { MainRoutes, MainScreenProps, ModalRoutes } from 'navigation/routes';
-import { openModal } from 'services';
-import { headerRightButton } from 'components/screen-header';
-import { BookSelector } from './book-selector';
 import { StyleSheet } from 'react-native-unistyles';
+
+import type { Where } from '@nozbe/watermelondb/QueryDescription';
+
+import { Screen } from '@/components';
+import { headerRightButton } from '@/components/screen-header';
+import type { MainRoutes, MainScreenProps } from '@/navigation/routes';
+import { ModalRoutes } from '@/navigation/routes';
+import { createQueryState } from '@/screens/book-list/book-list.service';
+import { BookListFilters } from '@/screens/book-list/components/book-list-filters';
+import { openModal } from '@/services';
+import type { BookFilters, BookSort } from '@/types/book-filters';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
+
+import { BookSelector } from './book-selector';
 
 type Props = MainScreenProps<MainRoutes.BookSelect>;
 
@@ -47,7 +51,7 @@ export class BookSelectScreen extends Component<Props> {
     );
   }
 
-  setFilters = filters => this.setState(createQueryState(filters, this.state.sort));
+  setFilters = (filters: Partial<BookFilters>) => this.setState(createQueryState(filters, this.state.sort));
 
   openFilters = () =>
     openModal(ModalRoutes.BookFilters, {

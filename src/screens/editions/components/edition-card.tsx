@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Linking } from 'react-native';
-import { Thumbnail } from 'components';
-import { t } from 'services';
-import { thousandsSeparator } from 'utils/number-format';
-import { Edition } from 'services/api/fantlab/editions';
+import { Linking, Text, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Thumbnail } from '@/components';
+import { t } from '@/services';
+import type { Edition } from '@/services/api/fantlab/editions';
+import { thousandsSeparator } from '@/utils/number-format';
 
 interface Props {
   edition: Edition;
@@ -44,7 +45,7 @@ export class EditionCard extends React.PureComponent<Props> {
       <View style={styles.card}>
         <View style={styles.thumbnail}>
           <TouchableOpacity activeOpacity={0.5} onPress={this.openEditionPage}>
-            <Thumbnail width={76} height={117} url={edition.thumbnail} />
+            <Thumbnail width={76} height={117} url={edition.thumbnail ?? undefined} />
           </TouchableOpacity>
           <View style={styles.yearBlock}>
             <Text style={styles.yearText}>{edition.year}</Text>

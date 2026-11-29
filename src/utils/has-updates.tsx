@@ -2,14 +2,21 @@ import _ from 'lodash';
 
 const valuesKey = Symbol('key');
 
-export function hasUpdates(cmp: any, newProps, newState, paths: Array<string>) {
+export function hasUpdates(
+  cmp: { props: unknown; state?: unknown; [valuesKey]?: Record<string, unknown> },
+  newProps: object,
+  newState: object,
+  paths: Array<string>,
+) {
   if (cmp.props === newProps) return true;
-  const props = (cmp[valuesKey] = cmp[valuesKey] || {});
+
+  cmp[valuesKey] = cmp[valuesKey] || {};
+  const props = cmp[valuesKey];
   let updates = false;
   let i: number;
-  let length = paths.length;
+  const length = paths.length;
   let path: string;
-  let value: any;
+  let value: unknown;
 
   for (i = length; i-- !== 0; ) {
     path = paths[i];
@@ -22,10 +29,10 @@ export function hasUpdates(cmp: any, newProps, newState, paths: Array<string>) {
     props[path] = value;
   }
 
-  return updates || (cmp.state && hasStateUpdates(cmp.state, newState));
+  return updates || (!!cmp.state && hasStateUpdates(cmp.state, newState));
 }
 
-export function hasStateUpdates(state: any, newState) {
+export function hasStateUpdates(state: object, newState: object) {
   if (state === newState) return true;
 
   const keys = Object.keys(state);
@@ -37,7 +44,7 @@ export function hasStateUpdates(state: any, newState) {
   for (i = length; i-- !== 0; ) {
     key = keys[i];
 
-    if (state[key] !== newState[key]) {
+    if ((state as Record<string, unknown>)[key] !== (newState as Record<string, unknown>)[key]) {
       return false;
     }
   }

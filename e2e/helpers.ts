@@ -55,13 +55,21 @@ export async function searchSource(source: Source): Promise<void> {
  * the field is non-empty).
  */
 export async function searchFor(query: string): Promise<void> {
-  const { text } = await element(by.id('searchBar')).getAttributes();
+  // The suite runs on Android only, so narrow away the iOS/collection variants.
+  const { text } = (await element(by.id('searchBar')).getAttributes()) as Detox.AndroidElementAttributes;
 
   if (text) {
     await element(by.id('searchClear')).tap();
   }
 
   await element(by.id('searchBar')).typeText(`${query}\n`);
+}
+
+interface SyncPayload {
+  books?: {
+    created?: ServerBook[];
+    updated?: ServerBook[];
+  };
 }
 
 async function fetchServerBooks(): Promise<ServerBook[]> {
@@ -72,7 +80,7 @@ async function fetchServerBooks(): Promise<ServerBook[]> {
     throw new Error(`Sync server responded ${response.status}: ${await response.text()}`);
   }
 
-  const data = await response.json();
+  const data = (await response.json()) as SyncPayload;
 
   return [...(data.books?.created ?? []), ...(data.books?.updated ?? [])];
 }

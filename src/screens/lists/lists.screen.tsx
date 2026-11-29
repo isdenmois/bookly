@@ -1,20 +1,22 @@
-import React from 'react';
-import { View, FlatList } from 'react-native';
-import { openModal, t } from 'services';
-import { database } from 'store';
-import { Button, Icon, ListItem, Screen } from 'components';
-import { useObservable } from 'utils/use-observable';
-import { Observable } from 'rxjs/internal/Observable';
-import List from 'store/list';
-import { MainRoutes, ModalRoutes } from 'navigation/routes';
-import { StyleSheet } from 'react-native-unistyles';
+import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native-unistyles';
+
+import type { Observable } from 'rxjs/internal/Observable';
+
+import { Button, Icon, ListItem, Screen } from '@/components';
+import type { MainScreenProps } from '@/navigation/routes';
+import { MainRoutes, ModalRoutes } from '@/navigation/routes';
+import { openModal, t } from '@/services';
+import { database } from '@/store';
+import type List from '@/store/list';
+import { useObservable } from '@/utils/use-observable';
 
 function getLists(): Observable<List[]> {
   return database.collections.get('lists').query().observeWithColumns(['name']) as any;
 }
 
-export function ListsScreen({ navigation }) {
+export function ListsScreen({ navigation }: MainScreenProps<MainRoutes.Lists>) {
   const lists = useObservable(getLists, [], []);
   const insets = useSafeAreaInsets();
   const addList = () => openModal(ModalRoutes.ListAdd);

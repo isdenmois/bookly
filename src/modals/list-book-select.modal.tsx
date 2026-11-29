@@ -1,15 +1,19 @@
 import React from 'react';
-import _ from 'lodash';
 import { Text, TouchableOpacity } from 'react-native';
-import { Q } from '@nozbe/watermelondb';
-import { Dialog } from 'components';
-import { BookSelectHeader } from './book-select/components/header';
-import { BookList } from './book-select/components/book-list';
-import { t, database } from 'services';
-import ListBook, { prepareAddBooks, prepareRemoveBooks } from 'store/list-book';
-import { dbAction } from 'services/db';
-import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Q } from '@nozbe/watermelondb';
+import _ from 'lodash';
+
+import { Dialog } from '@/components';
+import type { ModalRoutes, ModalScreenProps } from '@/navigation/routes';
+import { database, t } from '@/services';
+import { dbAction } from '@/services/db';
+import type ListBook from '@/store/list-book';
+import { prepareAddBooks, prepareRemoveBooks } from '@/store/list-book';
+
+import { BookList } from './book-select/components/book-list';
+import { BookSelectHeader } from './book-select/components/header';
 
 type Props = ModalScreenProps<ModalRoutes.ListBookSelect>;
 
@@ -51,14 +55,14 @@ export class ListBookSelectModal extends React.Component<Props, State> {
     this.setState({ initialSelected: selected, selected: new Set(selected) });
   }
 
-  isSelected = id => this.state.selected.has(id);
+  isSelected = (id: string) => this.state.selected.has(id);
 
-  selectBook = id => {
+  selectBook = (id: string) => {
     this.state.selected.add(id);
     this.setState({ selected: new Set(this.state.selected) });
   };
 
-  unSelectBook = id => {
+  unSelectBook = (id: string) => {
     this.state.selected.delete(id);
     this.setState({ selected: new Set(this.state.selected) });
   };
@@ -75,7 +79,7 @@ export class ListBookSelectModal extends React.Component<Props, State> {
     );
   }
 
-  setSearch = search => this.setState({ search });
+  setSearch = (search: string) => this.setState({ search });
 
   setBookSelected = () => {
     this.updateBooks();

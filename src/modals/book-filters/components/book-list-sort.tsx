@@ -1,8 +1,12 @@
-import React, { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
+
 import _ from 'lodash';
-import { TouchIcon } from 'components';
-import { EditableListItem } from './editable-list-item';
+
+import { TouchIcon } from '@/components';
+import { useEvent } from '@/utils/use-event';
+
 import { useFormState } from '../book-filters.form';
+import { EditableListItem } from './editable-list-item';
 
 const FIELDS = [
   { id: 'date', key: 'modal.date' },
@@ -21,11 +25,11 @@ interface Props {
 }
 
 export function BookListSort({ title, fields, value, onChange }: Props) {
-  const toggleDesc = useCallback(() => {
+  const toggleDesc = useEvent(() => {
     onChange({ field: value.field, desc: !value.desc });
-  }, [value]);
+  });
 
-  const setField = useCallback(field => onChange({ field, desc: value.desc }), [value.desc]);
+  const setField = useEvent((field: string) => onChange({ field, desc: value.desc }));
   const listFields: any = useMemo(() => _.pickBy(FIELDS, f => fields.includes(f.id)), [fields]);
 
   return (
@@ -48,7 +52,7 @@ export function BookListSort({ title, fields, value, onChange }: Props) {
   );
 }
 
-export function FormBookListSort({ fields }) {
+export function FormBookListSort({ fields }: { fields: string[] }) {
   const [value, onChange] = useFormState('sort');
 
   return <BookListSort fields={fields} value={value} onChange={onChange} />;

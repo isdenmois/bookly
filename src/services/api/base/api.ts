@@ -1,8 +1,16 @@
 import { createApi } from './create-api';
 
-type DefaultFn<Params> = (params: Params) => Promise<any>;
+/**
+ * React Native's `fetch` typings do not ship the DOM `RequestRedirect` union.
+ */
+export type RequestRedirect = 'error' | 'follow' | 'manual';
+
+type ParamsFunction<Params> = (params: Params) => Promise<any>;
 
 export type Pagination<T> = T & { page: number };
+
+/** The callable produced by `create`. */
+export type ApiFunction<Fn extends (...args: any[]) => any, Out> = (...args: Parameters<Fn>) => Promise<Out>;
 
 interface ApiCreator {
   /**
@@ -12,69 +20,74 @@ interface ApiCreator {
    * @example api.get('/')
    * @example api.get('/', true)
    */
-  get<T extends Function>(url: string, cache?: boolean): API<T>;
-  get<T>(url: string, cache?: boolean): API<DefaultFn<T>>;
+  get<T extends (...args: any[]) => any>(url: string, cache?: boolean): API<T>;
+  get<Params>(url: string, cache?: boolean): API<ParamsFunction<Params>>;
 
   /**
    * Creates POST request
    * @param url - URL
    * @example api.post('/')
    */
-  post<T extends Function>(url: string): API<T>;
+  post<T extends (...args: any[]) => any>(url: string): API<T>;
 
   /**
    * Creates PUT request
    * @param url - URL
    * @example api.put('/')
    */
-  put<T extends Function>(url: string): API<T>;
+  put<T extends (...args: any[]) => any>(url: string): API<T>;
 }
 
 export const api: ApiCreator = {
-  get(url, cache) {
+  get(url: string, cache?: boolean) {
     return new APIBuilder('GET', url, cache);
   },
-  post(url) {
+  post(url: string) {
     return new APIBuilder('POST', url);
   },
-  put(url) {
+  put(url: string) {
     return new APIBuilder('PUT', url);
   },
 } as any;
 
-export interface API<Fn extends Function> {
+/**
+ * Typed builder for a request schema. `Fn` carries the request parameters and
+ * `Out` the mapped response, so `create()` returns a callable whose result type
+ * follows the `response()` mapper.
+ */
+export interface API<Fn extends (...args: any[]) => any, Out = any> {
   /**
    * Defines Content-Type header for request
    * @default 'application/json'
    * @param type - header value
    * @example api.get('/').contentType('application/xml')
    */
-  contentType(type: string): Omit<this, 'contentType'>;
+  contentType(type: string): API<Fn, Out>;
 
   /**
    * Marks schema as auth required
    * @example api.get('/').withAuth()
    */
-  withAuth(): Omit<this, 'withAuth' | 'withPassiveAuth'>;
+  withAuth(): API<Fn, Out>;
 
   /**
    * Allows use auth but without requiring
    * @example api.get('/').withAuth()
    */
-  withPassiveAuth(): Omit<this, 'withAuth' | 'withPassiveAuth'>;
+  withPassiveAuth(): API<Fn, Out>;
 
   /**
    * Disable parsing JSON
    * @example api.get('/').withAuth()
    */
-  notParse(): Omit<this, 'notParse'>;
+  notParse(): API<Fn, Out>;
 
   /**
    * Sets request redirect options for fetch
    * @param redirect - header value
    * @example api.get('/').redirect('manual')
    */
-  redirect(redirect: RequestRedirect): Omit<this, 'redirect'>;
+  redirect(redirect: RequestRedirect): API<Fn, Out>;
 
   /**
    * Adds param to query params
@@ -84,11 +97,11 @@ export interface API<Fn extends Function> {
    *
    * getWork({id: 1, q: 2}) // Will send request to /work?id=1 and ignore q param
    */
-  query(param: string): Omit<this, 'contentType' | 'withAuth' | 'redirect'>;
+  query(param: string): API<Fn, Out>;
 
   /**
    * Creates query params from execute function arguments
-   * @param param - function that creates query params
+   * @param map - function that creates query params
    * @example
    * schema = api
    *   .get('/login')
@@ -97,7 +110,7 @@ export interface API<Fn extends Function> {
    *
    * login('user', 'pass') // Will send request to /login?user=user&password=pass
    */
-  query(map: Function): Omit<this, 'contentType' | 'withAuth' | 'redirect'>;
+  query(map: (...args: any[]) => Record<string, unknown>): API<Fn, Out>;
 
   /**
    * Picks fields
@@ -107,7 +120,7 @@ export interface API<Fn extends Function> {
    *   .get('/search')
    *   .query(['bookId', 'sort'])
    */
-  query(fields: string[]): Omit<this, 'contentType' | 'withAuth' | 'redirect'>;
+  query(fields: string[]): API<Fn, Out>;
 
   /**
    * Maps value and adds param to query params
@@ -121,7 +134,7 @@ export interface API<Fn extends Function> {
    *
    * search({ q: 'stephen king ' }) // Will send request to /search?q=stephen+king
    */
-  query(param: string, map: Function | string): Omit<this, 'contentType' | 'withAuth' | 'redirect'>;
+  query(param: string, map: string | ((value: any) => unknown)): API<Fn, Out>;
 
   /**
    * Creates body from execute function arguments
@@ -134,29 +147,23 @@ export interface API<Fn extends Function> {
    *
    * login('user', 'pass') // Will send request to /login with body: user=user&password=pass
    */
-  body(map: Function): Pick<this, 'filterBefore' | 'response' | 'filter' | 'create'>;
+  body(map: (...args: any[]) => unknown): API<Fn, Out>;
 
   /**
    * Filters array before response mapping
    * @param predicate - Filter predicate
    */
-  filterBefore(predicate: Function | string | any): Pick<this, 'response' | 'filter' | 'create'>;
+  filterBefore(predicate: (item: any) => boolean): API<Fn, Out>;
 
   /**
-   * Map response with map schema
+   * Map response with map schema or function. The `data` argument is the raw,
+   * unvalidated remote payload, so it stays `any`; the returned `T` is the
+   * typed result callers receive.
    * @param object - map schema
-   * @example
-   * api.get('/').response({id: 'work_id'})
+   * @example api.get('/').response({id: 'work_id'})
    */
-  response(object: any): Pick<this, 'filter' | 'create'>;
-
-  /**
-   * Map response with function
-   * @param fn - function
-   * @example
-   * api.get('/').response(r => r.items.map(i => i.id))
-   */
-  response(fn: Function): Pick<this, 'filter' | 'create'>;
+  response<T>(map: (data: any) => T): API<Fn, T>;
+  response<T>(map: Record<string, string | ((data: any) => unknown)>): API<Fn, T>;
 
   /**
    * Filter mapped result
@@ -165,18 +172,10 @@ export interface API<Fn extends Function> {
    * schema = api
    *   .get('/books')
    *   .filter('thumbnail') // Only books with thumbnail
-   * @example
-   * schema = api
-   *   .get('/books')
-   *   .filter({type: 'novel'}) // Only novels
-   * @example
-   * schema = api
-   *   .get('/books')
-   *   .filter(b => b.year > 2000) // Only books published after 2000
    */
-  filter(predicate: Function | string | any): Pick<this, 'create'>;
+  filter(predicate: (item: any) => boolean): API<Fn, Out>;
 
-  create(baseUrl: string): Fn;
+  create(baseUrl: string): ApiFunction<Fn, Out>;
 }
 
 export interface Schema {
@@ -184,20 +183,20 @@ export interface Schema {
   method: string;
   url: string;
   cache?: boolean;
-  headers?: HeadersInit;
+  headers?: Record<string, string>;
   redirect?: RequestRedirect;
-  response?: any | Function;
-  query?: any | Function;
-  body?: Function;
+  response?: any | ((data: any) => unknown) | Record<string, unknown>;
+  query?: unknown;
+  body?: (...args: any[]) => unknown;
   notParse?: boolean;
   needAuth?: boolean;
   passiveAuth?: boolean;
-  filter?: Function;
-  filterBefore?: Function;
+  filter?: (item: any) => boolean;
+  filterBefore?: (item: any) => boolean;
 }
 
 class APIBuilder {
-  r: Schema = {} as any;
+  r: Schema = {} as Schema;
 
   constructor(method: string, url: string, cache?: boolean) {
     this.r.method = method;
@@ -241,28 +240,30 @@ class APIBuilder {
       this.r.query = param;
       return this;
     }
-    this.r.query = this.r.query || {};
-    this.r.query[param] = map || param;
+    const query = (this.r.query as Record<string, unknown>) || {};
+
+    query[param] = map || param;
+    this.r.query = query;
 
     return this;
   }
 
-  body(map: Function) {
+  body(map: (...args: any[]) => unknown) {
     this.r.body = map;
     return this;
   }
 
-  response(map: any) {
-    this.r.response = map;
+  response(map: unknown) {
+    this.r.response = map as Schema['response'];
     return this;
   }
 
-  filter(fn: Function) {
+  filter(fn: (item: any) => boolean) {
     this.r.filter = fn;
     return this;
   }
 
-  filterBefore(fn: Function) {
+  filterBefore(fn: (item: any) => boolean) {
     this.r.filterBefore = fn;
     return this;
   }

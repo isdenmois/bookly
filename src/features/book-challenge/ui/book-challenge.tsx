@@ -1,20 +1,19 @@
-import React, { FC } from 'react';
+import type { FC } from 'react';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
 import { useStore } from '@nanostores/react';
 
-import { Tile } from 'shared/ui';
+import { $challengeType, toggleChallenge } from '@/entities/settings';
+import { MainRoutes } from '@/navigation/routes';
+import { getNavigation, settings } from '@/services';
+import { t } from '@/services/i18n';
+import { Tile } from '@/shared/ui';
 
-import { t } from 'services/i18n';
-import { getNavigation, settings } from 'services';
-import { MainRoutes } from 'navigation/routes';
-
-import { $challengeMessage } from '../model';
 import { showAlert } from '../lib';
-
-import { ReadingProgress } from './reading-progress';
+import { $challengeMessage } from '../model';
 import { ReadingPlan } from './reading-plan';
-import { $challengeType, toggleChallenge } from 'entities/settings';
+import { ReadingProgress } from './reading-progress';
 
 export const BookChallenge: FC = () => {
   const challengeMessage = useStore($challengeMessage);

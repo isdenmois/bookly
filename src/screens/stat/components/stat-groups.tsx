@@ -1,7 +1,9 @@
-import React, { memo } from 'react';
-import { Insets, Text, TouchableOpacity, ScrollView } from 'react-native';
-import { t } from 'services';
+import { memo } from 'react';
+import type { Insets } from 'react-native';
+import { ScrollView, Text, TouchableOpacity } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { t } from '@/services';
 
 interface Props {
   type: string;
@@ -18,7 +20,7 @@ const groups = [
 const hitSlop: Insets = { top: 20, right: 20, bottom: 20, left: 20 };
 
 export const StatGroups = memo(({ type, onChange }: Props) => {
-  const isSelected = group => group.id === type;
+  const isSelected = (group: (typeof groups)[number]) => group.id === type;
 
   return (
     <ScrollView
@@ -32,7 +34,7 @@ export const StatGroups = memo(({ type, onChange }: Props) => {
           key={group.id}
           hitSlop={hitSlop}
           style={styles.group}
-          onPress={isSelected(group) ? null : () => onChange(group.id)}
+          onPress={isSelected(group) ? undefined : () => onChange(group.id)}
         >
           <Text style={[styles.text, isSelected(group) && styles.selected]}>{t(group.title)}</Text>
         </TouchableOpacity>

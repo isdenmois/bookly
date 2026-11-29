@@ -1,8 +1,7 @@
 {
   "recommendations": [
     "visualstudioexptteam.vscodeintellicode",
-    "esbenp.prettier-vscode",
-    "dbaeumer.vscode-eslint",
+    "biomejs.biome",
     "asvetliakov.snapshot-tools",
     "mikestead.dotenv",
     "tombonnike.vscode-status-bar-format-toggle",

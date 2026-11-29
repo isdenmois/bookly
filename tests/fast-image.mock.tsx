@@ -1,4 +1,3 @@
-import React from 'react';
 import { Image } from 'react-native';
 
 // Runtime stub for @d11/react-native-fast-image used by jest (types still come from the real package).

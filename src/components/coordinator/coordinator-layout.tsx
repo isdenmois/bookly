@@ -1,13 +1,16 @@
-import React, { useRef, useState } from 'react';
-import { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import type { ReactNode } from 'react';
+import { useRef, useState } from 'react';
+import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
-import { PortalProvider, PortalHost } from '@gorhom/portal';
+
+import { PortalHost, PortalProvider } from '@gorhom/portal';
+
 import { CoordinatorContext } from './coordinator-context';
 
-export function CoordinatorLayout({ children }) {
+export function CoordinatorLayout({ children }: { children: ReactNode }) {
   const scrollY = useSharedValue(0);
-  const listRefArr = useRef([]);
-  const tableKey = useRef(null);
+  const listRefArr = useRef<{ key: string; value: any; y?: number }[]>([]);
+  const tableKey = useRef<string | null>(null);
   const listFixedHeight = useRef(0);
   const [headerHeight, setHeaderHeight] = useState(0);
 
@@ -21,7 +24,7 @@ export function CoordinatorLayout({ children }) {
     setHeaderHeight(e.nativeEvent.layout.height);
   };
 
-  const onTabChange = tab => {
+  const onTabChange = (tab: string) => {
     tableKey.current = tab;
   };
 
@@ -49,7 +52,7 @@ export function CoordinatorLayout({ children }) {
     });
   };
 
-  const setController = (value, key) => {
+  const setController = (value: any, key: string) => {
     if (value) {
       listRefArr.current.push({
         key,
@@ -66,7 +69,7 @@ export function CoordinatorLayout({ children }) {
   };
 
   const scrollTo = (y: number, animated?: boolean) => {
-    getCurrentScrollView().scrollTo({ y, animated });
+    getCurrentScrollView()?.scrollTo({ y, animated });
   };
 
   return (

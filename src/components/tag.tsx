@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { Icon } from 'components/icon';
-import { t } from 'services';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Icon } from '@/components/icon';
+import { t } from '@/services';
 
 interface Props {
   title: string;

@@ -1,9 +1,10 @@
-import React, { memo, useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { Linking, View } from 'react-native';
-import { getNavigation } from 'services';
-import { TouchIcon } from 'components';
-import { StyleSheet } from 'react-native-unistyles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native-unistyles';
+
+import { TouchIcon } from '@/components';
+import { getNavigation } from '@/services';
 
 type Props = {
   bookId: string;
@@ -15,7 +16,7 @@ export const BookDetailsHeader = memo<Props>(({ bookId, testID, children }) => {
   const insets = useSafeAreaInsets();
   const url = useMemo(
     () =>
-      bookId && bookId.startsWith('l_')
+      bookId?.startsWith('l_')
         ? `https://livelib.ru/book/${bookId.replace('l_', '')}`
         : `https://fantlab.ru/work${bookId}`,
     [bookId],

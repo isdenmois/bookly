@@ -1,5 +1,7 @@
-import { StatTab, TabTransition, IRow, round, openRead, StatBook, withReads } from './shared';
-import { t } from 'services';
+import { t } from '@/services';
+
+import type { IRow, StatBook, StatTab, TabTransition } from './shared';
+import { openRead, round, withReads } from './shared';
 
 export interface TypeRow extends IRow {
   rating: number;
@@ -7,12 +9,13 @@ export interface TypeRow extends IRow {
 }
 
 function ByTypeFactory(books: StatBook[]): TypeRow[] {
-  const paper = { r: 0, c: 0, i: [] };
-  const ebook = { r: 0, c: 0, i: [] };
-  const audio = { r: 0, c: 0, i: [] };
-  const withoutTranslation = { r: 0, c: 0, i: [] };
-  const keep = { r: 0, c: 0, i: [] };
-  const leave = { r: 0, c: 0, i: [] };
+  type Accumulator = { r: number; c: number; i: StatBook[] };
+  const paper: Accumulator = { r: 0, c: 0, i: [] };
+  const ebook: Accumulator = { r: 0, c: 0, i: [] };
+  const audio: Accumulator = { r: 0, c: 0, i: [] };
+  const withoutTranslation: Accumulator = { r: 0, c: 0, i: [] };
+  const keep: Accumulator = { r: 0, c: 0, i: [] };
+  const leave: Accumulator = { r: 0, c: 0, i: [] };
 
   books.forEach(b => {
     if (b.audio) {

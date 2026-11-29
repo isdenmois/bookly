@@ -1,24 +1,22 @@
-import React, { useCallback } from 'react';
 import { View } from 'react-native';
-import { BarcodeScanner } from 'components/barcode-scanner';
-import { Dialog } from 'components';
-import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Dialog } from '@/components';
+import { BarcodeScanner } from '@/components/barcode-scanner';
+import type { ModalRoutes, ModalScreenProps } from '@/navigation/routes';
+import { useEvent } from '@/utils/use-event';
 
 type Props = ModalScreenProps<ModalRoutes.ScanIsbn>;
 
 export function ScanIsbnModal({ navigation, route }: Props) {
-  const onScan = useCallback(
-    (code: string) => {
-      const emit: any = route.params?.onScan;
-      if (!code || !emit || emit.e) return;
+  const onScan = useEvent((code: string) => {
+    const emit: any = route.params?.onScan;
+    if (!code || !emit || emit.e) return;
 
-      emit.e = true;
-      emit(code.replace(/-/g, ''));
-      navigation.goBack();
-    },
-    [navigation, route.params],
-  );
+    emit.e = true;
+    emit(code.replace(/-/g, ''));
+    navigation.goBack();
+  });
 
   return (
     <Dialog style={styles.d} title='modal.scan-isbn'>

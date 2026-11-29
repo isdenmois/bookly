@@ -1,25 +1,34 @@
-import React, { FC, useEffect, useMemo } from 'react';
-import { createStackNavigator } from '@react-navigation/stack';
-import { DarkTheme, DefaultTheme, LinkingOptions, NavigationContainer, Theme } from '@react-navigation/native';
+import type { FC } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { useSetting } from 'services/settings';
-import { onChanges } from 'store';
-import { syncService } from 'services';
+import type { LinkingOptions, NavigatorScreenParams, Theme } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
 
-import { MainNavigator, mainScreens } from './main-navigator';
-import { AuthNavigator } from './auth-navigator';
+import { syncService } from '@/services';
+import { useSetting } from '@/services/settings';
+import { onChanges } from '@/store';
+
 import { stackAnimation } from './animation';
+import { AuthNavigator } from './auth-navigator';
+import { MainNavigator } from './main-navigator';
+import { type AppParamList, MainRoutes } from './routes';
 
-const Stack = createStackNavigator();
+const Stack = createStackNavigator<{ App: undefined; Auth: undefined }>();
 
-const linking: LinkingOptions<any> = {
+type LinkingParamList = {
+  App: NavigatorScreenParams<AppParamList>;
+  Auth: undefined;
+};
+
+const linking: LinkingOptions<LinkingParamList> = {
   prefixes: [],
   config: {
     screens: {
       App: {
         screens: {
-          main: mainScreens,
+          [MainRoutes.Home]: '',
         },
       },
     },

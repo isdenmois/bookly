@@ -1,15 +1,18 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+
 import withObservables from '@nozbe/with-observables';
 import { of } from 'rxjs';
-import { Icon } from 'components/icon';
-import { getNavigation, openModal } from 'services';
-import { Thumbnail } from 'components/thumbnail';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import Book, { BookData } from 'store/book';
-import { formatDate } from 'utils/date';
-import { MainRoutes, ModalRoutes } from 'navigation/routes';
-import { StyleSheet } from 'react-native-unistyles';
+
+import { Icon } from '@/components/icon';
+import { Thumbnail } from '@/components/thumbnail';
+import { MainRoutes, ModalRoutes } from '@/navigation/routes';
+import { getNavigation, openModal } from '@/services';
+import type Book from '@/store/book';
+import type { BookData } from '@/store/book';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
+import { formatDate } from '@/utils/date';
 
 const NEXT_STATUSES = {
   [BOOK_STATUSES.WISH]: BOOK_STATUSES.NOW,
@@ -38,7 +41,7 @@ interface Props {
 }
 
 export const withBook: Function = withObservables(['book'], ({ book }: Props) => ({
-  book: book.observe ? book : of(book),
+  book: 'observe' in book ? book : of(book),
 }));
 
 @withBook
@@ -66,7 +69,14 @@ export class BookItem extends React.Component<Props> {
         onLongPress={this.openBookActions}
         testID={`bookItem${book.id}`}
       >
-        <Thumbnail cache={cache} style={styles.image} width={65} height={100} title={book.title} url={book.thumbnail} />
+        <Thumbnail
+          cache={cache}
+          style={styles.image}
+          width={65}
+          height={100}
+          title={book.title}
+          url={book.thumbnail ?? undefined}
+        />
 
         <View style={styles.details}>
           <Text style={styles.title} numberOfLines={2}>
@@ -81,10 +91,12 @@ export class BookItem extends React.Component<Props> {
           testID={`changeStatusButton${book.id}`}
         >
           <View style={styles.icon}>
-            <Icon name={statusIcon} size={20} color={statusColor} solid={isSolid} />
+            <Icon name={statusIcon} size={20} color={statusColor} iconStyle={isSolid ? 'solid' : 'regular'} />
             {book.status === BOOK_STATUSES.READ && <Text style={styles.iconText}>{book.rating}</Text>}
           </View>
-          {book.status === BOOK_STATUSES.READ && <Text style={styles.date}>{formatDate(book.date)}</Text>}
+          {book.status === BOOK_STATUSES.READ && !!book.date && (
+            <Text style={styles.date}>{formatDate(book.date)}</Text>
+          )}
         </TouchableOpacity>
       </TouchableOpacity>
     );

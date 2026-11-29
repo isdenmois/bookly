@@ -1,14 +1,13 @@
-import React from 'react';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
 import { useStore } from '@nanostores/react';
 
-import { Tile } from 'shared/ui';
-import { $readBooksByChallenge, BookThumbnail } from 'entities/book';
-
-import { RecyclerList } from 'components/recycler-list';
-import { t } from 'services';
-import Book from 'store/book';
+import { RecyclerList } from '@/components/recycler-list';
+import { $readBooksByChallenge, BookThumbnail } from '@/entities/book';
+import { t } from '@/services';
+import { Tile } from '@/shared/ui';
+import type Book from '@/store/book';
 
 export function ReadBooksTile() {
   const books = useStore($readBooksByChallenge);
@@ -31,7 +30,7 @@ export function ReadBooksTile() {
   );
 }
 
-const renderBook = (type, book: Book) => <BookThumbnail book={book} title='date' />;
+const renderBook = (type: string | number, book: Book) => <BookThumbnail book={book} title='date' />;
 
 const styles = StyleSheet.create({
   row: {

@@ -1,14 +1,17 @@
-import React, { memo, useRef, useState } from 'react';
-import { Text, View, TouchableOpacity, ToastAndroid, Linking } from 'react-native';
-import _ from 'lodash';
-import { useCoordinator } from 'components/coordinator/coordinator-context';
-import { RemoteReview as IRemoteReview } from 'services/api/fantlab/review-list';
-import { ExpandableText, Icon, Thumbnail } from 'components';
-import { formatDate } from 'utils/date';
-import { parser } from 'utils/bbcode';
-import { api } from 'services';
-import { confirm } from '../../details-tab/book-details-lines';
+import { memo, useRef, useState } from 'react';
+import { Linking, Text, ToastAndroid, TouchableOpacity, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+
+import _ from 'lodash';
+
+import { ExpandableText, Icon, Thumbnail } from '@/components';
+import { useCoordinator } from '@/components/coordinator/coordinator-context';
+import { api } from '@/services';
+import type { RemoteReview as IRemoteReview } from '@/services/api/fantlab/review-list';
+import { parser } from '@/utils/bbcode';
+import { formatDate } from '@/utils/date';
+
+import { confirm } from '../../details-tab/book-details-lines';
 
 interface Props {
   review: IRemoteReview;
@@ -54,7 +57,7 @@ export const RemoteReview = memo<Props>(({ review }) => {
   const scrollToElement = () => {
     rootRef.current?.measureLayout(
       scrollContext.getRoot(),
-      (left, top) => {
+      (left: number, top: number) => {
         scrollContext.scrollTo(Math.floor(top - scrollContext.headerHeight / 2), true);
       },
       _.noop,
@@ -80,7 +83,7 @@ export const RemoteReview = memo<Props>(({ review }) => {
             name='heart'
             size={16}
             color={isLiked ? theme.colors.danger : theme.colors.textPrimary}
-            solid={isLiked}
+            iconStyle={isLiked ? 'solid' : 'regular'}
           />
           <Text style={styles.rating}>{likes}</Text>
         </LikeComponent>

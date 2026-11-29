@@ -1,28 +1,26 @@
-import { FANTLAB_URL, FANTLAB_ROOT_URL, SYNC_URL, LIVELIB_URL, SYNC_SETTINGS_URL } from 'services/config';
+import { FANTLAB_ROOT_URL, FANTLAB_URL, LIVELIB_URL, SYNC_SETTINGS_URL, SYNC_URL } from '@/services/config';
 
+import authorsSchema from './fantlab/authors';
+import bookSchema from './fantlab/book';
+import editionSchema from './fantlab/edition';
+import editionsSchema from './fantlab/editions';
+import loginSchema from './fantlab/login';
+import markWorkSchema from './fantlab/mark-work';
+import reviewListSchema from './fantlab/review-list';
+import reviewVoteSchema from './fantlab/review-vote';
+import searchBooksSchema from './fantlab/search-books';
+import searchEditionsSchema from './fantlab/search-editions';
+import similarSchema from './fantlab/similar';
+import thumbnailsSchema from './fantlab/thumbnails';
+import worksSchema from './fantlab/works';
+import lBookSchema from './livelib/book';
+import lBooksSearchSchema from './livelib/books-search';
+import lReviewsSchema from './livelib/review-list';
 import fetchChangesSchema from './sync/fetch-changes';
+import getSettingsSchema from './sync/get-settings';
 import pushChangesSchema from './sync/push-changes';
 import removeDeletedSchema from './sync/remove-deleted';
-import getSettingsSchema from './sync/get-settings';
 import saveSettingsSchema from './sync/save-settings';
-
-import searchBooksSchema from './fantlab/search-books';
-import bookSchema from './fantlab/book';
-import thumbnailsSchema from './fantlab/thumbnails';
-import similarSchema from './fantlab/similar';
-import reviewListSchema from './fantlab/review-list';
-import markWorkSchema from './fantlab/mark-work';
-import loginSchema from './fantlab/login';
-import editionsSchema from './fantlab/editions';
-import reviewVoteSchema from './fantlab/review-vote';
-import searchEditionsSchema from './fantlab/search-editions';
-import editionSchema from './fantlab/edition';
-import worksSchema from './fantlab/works';
-import authorsSchema from './fantlab/authors';
-
-import lBooksSearchSchema from './livelib/books-search';
-import lBookSchema from './livelib/book';
-import lReviewsSchema from './livelib/review-list';
 
 export class API {
   // Sync

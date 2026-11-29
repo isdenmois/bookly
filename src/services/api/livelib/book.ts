@@ -1,5 +1,6 @@
-import { LIVELIB_APIKEY } from 'services/config';
-import { ParentBook } from 'types/book-extended';
+import { LIVELIB_APIKEY } from '@/services/config';
+import type { ParentBook } from '@/types/book-extended';
+
 import { api } from '../base/api';
 
 type Params = { bookId: string };
@@ -22,34 +23,35 @@ export interface LiveLibBook {
   cycles?: ParentBook[];
   publishing?: string;
   tags?: string;
-  avgRating?: string;
+  avgRating?: string | null;
   voters?: number;
 }
 
-function response(r): LiveLibBook {
-  r = r.data;
+// The response is unvalidated remote JSON, hence `any` at the mapping boundary.
+function response(raw: any): LiveLibBook {
+  const r = raw.data;
 
   return {
     id: `l_${r.id}`,
     title: r.name,
     author: r.author_name,
     authors: [{ id: `l_${r.author_id}`, name: r.author_name }],
-    thumbnail: r.pic_200,
+    thumbnail: r.pic_200 ?? undefined,
     search: r.name,
     type: 'novel',
     year: r.year,
-    isbn: r.isbn,
-    description: r.description,
-    series: r.series_title,
-    publishing: r.publishing,
-    cycles: (r.cycles || []).map(c => ({
+    isbn: r.isbn ?? undefined,
+    description: r.description ?? undefined,
+    series: r.series_title ?? undefined,
+    publishing: r.publishing ?? undefined,
+    cycles: (r.cycles || []).map((c: any) => ({
       id: `l_${c.id}`,
       title: c.title,
       type: c.category_name,
     })),
     tags: (r.tags || '')
       .split(',')
-      .filter(t => t)
+      .filter((t: string) => t)
       .map(capitalize)
       .join('\n'),
     avgRating: avgRating(r.avg_mark),
@@ -57,19 +59,17 @@ function response(r): LiveLibBook {
   };
 }
 
-function capitalize(s) {
+function capitalize(s: string) {
   return s[0].toUpperCase() + s.slice(1);
 }
 
-function avgRating(rating) {
+function avgRating(rating?: number) {
   if (!rating) return null;
 
-  rating = Math.round(rating * 10) / 10;
-
-  return `${rating} / 10`;
+  return `${Math.round(rating * 10) / 10} / 10`;
 }
 
 export default api
   .get<Params>('/books/:bookId', true)
   .query(({ bookId }: Params) => ({ bookId: bookId.replace('l_', ''), andyll: LIVELIB_APIKEY, fields }))
-  .response(response);
+  .response<LiveLibBook>(response);

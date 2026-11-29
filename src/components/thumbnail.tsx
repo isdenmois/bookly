@@ -1,11 +1,12 @@
-import React from 'react';
-import { ImageStyle } from 'react-native';
-import Image, { ResizeMode } from '@d11/react-native-fast-image';
-import { Avatar } from 'components/avatar';
+import type { ResizeMode } from '@d11/react-native-fast-image';
+import Image from '@d11/react-native-fast-image';
+
+import { Avatar } from '@/components/avatar';
+
 import { AutoSizeImage } from './auto-size-image';
 
 const THUMBNAIL_URL = 'https://data.fantlab.ru/images/editions/big';
-const getLURL = id => `https://s1.livelib.ru/boocover/${id}/200x305/d261/boocover.jpg`;
+const getLURL = (id: string) => `https://s1.livelib.ru/boocover/${id}/200x305/d261/boocover.jpg`;
 
 export function getThumbnailUrl(url: string) {
   if (+url) {
@@ -25,7 +26,7 @@ interface Props {
   height?: number;
   title?: string;
   auto?: 'height' | 'width';
-  style?: ImageStyle;
+  style?: any;
   resizeMode?: ResizeMode;
   cache?: boolean;
 }
@@ -38,7 +39,7 @@ export function Thumbnail({ auto, style, title, width, height, url, resizeMode, 
   url = getThumbnailUrl(url);
 
   if (auto === 'height' || auto === 'width') {
-    return <AutoSizeImage auto={auto} style={style} width={width} height={height} url={url} cache={cache} />;
+    return <AutoSizeImage auto={auto} style={style} width={width} height={height ?? 0} url={url} cache={cache} />;
   }
 
   const source = { uri: url, cache: cache ? Image.cacheControl.immutable : Image.cacheControl.web };

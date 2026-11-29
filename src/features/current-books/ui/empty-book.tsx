@@ -1,14 +1,13 @@
-import React from 'react';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
 import { useStore } from '@nanostores/react';
 
-import { $wishBooksCount } from 'entities/book';
-
-import { getNavigation, openModal, t } from 'services';
-import { Button, Icon } from 'components';
-import { Text } from 'components/text';
-import { MainRoutes, ModalRoutes } from 'navigation/routes';
+import { Button, Icon } from '@/components';
+import { Text } from '@/components/text';
+import { $wishBooksCount } from '@/entities/book';
+import { MainRoutes, ModalRoutes } from '@/navigation/routes';
+import { getNavigation, openModal, t } from '@/services';
 
 export const EmptyBook = () => {
   const wishBooksCount = useStore($wishBooksCount);

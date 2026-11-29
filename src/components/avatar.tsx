@@ -1,7 +1,8 @@
-import React from 'react';
-import { Text, View, ViewStyle, StyleProp } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
+import { Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { avatarPalette } from 'styles/themes';
+
+import { avatarPalette } from '@/styles/themes';
 
 const CHARS_ONLY = /[a-zA-Zа-яА-Я ]+/g;
 const WORDS_SPLIT_REGEX = /[\s"\-',+]+/;
@@ -33,7 +34,7 @@ const styles = StyleSheet.create(theme => ({
   },
 }));
 
-export function getAvatarInitials(name: string): string {
+export function getAvatarInitials(name?: string): string {
   if (name) {
     let words: string[] = name.match(CHARS_ONLY) || [];
 
@@ -59,7 +60,7 @@ export function getAvatarInitials(name: string): string {
   return '';
 }
 
-export function getAvatarBgColor(name: string): string {
+export function getAvatarBgColor(name?: string): string {
   if (name) {
     return avatarPalette[
       name

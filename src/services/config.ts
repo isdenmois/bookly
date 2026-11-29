@@ -1,11 +1,11 @@
 import {
-  FANTLAB_URL as fl,
-  SYNC_URL as sync,
-  FANTLAB_ROOT_URL as rfl,
-  LIVELIB_URL as ll,
-  SYNC_SETTINGS_URL as syncSettings,
-  LIVELIB_APIKEY as llap,
   BOOK_UPLOADER_URL as buu,
+  FANTLAB_URL as fl,
+  LIVELIB_URL as ll,
+  LIVELIB_APIKEY as llap,
+  FANTLAB_ROOT_URL as rfl,
+  SYNC_URL as sync,
+  SYNC_SETTINGS_URL as syncSettings,
 } from '@env';
 
 export const FANTLAB_URL = fl;

@@ -1,7 +1,8 @@
-import React from 'react';
-import { Text as RNText, TextProps, StyleProp, TextStyle } from 'react-native';
+import type { StyleProp, TextProps, TextStyle } from 'react-native';
+import { Text as RNText } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import type { ColorToken } from 'styles';
+
+import type { ColorToken } from '@/styles';
 
 export type TextVariant =
   | 'display'

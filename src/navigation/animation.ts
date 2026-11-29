@@ -1,6 +1,6 @@
 import type { StackAnimationName } from '@react-navigation/stack';
 
-import { IS_E2E } from 'services/config';
+import { IS_E2E } from '@/services/config';
 
 /**
  * E2E runs without screen transitions: Detox treats an in-flight animation as

@@ -1,10 +1,14 @@
-import React, { ReactNode } from 'react';
-import _ from 'lodash';
+import type { ReactNode } from 'react';
+import React from 'react';
 import { Text } from 'react-native';
-import { ListItem } from 'components';
-import { SelectList } from './select-list';
-import { t } from 'services';
 import { StyleSheet } from 'react-native-unistyles';
+
+import _ from 'lodash';
+
+import { ListItem } from '@/components';
+import { t } from '@/services';
+
+import { SelectList } from './select-list';
 
 interface Props {
   children?: ReactNode;
@@ -19,13 +23,21 @@ interface Props {
 export class EditableListItem extends React.Component<Props> {
   state = { edit: false };
 
-  fields = this.props.labelKey ? null : _.map(this.props.fields, (label, id) => ({ id, label }));
+  fields: Array<{ id: string; label: string }> | null = this.props.labelKey
+    ? null
+    : _.map(this.props.fields as any, (label: string, id: string) => ({ id, label }));
 
-  get label() {
+  get label(): string | undefined {
     const { fields, labelKey, value: id } = this.props;
+
     if (!labelKey) {
-      return fields[id];
+      if (this.fields) {
+        return this.fields.find(field => field.id === id)?.label;
+      }
+
+      return id ? (fields as Record<string, string>)[id] : undefined;
     }
+
     const obj = _.find<any>(fields, { id } as any);
 
     return obj?.key ? t(obj.key) : obj?.[labelKey];
@@ -33,23 +45,23 @@ export class EditableListItem extends React.Component<Props> {
 
   render() {
     const { title, value, clearable, labelKey } = this.props;
-    const options = this.fields || this.props.fields;
+    const options = (this.fields || this.props.fields) as any[];
     const edit = this.state.edit;
 
     return (
       <ListItem
-        label={edit ? null : title}
+        label={edit ? undefined : title}
         value={value}
         clearable={clearable && !edit}
-        onPress={edit ? null : this.startEdit}
+        onPress={edit ? undefined : this.startEdit}
         onChange={this.props.onChange}
       >
         {edit && (
           <SelectList
             title={title}
-            labelKey={labelKey}
+            labelKey={labelKey ?? 'label'}
             fields={options as any[]}
-            value={value}
+            value={value ?? ''}
             onChange={this.setValue}
             onClose={this.close}
           >
@@ -63,8 +75,8 @@ export class EditableListItem extends React.Component<Props> {
 
   close = () => this.setState({ edit: false });
 
-  setValue = value => {
-    this.props.onChange(value);
+  setValue = (value: string) => {
+    this.props.onChange?.(value);
     this.close();
   };
 

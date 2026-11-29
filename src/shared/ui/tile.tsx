@@ -1,7 +1,9 @@
-import React, { FC } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import type React from 'react';
+import type { FC } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { Text } from 'components/text';
+
+import { Text } from '@/components/text';
 
 type Props = {
   children?: React.ReactNode;

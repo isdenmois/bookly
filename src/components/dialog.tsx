@@ -1,10 +1,14 @@
-import React, { ReactNode, useCallback } from 'react';
-import { Text, View, TouchableWithoutFeedback, ViewStyle } from 'react-native';
-import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import type { ReactNode } from 'react';
+import type { ViewStyle } from 'react-native';
+import { Text, TouchableWithoutFeedback, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { t } from 'services';
-import { TouchIcon } from 'components/touch-icon';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+
 import { useNavigation } from '@react-navigation/core';
+
+import { TouchIcon } from '@/components/touch-icon';
+import { t } from '@/services';
+import { useEvent } from '@/utils/use-event';
 
 interface Props {
   style?: ViewStyle;
@@ -22,10 +26,10 @@ export const Dialog = (props: Props) => {
   const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
 
-  const back = useCallback(() => {
+  const back = useEvent(() => {
     navigation.goBack();
     props.onClose?.();
-  }, [props.onClose]);
+  });
 
   return (
     <View testID={props.testID} style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>

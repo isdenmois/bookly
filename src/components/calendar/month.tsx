@@ -1,11 +1,14 @@
-import React, { memo } from 'react';
-import { View, Text } from 'react-native';
+import { memo } from 'react';
+import { Text, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import { getMonthNames, getDayNames } from 'utils/date';
-import { TouchIcon } from 'components/touch-icon';
-import { getMonthDays, DayType } from './utils';
+
+import { TouchIcon } from '@/components/touch-icon';
+import { getDayNames, getMonthNames } from '@/utils/date';
+
 import { Day } from './day';
 import { styles } from './styles';
+import type { DayType } from './utils';
+import { getMonthDays } from './utils';
 
 interface Props {
   month: number;
@@ -16,10 +19,10 @@ interface Props {
   maxDate?: Date;
   disableRange?: boolean;
   onPress: (date: Date) => void;
-  prevMonth: () => void;
-  nextMonth: () => void;
-  prevYear: () => void;
-  nextYear: () => void;
+  prevMonth?: () => void;
+  nextMonth?: () => void;
+  prevYear?: () => void;
+  nextYear?: () => void;
 }
 
 export default memo<Props>((props: Props) => {
@@ -33,7 +36,7 @@ export default memo<Props>((props: Props) => {
   const DAY_NAMES = getDayNames();
   const monthName = `${MONTH_NAMES[month]} ${year}`;
 
-  const days = getMonthDays(month, year, props.disableRange, props.startDate, props.endDate, minDate, maxDate);
+  const days = getMonthDays(month, year, props.disableRange ?? false, props.startDate, props.endDate, minDate, maxDate);
 
   const weeks = [];
 
@@ -76,7 +79,7 @@ export default memo<Props>((props: Props) => {
   );
 });
 
-const WeekDays = memo<{ days: any }>(({ days }) => (
+const WeekDays = memo<{ days: string[] }>(({ days }) => (
   <View style={styles.title}>
     {days.map(day => (
       <View key={day} style={styles.weekColumn}>

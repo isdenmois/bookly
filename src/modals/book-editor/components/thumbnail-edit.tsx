@@ -1,10 +1,11 @@
-import React, { FC } from 'react';
+import type { FC } from 'react';
 import { View } from 'react-native';
-import { Thumbnail } from 'components';
-import Book from 'store/book';
-import { BookExtended } from 'types/book-extended';
-import { ThumbnailList } from 'modals/book-editor/components/thumbnail-list';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Thumbnail } from '@/components';
+import { ThumbnailList } from '@/modals/book-editor/components/thumbnail-list';
+import type Book from '@/store/book';
+import type { BookExtended } from '@/types/book-extended';
 
 interface Props {
   book: Book & BookExtended;

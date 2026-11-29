@@ -1,11 +1,13 @@
-import React, { useCallback } from 'react';
-import { ListItem, Checkbox } from 'components';
-import { useFormState } from '../book-filters.form';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Checkbox, ListItem } from '@/components';
+import { useEvent } from '@/utils/use-event';
+
+import { useFormState } from '../book-filters.form';
 
 export function BookReadAsAudioFilter() {
   const [audio, setFilter, { form }] = useFormState('audio');
-  const toggle = useCallback(() => setFilter(form.audio ? null : 'y'), []);
+  const toggle = useEvent(() => setFilter(form.audio ? undefined : 'y'));
 
   return (
     <ListItem rowStyle={styles.row} label='common.read-as-audio' onPress={toggle}>

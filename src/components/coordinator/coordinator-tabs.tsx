@@ -1,11 +1,16 @@
-import React, { FC, useEffect, useMemo, useState } from 'react';
+import type React from 'react';
+import type { FC } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Dimensions } from 'react-native';
-import { Portal } from '@gorhom/portal';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
-import { TabView, TabBar, Route } from 'react-native-tab-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TABS_HEIGHT, useCoordinator } from './coordinator-context';
+import type { Route } from 'react-native-tab-view';
+import { TabBar, TabView } from 'react-native-tab-view';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+
+import { Portal } from '@gorhom/portal';
+
+import { TABS_HEIGHT, useCoordinator } from './coordinator-context';
 
 interface Props {
   initialTab: number;
@@ -51,7 +56,7 @@ export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, 
     };
   }, [headerHeight, insets.bottom, top]);
 
-  const renderTabBar = props => {
+  const renderTabBar = (props: any) => {
     return (
       <AnimatedTabBar top={top}>
         <TabBar
@@ -87,7 +92,7 @@ export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, 
   };
 
   const [state, setState] = useState(() => ({ index: initialTab, routes: tabs }));
-  const setIndex = index => {
+  const setIndex = (index: number) => {
     setState({ ...state, index });
     onTabChange(tabs[index]?.key);
   };
@@ -108,7 +113,7 @@ export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, 
   );
 };
 
-function AnimatedTabBar({ children, top }) {
+function AnimatedTabBar({ children, top }: { children: React.ReactNode; top: number }) {
   const { headerHeight, scrollY } = useCoordinator();
 
   const style = useAnimatedStyle(() => {
@@ -148,7 +153,7 @@ function AnimatedTabBar({ children, top }) {
   );
 }
 
-function getLabelText(scene) {
+function getLabelText(scene: { route: Route }) {
   return scene.route.title;
 }
 

@@ -1,6 +1,9 @@
-import React, { FC } from 'react';
-import { Portal } from '@gorhom/portal';
+import type React from 'react';
+import type { FC } from 'react';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
+
+import { Portal } from '@gorhom/portal';
+
 import { PINNED_HEIGHT, useCoordinator } from './coordinator-context';
 
 export const CoordinatorHeader: FC<{ children?: React.ReactNode }> = ({ children }) => {

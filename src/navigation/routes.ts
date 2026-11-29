@@ -1,12 +1,16 @@
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/core';
-import { NavigatorScreenParams } from '@react-navigation/native';
-import { StackNavigationProp, StackScreenProps } from '@react-navigation/stack';
-import Book, { BookData } from 'store/book';
-import List from 'store/list';
-import Review from 'store/review';
-import { BookExtended, EditionTranslators } from 'types/book-extended';
-import { BookFilters, BookSort } from 'types/book-filters';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
+import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
+import type { StackNavigationProp, StackScreenProps } from '@react-navigation/stack';
+
+import type Book from '@/store/book';
+import type { BookData } from '@/store/book';
+import type List from '@/store/list';
+import type Review from '@/store/review';
+import type { BookExtended, EditionTranslators } from '@/types/book-extended';
+import type { BookFilters, BookSort } from '@/types/book-filters';
+import type { BOOK_STATUSES } from '@/types/book-statuses.enum';
+import type { TopRateBook } from '@/types/top-rate';
 
 export enum RootRoutes {
   Main = 'main',
@@ -37,7 +41,7 @@ export enum MainRoutes {
 }
 
 type MainParamList = {
-  [MainRoutes.Home]: null;
+  [MainRoutes.Home]: undefined;
   [MainRoutes.Search]: {
     query: string;
     source?: 'FantLab' | 'LiveLib';
@@ -45,23 +49,42 @@ type MainParamList = {
     fantlabId?: string;
     paper?: boolean;
   };
-  [MainRoutes.ReadList]: { filters?; sort?; readonly?: boolean; listId?: string; listName?: string };
-  [MainRoutes.WishList]: { listId?: string; listName?: string };
+  [MainRoutes.ReadList]:
+    | {
+        filters?: Partial<BookFilters>;
+        sort?: BookSort;
+        readonly?: boolean;
+        listId?: string;
+        listName?: string;
+      }
+    | undefined;
+  [MainRoutes.WishList]:
+    | {
+        filters?: Partial<BookFilters>;
+        sort?: BookSort;
+        readonly?: boolean;
+        listId?: string;
+        listName?: string;
+      }
+    | undefined;
   [MainRoutes.Details]: { bookId: string; extra?: Partial<BookData>; fantlabId?: string; initialTab?: string };
   [MainRoutes.Editions]: { editionIds: number[]; translators: EditionTranslators };
-  [MainRoutes.BookSelect]: null;
-  [MainRoutes.Stat]: null;
+  [MainRoutes.BookSelect]: undefined;
+  [MainRoutes.Stat]: undefined;
   [MainRoutes.WorkList]: { title: string; works: any[] };
-  [MainRoutes.TopRate]: { books: any[] };
-  [MainRoutes.Authors]: null;
+  [MainRoutes.TopRate]: { books: TopRateBook[] };
+  [MainRoutes.Authors]: undefined;
   [MainRoutes.AuthorSearch]: { query: string };
-  [MainRoutes.Settings]: null;
-  [MainRoutes.Challenge]: null;
-  [MainRoutes.Lists]: null;
+  [MainRoutes.Settings]: undefined;
+  [MainRoutes.Challenge]: undefined;
+  [MainRoutes.Lists]: undefined;
 };
 
-export type MainScreenProps<RouteName extends MainRoutes> = StackScreenProps<MainParamList, RouteName>;
-export type MainNavigationProp<RouteName extends MainRoutes> = StackNavigationProp<MainParamList, RouteName>;
+export type MainScreenProps<RouteName extends MainRoutes> = StackScreenProps<MainParamList & ModalParamList, RouteName>;
+export type MainNavigationProp<RouteName extends MainRoutes> = StackNavigationProp<
+  MainParamList & ModalParamList,
+  RouteName
+>;
 
 export enum ModalRoutes {
   ChangeStatus = 'change-status',
@@ -82,7 +105,7 @@ export enum ModalRoutes {
 
 export type ModalParamList = {
   [ModalRoutes.ChangeStatus]: { book: Book; status?: BOOK_STATUSES };
-  [ModalRoutes.BookSelect]: null;
+  [ModalRoutes.BookSelect]: undefined;
   [ModalRoutes.BookFilters]: {
     filterFields: Array<keyof BookFilters>;
     filters: Partial<BookFilters>;
@@ -92,10 +115,10 @@ export type ModalParamList = {
   };
   [ModalRoutes.ThumbnailSelect]: { book: Book & BookExtended };
   [ModalRoutes.ReviewWrite]: { book: Book; review?: Review };
-  [ModalRoutes.FantlabLogin]: { onSuccess(); onClose() };
+  [ModalRoutes.FantlabLogin]: { onSuccess: () => void; onClose: () => void };
   [ModalRoutes.BookTitleEdit]: { book: Book & BookExtended };
-  [ModalRoutes.ScanIsbn]: { onScan(query: string) };
-  [ModalRoutes.ListAdd]: null;
+  [ModalRoutes.ScanIsbn]: { onScan: (query: string) => void };
+  [ModalRoutes.ListAdd]: undefined;
   [ModalRoutes.ListEdit]: { list: List };
   [ModalRoutes.ListBookSelect]: { listId: string };
   [ModalRoutes.BookActions]: { bookId: string };
@@ -103,10 +126,32 @@ export type ModalParamList = {
   [ModalRoutes.SelectNextBook]: { bookId: string };
 };
 
-export type ModalScreenProps<RouteName extends ModalRoutes> = StackScreenProps<ModalParamList, RouteName>;
-export type ModalNavigationProp<RouteName extends ModalRoutes> = StackNavigationProp<ModalParamList, RouteName>;
+/** Both groups live in one stack navigator (`main-navigator.tsx`). */
+export type AppParamList = MainParamList & ModalParamList;
+
+export type ModalScreenProps<RouteName extends ModalRoutes> = StackScreenProps<AppParamList, RouteName>;
+export type ModalNavigationProp<RouteName extends ModalRoutes> = StackNavigationProp<AppParamList, RouteName>;
 
 export type ScreenProps = StackScreenProps<RootParamList, RootRoutes.Main>;
 export type ScreenNavigation = StackNavigationProp<RootParamList, RootRoutes.Main>;
+
+export enum HomeTabRoutes {
+  Main = 'main',
+  Bookshelves = 'bookshelves',
+  Search = 'home-search',
+  Profile = 'profile',
+}
+
+export type HomeTabParamList = {
+  main: undefined;
+  bookshelves: undefined;
+  'home-search': undefined;
+  profile: undefined;
+};
+
+export type HomeTabScreenProps<RouteName extends keyof HomeTabParamList> = CompositeScreenProps<
+  BottomTabScreenProps<HomeTabParamList, RouteName>,
+  MainScreenProps<MainRoutes.Home>
+>;
 
 export const useNav = () => useNavigation<StackNavigationProp<RootParamList, RootRoutes.Main>>();

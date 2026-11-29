@@ -1,7 +1,8 @@
 import React from 'react';
-import { TouchableOpacity, View, Text } from 'react-native';
-import { DayType } from './utils';
+import { Text, TouchableOpacity, View } from 'react-native';
+
 import { styles } from './styles';
+import type { DayType } from './utils';
 
 interface Props {
   onPress: (date: Date) => void;

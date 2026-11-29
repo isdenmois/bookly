@@ -1,13 +1,17 @@
-import React, { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
-import { Portal } from '@gorhom/portal';
-import Book from 'store/book';
-import { Tag } from 'components';
-import { t } from 'services';
-import { LocalReviewList } from './components/local-review-list';
-import { FantlabReviewList } from './components/fantlab-review-list';
-import { ReviewsButtons } from './reviews-buttons';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Portal } from '@gorhom/portal';
+
+import { Tag } from '@/components';
+import { t } from '@/services';
+import type Book from '@/store/book';
+import { useEvent } from '@/utils/use-event';
+
+import { FantlabReviewList } from './components/fantlab-review-list';
+import { LocalReviewList } from './components/local-review-list';
+import { ReviewsButtons } from './reviews-buttons';
 
 interface Props {
   book: Book;
@@ -18,8 +22,8 @@ export const ReviewsTab = (props: Props) => {
   const [source, setSource] = useState(isLiveLib ? 'LiveLib' : 'Fantlab');
   const [sort, setSort] = useState('rating');
   const type = isLiveLib ? 'LiveLib' : source;
-  const bookId = isLiveLib || type === 'Fantlab' ? props.book.id : props.book.lid;
-  const toggleSearchSource = useCallback(() => setSource(prev => (prev === 'Fantlab' ? 'Livelib' : 'Fantlab')), []);
+  const bookId = isLiveLib || type === 'Fantlab' ? props.book.id : (props.book.lid ?? '');
+  const toggleSearchSource = useEvent(() => setSource(prev => (prev === 'Fantlab' ? 'Livelib' : 'Fantlab')));
 
   return (
     <View style={styles.container}>
@@ -50,7 +54,7 @@ interface SelectReviewSortProps {
 
 function SelectReviewSort(props: SelectReviewSortProps) {
   const { setSort, sort } = props;
-  const onPress = useCallback(() => setSort(sort), [setSort, sort]);
+  const onPress = useEvent(() => setSort(sort));
   const isSelected = sort === props.selected;
 
   return <Tag title={props.title} selected={isSelected} onPress={onPress} outline />;

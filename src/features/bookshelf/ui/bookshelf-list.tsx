@@ -1,24 +1,24 @@
-import React, { FC } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { memo } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { BookThumbnail } from 'entities/book';
-import { Text } from 'components/text';
-import { ReadableAtom } from 'nanostores';
 import { useStore } from '@nanostores/react';
+import type { ReadableAtom } from 'nanostores';
 
-import Book from 'store/book';
-import { RecyclerList } from 'components/recycler-list';
-import type { LimitedList } from 'shared/lib';
+import { RecyclerList } from '@/components/recycler-list';
+import { Text } from '@/components/text';
+import { BookThumbnail } from '@/entities/book';
+import type { LimitedList } from '@/shared/lib';
+import type Book from '@/store/book';
 
 interface Props {
   list: ReadableAtom<LimitedList<Book>>;
   title?: string;
-  onViewAllPress?();
+  onViewAllPress?: () => void;
   counterTestId?: string;
 }
 
-export const Bookshelf: FC<Props> = ({ title, counterTestId, list, onViewAllPress }) => {
+export const Bookshelf = memo<Props>(({ title, counterTestId, list, onViewAllPress }) => {
   const { items, totalCount } = useStore(list);
 
   return (
@@ -48,9 +48,9 @@ export const Bookshelf: FC<Props> = ({ title, counterTestId, list, onViewAllPres
       </View>
     </>
   );
-};
+});
 
-const renderBook = (type, book: Book) => <BookThumbnail book={book} title='title' />;
+const renderBook = (type: string | number, book: Book) => <BookThumbnail book={book} title='title' />;
 
 const styles = StyleSheet.create({
   header: {

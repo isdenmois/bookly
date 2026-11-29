@@ -1,14 +1,14 @@
-import React from 'react';
-import { View, KeyboardAvoidingView } from 'react-native';
-import { Button, Icon, ListItem } from 'components';
-import { Text } from 'components/text';
-import { ActivityIndicator } from 'components/activity-indicator';
-import { StyleSheet } from 'react-native-unistyles';
+import { KeyboardAvoidingView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { loginPalette } from 'styles';
+import { StyleSheet } from 'react-native-unistyles';
 
-import { LoginTriangles } from './login-triangles';
+import { Button, Icon, ListItem } from '@/components';
+import { ActivityIndicator } from '@/components/activity-indicator';
+import { Text } from '@/components/text';
+import { loginPalette } from '@/styles';
+
 import { useLoginStore } from './login.store';
+import { LoginTriangles } from './login-triangles';
 
 export function LoginScreen() {
   const { login, setLogin, submit, submitting } = useLoginStore();

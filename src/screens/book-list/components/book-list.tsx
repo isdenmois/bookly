@@ -1,19 +1,23 @@
 import React from 'react';
-import _ from 'lodash';
 import { Text } from 'react-native';
-import withObservables from '@nozbe/with-observables';
-import { Where } from '@nozbe/watermelondb/QueryDescription';
-import { ScrollToTopContext } from 'utils/scroll-to-top';
-import { BookSort, BookFilters } from 'types/book-filters';
-import { database } from 'store';
-import Book from 'store/book';
-import { BookItem, Button } from 'components';
-import { EmptyResult } from 'components/fetcher';
-import { RecyclerList } from 'components/recycler-list';
-import { BookListFilters } from './book-list-filters';
-import { t } from 'services';
-import { daysAmount } from 'utils/date';
 import { StyleSheet } from 'react-native-unistyles';
+
+import type { Where } from '@nozbe/watermelondb/QueryDescription';
+import withObservables from '@nozbe/with-observables';
+import _ from 'lodash';
+import type { Observable } from 'rxjs';
+
+import { BookItem, Button } from '@/components';
+import { EmptyResult } from '@/components/fetcher';
+import { RecyclerList } from '@/components/recycler-list';
+import { t } from '@/services';
+import { database } from '@/store';
+import type Book from '@/store/book';
+import type { BookFilters, BookSort } from '@/types/book-filters';
+import { daysAmount } from '@/utils/date';
+import { ScrollToTopContext } from '@/utils/scroll-to-top';
+
+import { BookListFilters } from './book-list-filters';
 
 interface Props {
   query: Where[];
@@ -25,16 +29,17 @@ interface Props {
   readonly?: boolean;
 }
 
+type OwnProps = Omit<Props, 'books'>;
+
 const YEAR = 1000 * 60 * 60 * 24 * daysAmount();
 
-const withBooks: Function = withObservables(['query', 'sort'], ({ query, sort }: Props) => ({
+const withBooks = withObservables<OwnProps, { books: Observable<Book[]> }>(['query', 'sort'], ({ query, sort }) => ({
   books: bookListQuery(query).observeWithColumns(sort ? [sort.field] : []),
 }));
 
 const ITEM_HEIGHT = 116;
 
-@withBooks
-export class BookList extends React.PureComponent<Props> {
+class BookListComponent extends React.PureComponent<Props> {
   static contextType = ScrollToTopContext;
   declare context: { scroll: () => void; setScroll: (node: any) => void };
 
@@ -65,13 +70,13 @@ export class BookList extends React.PureComponent<Props> {
       <>
         <BookListFilters filters={this.props.filters} onChange={this.props.onChange} />
         <Text style={styles.found}>
-          {t('common.found')}: {this.props.books.length}
+          {t('common.found')}: {this.props.books?.length}
         </Text>
       </>
     );
   }
 
-  private rowRenderer = (type, book) => {
+  private rowRenderer = (type: string | number, book: Book) => {
     return <BookItem book={book} cacheThumbnail />;
   };
 
@@ -84,7 +89,7 @@ export class BookList extends React.PureComponent<Props> {
       return null;
     }
 
-    const label = year || date.to.getTime() - date.from.getTime() > YEAR ? 'Еще год' : 'Еще месяц';
+    const label = year || (date && date.to.getTime() - date.from.getTime() > YEAR) ? 'Еще год' : 'Еще месяц';
 
     return (
       <Button
@@ -98,26 +103,35 @@ export class BookList extends React.PureComponent<Props> {
   };
 
   private increaseDateFilter = () => {
-    const { year, date } = this.props.filters;
+    const { year } = this.props.filters;
     let filters = this.props.filters;
+    let date = filters.date;
 
     if (year) {
       filters = _.omit(filters, ['year']);
-      filters.date = { from: new Date(year, 0, 1), to: new Date(year, 11, 31) };
-    } else {
+      date = { from: new Date(year, 0, 1), to: new Date(year, 11, 31) };
+    } else if (date) {
       filters = _.clone(filters);
-      filters.date = _.clone(date);
+      date = _.clone(date);
     }
 
-    if (year || filters.date.to.getTime() - filters.date.from.getTime() > YEAR) {
-      filters.date.from.setFullYear(filters.date.from.getFullYear() - 1);
+    if (!date) {
+      return;
+    }
+
+    filters.date = date;
+
+    if (year || date.to.getTime() - date.from.getTime() > YEAR) {
+      date.from.setFullYear(date.from.getFullYear() - 1);
     } else {
-      filters.date.from.setMonth(filters.date.from.getMonth() - 1);
+      date.from.setMonth(date.from.getMonth() - 1);
     }
 
     this.props.onChange(filters);
   };
 }
+
+export const BookList = withBooks(BookListComponent);
 
 const styles = StyleSheet.create(theme => ({
   scrollContainer: {
@@ -143,5 +157,5 @@ const styles = StyleSheet.create(theme => ({
 }));
 
 function bookListQuery(query: Where[]) {
-  return database.collections.get('books').query(...query);
+  return database.collections.get<Book>('books').query(...query);
 }

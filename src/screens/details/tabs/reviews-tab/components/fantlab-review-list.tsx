@@ -1,7 +1,10 @@
-import React, { FC, useCallback } from 'react';
-import { api } from 'services';
-import { RemoteReview as IRemoteReview } from 'services/api/fantlab/review-list';
-import { Fetcher } from 'components';
+import type { FC } from 'react';
+import { useCallback } from 'react';
+
+import { Fetcher } from '@/components';
+import { api } from '@/services';
+import type { RemoteReview as IRemoteReview } from '@/services/api/fantlab/review-list';
+
 import { RemoteReview } from './remote-review';
 
 interface Props {

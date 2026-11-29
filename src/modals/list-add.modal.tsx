@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { TextInput } from 'react-native';
-import { Dialog, Button } from 'components';
-import { t, database } from 'services';
-import { createList } from 'store/list';
-import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Button, Dialog } from '@/components';
+import type { ModalRoutes, ModalScreenProps } from '@/navigation/routes';
+import { database, t } from '@/services';
+import { createList } from '@/store/list';
 
 type Props = ModalScreenProps<ModalRoutes.ListAdd>;
 
@@ -14,7 +15,7 @@ export const ListAddModal = ({ navigation }: Props) => {
     createList(database, name);
     navigation.goBack();
   };
-  const onPress = name ? create : null;
+  const onPress = name ? create : undefined;
 
   return (
     <Dialog style={styles.dialog} title='modal.list-add' onApply={onPress}>

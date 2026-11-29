@@ -1,12 +1,13 @@
-import React, { memo, useCallback } from 'react';
-import { Text, View, TouchableOpacity } from 'react-native';
-import { api, getNavigation } from 'services';
-import { Fetcher, Thumbnail } from 'components';
-import { BookSimilar } from 'services/api/fantlab/similar';
-import { BookExtended } from 'types/book-extended';
-import Book from 'store/book';
-import { MainRoutes } from 'navigation/routes';
+import { memo, useCallback } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Fetcher, Thumbnail } from '@/components';
+import { MainRoutes } from '@/navigation/routes';
+import { api, getNavigation } from '@/services';
+import type { BookSimilar } from '@/services/api/fantlab/similar';
+import type Book from '@/store/book';
+import type { BookExtended } from '@/types/book-extended';
 
 interface Props {
   book: Book & BookExtended;

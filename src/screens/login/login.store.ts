@@ -1,11 +1,13 @@
-import { settings, syncService } from 'services';
+import { useState } from 'react';
 import { ToastAndroid } from 'react-native';
-import { useState, useCallback } from 'react';
+
+import { settings, syncService } from '@/services';
+import { useEvent } from '@/utils/use-event';
 
 export function useLoginStore() {
   const [login, setLogin] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const submit = useCallback(async () => {
+  const submit = useEvent(async () => {
     setSubmitting(true);
     const writableSettings: any = settings;
 
@@ -16,14 +18,14 @@ export function useLoginStore() {
 
       settings.set('userId', login);
     } catch (e) {
-      ToastAndroid.show(e?.message || 'Не удалось войти', ToastAndroid.SHORT);
+      ToastAndroid.show(e instanceof Error ? e.message : 'Не удалось войти', ToastAndroid.SHORT);
 
       writableSettings.userId = '';
     } finally {
       setLogin('');
       setSubmitting(false);
     }
-  }, [login]);
+  });
 
   return { login, setLogin, submit, submitting };
 }

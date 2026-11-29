@@ -1,6 +1,9 @@
 import _ from 'lodash';
-import { t } from 'services';
-import { IRow, StatTab, TabTransition, notTotal, openRead, StatBook, withReads } from './shared';
+
+import { t } from '@/services';
+
+import type { IRow, StatBook, StatTab, TabTransition } from './shared';
+import { notTotal, openRead, withReads } from './shared';
 
 export interface RatingRow extends IRow {
   rating: number | string;
@@ -12,8 +15,12 @@ function ByRatingFactory(books: StatBook[]): RatingRow[] {
   let totalCount = 0;
 
   books.forEach(book => {
-    result[10 - book.rating].count++;
-    result[10 - book.rating].items.push(book);
+    const row = result[10 - book.rating];
+
+    if (!row) return;
+
+    row.count++;
+    row.items?.push(book);
     totalCount++;
   });
 

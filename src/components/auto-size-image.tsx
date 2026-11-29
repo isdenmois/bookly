@@ -1,12 +1,14 @@
 import React from 'react';
-import Image, { ImageStyle } from '@d11/react-native-fast-image';
+
+import type { OnLoadEvent, Source } from '@d11/react-native-fast-image';
+import Image from '@d11/react-native-fast-image';
 
 interface Props {
   url: string;
   auto: 'width' | 'height';
   height: number;
   width?: number;
-  style?: ImageStyle;
+  style?: any;
   cache?: boolean;
 }
 
@@ -19,8 +21,8 @@ const CACHE: Map<string, ImageSize> = new Map();
 
 export class AutoSizeImage extends React.PureComponent<Props, ImageSize> {
   state: ImageSize = this.getInitialState();
-  private _source = null;
-  private _style = null;
+  private _source: Source | null = null;
+  private _style: any[] | null = null;
 
   get source() {
     if (!this._source || this.props.url !== this._source.uri) {
@@ -48,26 +50,28 @@ export class AutoSizeImage extends React.PureComponent<Props, ImageSize> {
   }
 
   getInitialState(): ImageSize {
-    if (CACHE.has(this.props.url)) {
-      return this.getImageSize(CACHE.get(this.props.url));
+    const cached = CACHE.get(this.props.url);
+
+    if (cached) {
+      return this.getImageSize(cached);
     }
 
-    return { width: this.props.width, height: this.props.height };
+    return { width: this.props.width ?? 0, height: this.props.height };
   }
 
   getImageSize(original: ImageSize): ImageSize {
     let { width, height } = this.props;
 
     if (this.props.auto === 'height') {
-      height = (original.height * width) / original.width;
+      height = (original.height * (width ?? 0)) / original.width;
     } else {
       width = (original.width * height) / original.height;
     }
 
-    return { width, height };
+    return { width: width ?? 0, height: height ?? 0 };
   }
 
-  setSize = event => {
+  setSize = (event: OnLoadEvent) => {
     const { width, height } = event.nativeEvent;
 
     if (!CACHE.has(this.props.url)) {

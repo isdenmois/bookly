@@ -1,8 +1,10 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { View } from 'react-native';
-import { BookExtended } from 'types/book-extended';
-import { CollapsibleChildren } from './collapsible-children';
 import { StyleSheet } from 'react-native-unistyles';
+
+import type { BookExtended } from '@/types/book-extended';
+
+import { CollapsibleChildren } from './collapsible-children';
 
 interface Props {
   book: BookExtended;

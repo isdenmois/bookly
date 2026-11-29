@@ -1,22 +1,25 @@
-import _ from 'lodash';
 import { Q } from '@nozbe/watermelondb';
-import { Where } from '@nozbe/watermelondb/QueryDescription';
-import { BookFilters, BookSort, Interval } from 'types/book-filters';
-import { sanitizeLike } from 'utils/sanitize';
-import { settings } from 'services';
+import type { Where } from '@nozbe/watermelondb/QueryDescription';
+import _ from 'lodash';
+
+import { settings } from '@/services';
+import type { BookFilters, BookSort, Interval } from '@/types/book-filters';
+import { sanitizeLike } from '@/utils/sanitize';
 
 const HALF_DAY = 12 * 60 * 60 * 1000;
 
-const ON_FITLERS = {
-  author(author) {
+type WhereFn = (value: any) => Where;
+
+const ON_FITLERS: Record<string, WhereFn> = {
+  author(author: { id: string }) {
     return Q.on('book_authors', 'author_id', author.id);
   },
-  list(list) {
+  list(list: { id: string }) {
     return Q.on('list_books', 'list_id', list.id);
   },
 };
 
-const WHERE_FILTERS = {
+const WHERE_FILTERS: Record<string, WhereFn> = {
   type: whereFilter('type'),
   status: whereFilter('status'),
   year(year: number) {
@@ -28,7 +31,7 @@ const WHERE_FILTERS = {
 
     return Q.where('date', dateFilter);
   },
-  date({ from, to }: Interval<Date>) {
+  date({ from, to }: Interval<Date | number>) {
     from = from instanceof Date ? from : new Date(from);
     to = to instanceof Date ? to : new Date(to);
     const dateFilter = Q.between(from.getTime() - HALF_DAY, to.getTime() + HALF_DAY);
@@ -49,26 +52,28 @@ const WHERE_FILTERS = {
 
     return Q.where('date', Q.gte(min));
   },
-  paper(value) {
+  paper(value: string) {
     return Q.where('paper', value === 'y' ? true : Q.notEq(true));
   },
-  audio(value) {
+  audio(value: string) {
     return Q.where('audio', value === 'y' ? true : Q.notEq(true));
   },
-  withoutTranslation(value) {
+  withoutTranslation(value: string) {
     return Q.where('without_translation', value === 'y' ? true : Q.notEq(true));
   },
-  leave(value) {
+  leave(value: string) {
     return Q.where('leave', value === 'y' ? true : Q.notEq(true));
   },
 };
 
 export function createQueryState(filters: Partial<BookFilters>, sort: BookSort) {
   const and = buildQueries(WHERE_FILTERS, filters);
-  let query = [...buildQueries(ON_FITLERS, filters), and.length > 1 ? Q.and(...and) : and[0]] as Where[];
+  let query: Where[] = [...buildQueries(ON_FITLERS, filters), ...(and.length > 1 ? [Q.and(...and)] : and)];
 
   if (filters.reads?.length) {
-    query = query.map(where => (where.type === 'and' ? Q.or(Q.where('id', Q.oneOf(filters.reads)), where) : where));
+    const reads = filters.reads;
+
+    query = query.map(where => (where.type === 'and' ? Q.or(Q.where('id', Q.oneOf(reads)), where) : where));
   }
 
   return {
@@ -78,12 +83,14 @@ export function createQueryState(filters: Partial<BookFilters>, sort: BookSort) 
   };
 }
 
-function buildQueries(filters, values: Partial<BookFilters>): Where[] {
-  const mapFilter = (fn, key) => (values[key] ? fn(values[key]) : null);
+function buildQueries(filters: Record<string, WhereFn>, values: Partial<BookFilters>): Where[] {
+  return _.map(filters, (fn, key) => {
+    const value = values[key as keyof BookFilters];
 
-  return _.map(filters, mapFilter).filter(_.identity);
+    return value ? fn(value) : null;
+  }).filter((where): where is Where => !!where);
 }
 
-function whereFilter(field) {
+function whereFilter(field: string): WhereFn {
   return value => Q.where(field, value);
 }

@@ -1,10 +1,10 @@
 import { Q } from '@nozbe/watermelondb';
 import _ from 'lodash';
 
-import { settings } from 'services';
-import { database } from 'store';
-import Book from 'store/book';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
+import { settings } from '@/services';
+import { database } from '@/store';
+import type Book from '@/store/book';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
 
 export function listBooksQuery(listId: string) {
   return database.collections

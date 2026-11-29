@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import _ from 'lodash';
+
 import { api } from './api';
-import { serialize, settings } from './settings';
+import { type Setting, serialize, settings } from './settings';
 
 let saving = false;
 let needsToSave = false;
-const omitFields = ['userId', 'fantlabAuth', 'persistState', 'mode'];
+const omitFields: Setting[] = ['userId', 'fantlabAuth', 'persistState', 'mode'];
 const SETTINGS_KEY = 'SESSION_KEY';
 
 export async function saveSettings() {
@@ -52,14 +53,14 @@ export async function loadLocalSettings() {
   try {
     const settingsText = await AsyncStorage.getItem(SETTINGS_KEY);
 
-    settings.multiSet(JSON.parse(settingsText) || {});
+    settings.multiSet(JSON.parse(settingsText || '{}') || {});
   } catch (error) {
-    console.warn(error.toString());
+    console.warn(String(error));
   }
 }
 
 settings.watchAll(field => {
-  if (!omitFields.includes(field)) {
+  if (field && !omitFields.includes(field)) {
     needsToSave = true;
   }
 

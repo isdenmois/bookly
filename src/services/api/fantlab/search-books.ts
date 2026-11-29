@@ -1,10 +1,27 @@
 import _ from 'lodash';
+
 import { api } from '../base/api';
 
 type Params = { q: string };
 
+export interface RemoteSearchBook {
+  id: string;
+  title: string;
+  thumbnail: string;
+  author: string;
+  authors: { id: string; name: string }[];
+  type: string;
+  search: string;
+}
+
+export interface SearchBooksResult {
+  items: RemoteSearchBook[];
+  total: number;
+}
+
+// The response is unvalidated remote JSON, hence `any` at the mapping boundary.
 const response = {
-  items: result =>
+  items: (result: any) =>
     _.map(result.matches, (w: any) => ({
       id: String(w.work_id),
       title: w.rusname || w.name,
@@ -20,4 +37,4 @@ const response = {
 export default api
   .get<Params>('/search-works')
   .query('q', q => q.trim().replace(/\s+/g, '+'))
-  .response(response);
+  .response<SearchBooksResult>(response);

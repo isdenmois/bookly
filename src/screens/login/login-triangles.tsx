@@ -2,13 +2,14 @@ import * as React from 'react';
 import { Dimensions, View } from 'react-native';
 import Triangle from 'react-native-triangle';
 import { StyleSheet } from 'react-native-unistyles';
-import { loginPalette } from 'styles';
+
+import { loginPalette } from '@/styles';
 
 export class LoginTriangles extends React.PureComponent<any> {
   width: number = 0;
   height: number = 0;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
 
     const { height, width } = Dimensions.get('window');

@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { Text, View, TouchableOpacity } from 'react-native';
-import { t } from 'services';
-import { ListItem } from 'components';
+import type React from 'react';
+import { useEffect, useState } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { ListItem } from '@/components';
+import { t } from '@/services';
 
 interface Props {
   title: string;
@@ -28,7 +30,7 @@ export function OpenableListItem({ title, viewValue, children, onClear, onClose 
 
   return (
     <ListItem
-      onPress={opened ? null : open}
+      onPress={opened ? undefined : open}
       opened={opened}
       value={viewValue}
       clearable={defined && !opened}

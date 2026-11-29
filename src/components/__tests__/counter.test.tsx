@@ -1,5 +1,5 @@
-import React from 'react';
 import { render } from '@testing-library/react-native';
+
 import { Counter } from '../counter';
 
 it('Counter renders its value and label', async () => {

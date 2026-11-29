@@ -1,14 +1,16 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { ScrollView } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { saveSettings } from 'services/settings-sync';
-import { Setting } from 'services/settings';
-import { Screen } from 'components';
+
+import { Screen } from '@/components';
+import type { Setting } from '@/services/settings';
+import { saveSettings } from '@/services/settings-sync';
+
+import { BookListSort } from './components/book-list-sort';
+import { LanguageSelector } from './components/language-selector';
 import { SettingsEditor } from './components/settings-param-editor';
 import { SettingsParamToggler } from './components/settings-param-toggler';
-import { BookListSort } from './components/book-list-sort';
 import { ThemeSelector } from './components/theme-selector';
-import { LanguageSelector } from './components/language-selector';
 
 enum SettingType {
   Editor,

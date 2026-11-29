@@ -1,6 +1,8 @@
-import { atom } from 'nanostores';
 import { Alert, ToastAndroid } from 'react-native';
-import { api } from 'services';
+
+import { atom } from 'nanostores';
+
+import { api } from '@/services';
 
 export const $isRemoving = atom(false);
 
@@ -14,7 +16,7 @@ export async function removeDeleted() {
 
     ToastAndroid.show(message, ToastAndroid.SHORT);
   } catch (e) {
-    Alert.alert('Error', e?.message ?? "Can't remove deleted");
+    Alert.alert('Error', e instanceof Error ? e.message : "Can't remove deleted");
   }
 
   $isRemoving.set(false);

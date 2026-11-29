@@ -1,8 +1,10 @@
 import React from 'react';
-import { TextInput, View, ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
+import { TextInput, type TextInputInstance, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
-import { Icon } from 'components/icon';
-import { TouchIcon } from 'components/touch-icon';
+
+import { Icon } from '@/components/icon';
+import { TouchIcon } from '@/components/touch-icon';
 
 interface Props {
   value: string;
@@ -10,7 +12,7 @@ interface Props {
   onChange: (value: string) => void;
   onSearch: (value?: string) => void;
   autoFocus?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
   placeholder?: string;
   onBack?: () => void;
   onClose?: () => void;
@@ -29,7 +31,7 @@ export function SearchBar({
   autoFocus,
   placeholder,
 }: Props) {
-  const input = React.useRef<TextInput>(null);
+  const input = React.useRef<TextInputInstance>(null);
   const { theme } = useUnistyles();
 
   const focus = () => input.current?.focus();

@@ -1,17 +1,18 @@
-import React, { FC, useState } from 'react';
+import type { FC } from 'react';
+import { useState } from 'react';
 import { Dimensions, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
 import { useStore } from '@nanostores/react';
 
-import { $currentBooks } from 'entities/book';
+import { Carousel } from '@/components';
+import { Text } from '@/components/text';
+import { $currentBooks } from '@/entities/book';
+import { ModalRoutes } from '@/navigation/routes';
+import { openModal } from '@/services';
 
-import { openModal } from 'services';
-import { ModalRoutes } from 'navigation/routes';
-import { Carousel } from 'components';
-import { Text } from 'components/text';
-
-import { NowReadingBook } from './now-reading-book';
 import { EmptyBook } from './empty-book';
+import { NowReadingBook } from './now-reading-book';
 
 const PADDINGS = 32;
 

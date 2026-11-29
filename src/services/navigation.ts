@@ -1,9 +1,10 @@
 import { createRef } from 'react';
-import { MainNavigationProp, MainRoutes, ModalParamList, ModalRoutes } from 'navigation/routes';
+
+import type { MainNavigationProp, MainRoutes, ModalParamList, ModalRoutes } from '@/navigation/routes';
 
 const navigationRef = createRef<any>();
 
-export function setNavigation(navigation) {
+export function setNavigation(navigation: MainNavigationProp<MainRoutes.Home>) {
   navigationRef.current = navigation;
 }
 

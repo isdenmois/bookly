@@ -1,8 +1,10 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { SearchBar, TouchIcon } from 'components';
-import { t } from 'services';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { SearchBar, TouchIcon } from '@/components';
+import { t } from '@/services';
+import { useEvent } from '@/utils/use-event';
 
 interface Props {
   search: string;
@@ -12,14 +14,14 @@ interface Props {
 export function BookSelectHeader(props: Props) {
   const [opened, setOpened] = useState(false);
   const [value, setValue] = useState('');
-  const openSearch = useCallback(() => setOpened(true), []);
-  const toSearch = useCallback(() => {
+  const openSearch = useEvent(() => setOpened(true));
+  const toSearch = useEvent(() => {
     setOpened(false);
 
     if (props.search !== value) {
       props.onChange(value);
     }
-  }, [value, props.search]);
+  });
 
   useEffect(() => {
     setValue(props.search);

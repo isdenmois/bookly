@@ -14,4 +14,5 @@ export default api
   .post<Login>('/login')
   .contentType('application/x-www-form-urlencoded')
   .redirect('manual')
-  .body((login, password) => ({ login, password }));
+  .body((login, password) => ({ login, password }))
+  .response<FantlabLoginRequest>(data => data as FantlabLoginRequest);

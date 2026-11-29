@@ -1,12 +1,13 @@
 import React from 'react';
 import { ScrollView, TextInput, ToastAndroid } from 'react-native';
-import { createReview } from 'store/review';
-import { dbAction } from 'services/db';
-import { database } from 'store';
-import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
-import { t } from 'services';
-import { Button, Dialog } from 'components';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Button, Dialog } from '@/components';
+import type { ModalRoutes, ModalScreenProps } from '@/navigation/routes';
+import { t } from '@/services';
+import { dbAction } from '@/services/db';
+import { database } from '@/store';
+import { createReview } from '@/store/review';
 
 type Props = ModalScreenProps<ModalRoutes.ReviewWrite>;
 
@@ -18,7 +19,7 @@ interface State {
 const NUMBER_OF_LINES = 10;
 
 export class ReviewWriteModal extends React.Component<Props, State> {
-  state = { changed: false, body: this.props.route.params.review ? this.props.route.params.review.body : '' };
+  state: State = { changed: false, body: this.props.route.params.review ? this.props.route.params.review.body : '' };
 
   buttonTitle = t(this.props.route.params.review ? 'button.update' : 'button.add');
 
@@ -26,7 +27,11 @@ export class ReviewWriteModal extends React.Component<Props, State> {
     const changed = this.state.changed && Boolean(this.state.body);
 
     return (
-      <Dialog style={styles.dialog} title={this.props.route.params.book.title} onApply={changed && this.save}>
+      <Dialog
+        style={styles.dialog}
+        title={this.props.route.params.book.title}
+        onApply={changed ? this.save : undefined}
+      >
         <ScrollView style={styles.scroll}>
           <TextInput
             style={styles.text}
@@ -49,7 +54,7 @@ export class ReviewWriteModal extends React.Component<Props, State> {
     );
   }
 
-  setBody = body => this.setState({ body, changed: true });
+  setBody = (body: string) => this.setState({ body, changed: true });
 
   save = () => {
     if (this.props.route.params.review) {
@@ -62,7 +67,11 @@ export class ReviewWriteModal extends React.Component<Props, State> {
   };
 
   async updateReview() {
-    await this.props.route.params.review.setBody(this.state.body);
+    const review = this.props.route.params.review;
+
+    if (!review) return;
+
+    await review.setBody(this.state.body);
 
     ToastAndroid.show(t('modal.review-updated'), ToastAndroid.SHORT);
   }

@@ -1,14 +1,18 @@
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import _ from 'lodash';
-import { TouchableOpacity, Text, View, Linking } from 'react-native';
-import withObservables from '@nozbe/with-observables';
-import { Where } from '@nozbe/watermelondb/QueryDescription';
-import { MainRoutes } from 'navigation/routes';
-import Book from 'store/book';
-import { Button, Thumbnail } from 'components';
-import { getNavigation, t } from 'services';
-import { database } from 'store';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Linking, Text, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import type { Query } from '@nozbe/watermelondb';
+import type { Where } from '@nozbe/watermelondb/QueryDescription';
+import withObservables from '@nozbe/with-observables';
+import _ from 'lodash';
+
+import { Button, Thumbnail } from '@/components';
+import { MainRoutes } from '@/navigation/routes';
+import { getNavigation, t } from '@/services';
+import { database } from '@/store';
+import type Book from '@/store/book';
+import { useEvent } from '@/utils/use-event';
 
 interface Props {
   query: Where[];
@@ -16,7 +20,7 @@ interface Props {
   books?: Book[];
 }
 
-export function openInTelegram(text) {
+export function openInTelegram(text: string) {
   Linking.openURL(`booksearch://${text}`);
 }
 
@@ -24,14 +28,11 @@ function BookSelectorComponent({ books, openFilters }: Props) {
   const [index, setIndex] = useState(0);
   useEffect(() => setIndex(0), [books]);
   const list = useMemo(() => generate(books), [books]);
-  const more = useCallback(() => setIndex(index < list.length - 1 ? index + 1 : 0), [index, list]);
-  const openTelegram = useCallback(() => openInTelegram(list[index].title), [list, index]);
-  const openBook = useCallback(
-    () => getNavigation().push(MainRoutes.Details, { bookId: list[index].id }),
-    [list, index],
-  );
+  const more = useEvent(() => setIndex(index < list.length - 1 ? index + 1 : 0));
+  const openTelegram = useEvent(() => openInTelegram(list[index].title));
+  const openBook = useEvent(() => getNavigation().push(MainRoutes.Details, { bookId: list[index].id }));
 
-  if (!list || !list[index]) {
+  if (!list?.[index]) {
     return (
       <View style={styles.container}>
         <View style={styles.book}>
@@ -55,7 +56,7 @@ function BookSelectorComponent({ books, openFilters }: Props) {
             height={370}
             auto='width'
             title={book.title}
-            url={book.thumbnail}
+            url={book.thumbnail ?? undefined}
             cache
           />
         </TouchableOpacity>
@@ -117,14 +118,12 @@ const styles = StyleSheet.create(theme => ({
   },
 }));
 
-export const BookSelector = withObservables(['query'], booksQuery)(React.memo(BookSelectorComponent));
+const withBooks = withObservables<Props, { books: Query<Book> }>(['query'], ({ query }) => ({
+  books: database.collections.get<Book>('books').query(...query),
+}));
 
-function booksQuery({ query }: Props) {
-  return {
-    books: database.collections.get('books').query(...query),
-  };
-}
+export const BookSelector = withBooks(React.memo(BookSelectorComponent));
 
-function generate(books: Book[]) {
+function generate(books: Book[] = []) {
   return _.shuffle(books);
 }

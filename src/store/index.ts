@@ -1,25 +1,29 @@
+import type { Model } from '@nozbe/watermelondb';
+import { Database } from '@nozbe/watermelondb';
 import _ from 'lodash';
 import { Subject } from 'rxjs';
-import { Database } from '@nozbe/watermelondb';
-import { patchMethod } from 'utils/patch-method';
 import { debounceTime } from 'rxjs/operators';
+
+import { IS_E2E } from '@/services/config';
+import { patchMethod } from '@/utils/patch-method';
+
 import { adapter } from './adapter';
-import Book from './book';
 import Author from './author';
+import Book from './book';
 import BookAuthor from './book-author';
-import Review from './review';
 import List from './list';
 import ListBook from './list-book';
-import { IS_E2E } from 'services/config';
+import Review from './review';
 
 export const database = new Database({
   adapter,
   modelClasses: [Book, Author, BookAuthor, Review, List, ListBook] as any,
 });
 
-const isSyncStatusUpdated = model => model.syncStatus && model.syncStatus !== 'synced';
+const isSyncStatusUpdated = (model: Model & { syncStatus?: string }) =>
+  model.syncStatus && model.syncStatus !== 'synced';
 
-const changes = new Subject();
+const changes = new Subject<boolean>();
 
 let timeout: any = null;
 const notify = () => {
@@ -32,8 +36,8 @@ const notify = () => {
   });
 };
 
-patchMethod(database, 'batch', function () {
-  if (_.flatten(arguments).some(isSyncStatusUpdated)) {
+patchMethod(database, 'batch', (...args: unknown[]) => {
+  if (_.flatten(args).some(model => isSyncStatusUpdated(model as Model & { syncStatus?: string }))) {
     notify();
   }
 });

@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo } from 'react';
-import { Animated, View, Text, TouchableWithoutFeedback, TouchableOpacity } from 'react-native';
-import { t } from 'services';
-import { confirm } from 'screens/details/tabs/details-tab/book-details-lines';
-import { useNavigation } from '@react-navigation/core';
-import { StyleSheet } from 'react-native-unistyles';
+import { useEffect, useMemo } from 'react';
+import { Animated, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native-unistyles';
+
+import { useNavigation } from '@react-navigation/core';
+
+import { confirm } from '@/screens/details/tabs/details-tab/book-details-lines';
+import { t } from '@/services';
 
 export interface Action {
   id: string;
@@ -59,7 +61,7 @@ export function ActionSheet({ actions, onSelect }: Props) {
   );
 }
 
-function select(action: Action, onSelect, onBack) {
+function select(action: Action, onSelect: (id: string) => void, onBack: () => void) {
   onBack();
 
   if (action.dangerous) {

@@ -1,5 +1,7 @@
-import { atom, onMount, ReadableAtom } from 'nanostores';
-import { State } from 'utils/state';
+import type { ReadableAtom } from 'nanostores';
+import { atom, onMount } from 'nanostores';
+
+import type { State } from '@/utils/state';
 
 export function fromState<T, K extends keyof T>(state: State<T>, field: K): ReadableAtom<T[K]> {
   const store = atom<T[K]>(state[field]);
@@ -10,7 +12,9 @@ export function fromState<T, K extends keyof T>(state: State<T>, field: K): Read
     store.set(state.getState()[field]);
 
     state.watch(field, value => {
-      store.set(value);
+      if (value !== undefined) {
+        store.set(value);
+      }
     });
   });
 

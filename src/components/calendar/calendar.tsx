@@ -1,9 +1,10 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
+
 import Month from './month';
 
 interface RangeType {
   startDate: Date;
-  endDate: Date;
+  endDate?: Date;
 }
 
 interface Props {
@@ -30,8 +31,8 @@ export class Calendar extends Component<Props, State> {
 
   handlePressDay = (date: Date) => {
     const { startDate, endDate } = this.state;
-    let newStartDate;
-    let newEndDate;
+    let newStartDate: Date | undefined;
+    let newEndDate: Date | undefined;
 
     if (this.props.disableRange) {
       newStartDate = date;
@@ -111,8 +112,8 @@ export class Calendar extends Component<Props, State> {
         startDate={this.state.startDate}
         endDate={this.state.endDate}
         disableRange={disableRange}
-        prevMonth={isPrevEnabled && this.prevMonth}
-        nextMonth={isNextEnabled && this.nextMonth}
+        prevMonth={isPrevEnabled ? this.prevMonth : undefined}
+        nextMonth={isNextEnabled ? this.nextMonth : undefined}
         prevYear={this.prevYear}
         nextYear={this.nextYear}
       />

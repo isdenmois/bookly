@@ -1,6 +1,7 @@
-import { fromState } from 'shared/lib';
-import { settings } from 'services/settings';
 import { atom, computed } from 'nanostores';
+
+import { settings } from '@/services/settings';
+import { fromState } from '@/shared/lib';
 
 export type ChallengeType = 'totalBooks' | 'challengeAudio' | 'challengePaper' | 'challengeWithoutTranslation';
 export const $challengeType = atom<ChallengeType>('totalBooks');

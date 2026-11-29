@@ -16,14 +16,12 @@ module.exports = api => {
       [
         'module-resolver',
         {
-          root: ['./src'],
           alias: {
-            api: './src/services/api',
+            '^@/(.+)': './src/\\1',
           },
           extensions: ['.js', '.jsx', '.ts', '.tsx', '.android.js', '.android.tsx', '.ios.js', '.ios.tsx'],
         },
       ],
-      ['react-native-unistyles/plugin', { root: 'src' }],
     ],
   };
 

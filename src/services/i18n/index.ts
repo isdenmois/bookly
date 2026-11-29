@@ -1,4 +1,5 @@
 import i18next from 'i18next';
+
 import languageDetector from './language-detector';
 import ruplurProcessor, { rp } from './russian-plural';
 
@@ -16,7 +17,7 @@ export const i18n = {
         },
       });
   },
-  setLang(lang) {
+  setLang(lang: string) {
     i18next.changeLanguage(lang);
   },
   getLocale() {
@@ -24,4 +25,5 @@ export const i18n = {
   },
 };
 
-export const t = (key: string, options?): string => i18next.t(key, options) as string;
+export const t = (key: string, options?: Record<string, unknown>): string =>
+  options ? (i18next.t(key, options) as string) : (i18next.t(key) as string);

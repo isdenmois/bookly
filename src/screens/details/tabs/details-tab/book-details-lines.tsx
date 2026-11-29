@@ -1,10 +1,12 @@
-import React from 'react';
-import { Text, View, TouchableOpacity, Alert, ToastAndroid, Insets } from 'react-native';
-import { Model } from '@nozbe/watermelondb';
-import { database } from 'store';
-import { t } from 'services';
-import { Checkbox } from 'components';
+import type { Insets } from 'react-native';
+import { Alert, Text, ToastAndroid, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import type { Model } from '@nozbe/watermelondb';
+
+import { Checkbox } from '@/components';
+import { t } from '@/services';
+import { database } from '@/store';
 
 interface Props {
   description: string;
@@ -57,7 +59,15 @@ export const ViewLine = (props: ViewListProps) => {
   );
 };
 
-export const ViewLineCheckbox = ({ title, value, onToggle }) => {
+export const ViewLineCheckbox = ({
+  title,
+  value,
+  onToggle,
+}: {
+  title: string;
+  value: boolean;
+  onToggle: () => void;
+}) => {
   return (
     <TouchableOpacity style={styles.checkboxRow} onPress={onToggle}>
       <Text style={styles.value}>{title}</Text>
@@ -70,7 +80,7 @@ export const ViewLineTouchable = (props: ViewListTouchableProps) => {
   return (
     <View style={styles.row}>
       <Text style={styles.title}>{props.title}</Text>
-      <TouchableOpacity onPress={props.onPress} onLongPress={props.onLongPress} style={styles.value} hitSlop={hitSlop}>
+      <TouchableOpacity onPress={props.onPress} onLongPress={props.onLongPress} hitSlop={hitSlop}>
         <Text style={styles.value}>{props.value}</Text>
       </TouchableOpacity>
     </View>
@@ -82,7 +92,7 @@ export function ViewLineModelRemove(props: ViewLineModelRemoveProps) {
 
   return (
     <View style={styles.row}>
-      <TouchableOpacity onPress={onPress} style={styles.value} hitSlop={hitSlop}>
+      <TouchableOpacity onPress={onPress} hitSlop={hitSlop}>
         <Text style={styles.dangerousText}>{props.warning}</Text>
       </TouchableOpacity>
     </View>
@@ -92,7 +102,7 @@ export function ViewLineModelRemove(props: ViewLineModelRemoveProps) {
 export function ViewLineAction({ title, onPress, onLongPress }: ViewLineActionProps) {
   return (
     <View style={styles.row}>
-      <TouchableOpacity onPress={onPress} onLongPress={onLongPress} style={styles.value} hitSlop={hitSlop}>
+      <TouchableOpacity onPress={onPress} onLongPress={onLongPress} hitSlop={hitSlop}>
         <Text style={styles.actionText}>{title}</Text>
       </TouchableOpacity>
     </View>
@@ -105,7 +115,7 @@ export function ViewMultiline({ title, items, onPress }: ViewMultilineProps) {
       <Text style={styles.title}>{title}</Text>
 
       {items.map(item => (
-        <TouchableOpacity key={item} onPress={() => onPress(item)} style={styles.value}>
+        <TouchableOpacity key={item} onPress={() => onPress?.(item)}>
           <Text style={styles.value}>{item}</Text>
         </TouchableOpacity>
       ))}

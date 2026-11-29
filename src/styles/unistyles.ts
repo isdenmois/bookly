@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native-unistyles';
+
 import { darkTheme, lightTheme } from './themes';
 
 const breakpoints = {

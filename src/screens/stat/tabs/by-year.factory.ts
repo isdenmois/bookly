@@ -1,17 +1,9 @@
 import _ from 'lodash';
-import {
-  CURRENT_YEAR,
-  dayOfYear,
-  round,
-  IRow,
-  StatTab,
-  TabTransition,
-  notTotal,
-  openRead,
-  StatBook,
-  withReads,
-} from './shared';
-import { daysAmount } from 'utils/date';
+
+import { daysAmount } from '@/utils/date';
+
+import type { IRow, StatBook, StatTab, TabTransition } from './shared';
+import { CURRENT_YEAR, dayOfYear, notTotal, openRead, round, withReads } from './shared';
 
 interface YearRow extends IRow {
   rating: number;
@@ -22,7 +14,7 @@ function ByYearFactory(books: StatBook[]): YearRow[] {
   let result: YearRow[] = [{ id: CURRENT_YEAR, count: 0, rating: 0, days: 0, d: dayOfYear(), items: [] }];
   let totalCount = 0;
   let totalRating = 0;
-  let totalD = result[0].d;
+  let totalD = result[0].d ?? 0;
 
   books.forEach(book => {
     const year = book.year;
@@ -36,9 +28,9 @@ function ByYearFactory(books: StatBook[]): YearRow[] {
 
     totalCount++;
     totalRating += book.rating;
-    result[i].count++;
-    result[i].rating += book.rating;
-    result[i].items.push(book);
+    result[i]!.count++;
+    result[i]!.rating += book.rating;
+    result[i]!.items?.push(book);
   });
 
   result = result.filter(_.identity);
@@ -53,7 +45,7 @@ function ByYearFactory(books: StatBook[]): YearRow[] {
   });
 
   result.forEach(y => {
-    y.days = y.count ? round(y.d / y.count) : 0;
+    y.days = y.count ? round((y.d ?? 0) / y.count) : 0;
     y.rating = y.count ? round(y.rating / y.count) : 0;
   });
 

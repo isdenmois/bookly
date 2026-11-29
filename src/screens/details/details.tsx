@@ -1,16 +1,18 @@
-import React, { FC, useMemo } from 'react';
-import { Route } from 'react-native-tab-view';
+import type { FC } from 'react';
+import { useMemo } from 'react';
+import type { Route } from 'react-native-tab-view';
 
-import { CoordinatorHeader, CoordinatorLayout, CoordinatorTabs } from 'components/coordinator';
-import Book from 'store/book';
-import { BookExtended } from 'types/book-extended';
+import { CoordinatorHeader, CoordinatorLayout, CoordinatorTabs } from '@/components/coordinator';
+import type { LiveLibBook } from '@/services/api/livelib/book';
+import type Book from '@/store/book';
+import type { BookExtended } from '@/types/book-extended';
 
 import { BookMainInfo } from './components/book-main-info';
 
 interface Props {
   initialTab: number;
   tabs: Route[];
-  book: Book & BookExtended;
+  book: Book & BookExtended & LiveLibBook;
   isExist: boolean;
   fantlabId?: string;
 }

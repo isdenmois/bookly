@@ -1,20 +1,23 @@
 import React from 'react';
-import _ from 'lodash';
+import type { FlatList, SectionList } from 'react-native';
+
 import hoistNonReactStatics from 'hoist-non-react-statics';
-import { FlatList, SectionList } from 'react-native';
+import _ from 'lodash';
+
+type ScrollableList = FlatList<any> | SectionList<any>;
 
 type ScrollToTop = {
   scroll(): void;
-  setScroll(fn: FlatList<any>): void;
+  setScroll(fn: ScrollableList): void;
 };
 
 export const ScrollToTopContext = React.createContext<ScrollToTop>({ scroll: _.noop, setScroll: _.noop });
 
-export function withScroll(Component) {
-  class Provider extends React.Component {
-    setScroll = (list: FlatList<any> | SectionList<any>) => this.setState({ scroll: () => scrollToTop(list) });
+export function withScroll<P extends object>(Component: React.ComponentType<P>) {
+  class Provider extends React.Component<P, ScrollToTop> {
+    setScroll = (list: ScrollableList) => this.setState({ scroll: () => scrollToTop(list) });
 
-    state = { scroll: _.noop, setScroll: this.setScroll };
+    state: ScrollToTop = { scroll: _.noop, setScroll: this.setScroll };
 
     render() {
       return (
@@ -28,7 +31,7 @@ export function withScroll(Component) {
   return hoistNonReactStatics(Provider, Component);
 }
 
-function scrollToTop(list: FlatList<any> | SectionList<any>) {
+function scrollToTop(list: ScrollableList) {
   if (!list) {
     return;
   }

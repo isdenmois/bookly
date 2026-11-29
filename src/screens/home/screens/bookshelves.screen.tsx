@@ -1,21 +1,26 @@
-import React, { FC } from 'react';
+import type { FC } from 'react';
+import { memo } from 'react';
 import { ScrollView, View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native-unistyles';
+
 import { useStore } from '@nanostores/react';
 
-import { $allLists } from 'entities/list';
-import { $listBooks, $readBooksLimited, $wishBooksLimited } from 'entities/book';
-import { Bookshelf } from 'features/bookshelf';
-
-import { getNavigation } from 'services';
-import { MainRoutes } from 'navigation/routes';
-import List from 'store/list';
+import { $listBooks, $readBooksLimited, $wishBooksLimited } from '@/entities/book';
+import { $allLists } from '@/entities/list';
+import { Bookshelf } from '@/features/bookshelf';
+import { MainRoutes } from '@/navigation/routes';
+import { getNavigation } from '@/services';
 
 const openReadList = () => getNavigation().push(MainRoutes.ReadList);
 const openWishList = () => getNavigation().push(MainRoutes.WishList);
-const openList = (list: List) => () =>
-  getNavigation().push(MainRoutes.WishList, { listId: list.id, listName: list.name });
+const openList = (listId: string, listName: string) => getNavigation().push(MainRoutes.WishList, { listId, listName });
+
+const ListShelf = memo(({ id, name }: { id: string; name: string }) => (
+  <View style={styles.nextShelf}>
+    <Bookshelf title={name} list={$listBooks(id)} onViewAllPress={() => openList(id, name)} />
+  </View>
+));
 
 export const BookshelvesScreen: FC = () => {
   const lists = useStore($allLists);
@@ -35,9 +40,7 @@ export const BookshelvesScreen: FC = () => {
       </View>
 
       {lists.map(list => (
-        <View key={list.id} style={styles.nextShelf}>
-          <Bookshelf title={list.name} list={$listBooks(list.id)} onViewAllPress={openList(list)} />
-        </View>
+        <ListShelf key={list.id} id={list.id} name={list.name} />
       ))}
     </ScrollView>
   );

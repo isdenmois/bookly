@@ -1,5 +1,5 @@
-import React from 'react';
-import { Switch, SwitchProps } from 'react-native';
+import type { SwitchProps } from 'react-native';
+import { Switch } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 
 export function Checkbox({ value, onValueChange, ...props }: SwitchProps) {

@@ -1,12 +1,13 @@
 import React from 'react';
-import { Dialog } from 'components';
-import { ThumbnailEdit } from 'modals/book-editor/components/thumbnail-edit';
-import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
+
+import { Dialog } from '@/components';
+import { ThumbnailEdit } from '@/modals/book-editor/components/thumbnail-edit';
+import type { ModalRoutes, ModalScreenProps } from '@/navigation/routes';
 
 type Props = ModalScreenProps<ModalRoutes.ThumbnailSelect>;
 
 interface State {
-  selected: string;
+  selected: string | null;
 }
 
 export class ThumbnailSelectModal extends React.Component<Props, State> {
@@ -17,13 +18,13 @@ export class ThumbnailSelectModal extends React.Component<Props, State> {
     const changed = book.thumbnail !== this.state.selected;
 
     return (
-      <Dialog title='modal.cover' onApply={changed && this.save}>
-        <ThumbnailEdit book={book} thumbnail={this.state.selected} onThumbnailChange={this.setThumbnail} />
+      <Dialog title='modal.cover' onApply={changed ? this.save : undefined}>
+        <ThumbnailEdit book={book} thumbnail={this.state.selected ?? ''} onThumbnailChange={this.setThumbnail} />
       </Dialog>
     );
   }
 
-  setThumbnail = selected => this.setState({ selected });
+  setThumbnail = (selected: string) => this.setState({ selected });
 
   close = () => this.props.navigation.goBack();
   save = () => {

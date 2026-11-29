@@ -1,8 +1,13 @@
-import React, { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, Insets } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { t } from 'services';
+import type React from 'react';
+import { useState } from 'react';
+import type { Insets } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { t } from '@/services';
+import { useEvent } from '@/utils/use-event';
+
+import { Icon } from './icon';
 
 interface Props {
   numberOfLines?: number;
@@ -16,14 +21,14 @@ export function ExpandableText(props: Props) {
   const { numberOfLines = 3 } = props;
 
   const [expanded, setExpanded] = useState(false);
-  const toggleExpanded = useCallback(() => {
+  const toggleExpanded = useEvent(() => {
     if (expanded && props.onShrink) {
       props.onShrink();
     }
     setExpanded(!expanded);
-  }, [expanded]);
-  const lines = expanded ? null : numberOfLines;
-  const onTextPress = expanded ? null : toggleExpanded;
+  });
+  const lines = expanded ? undefined : numberOfLines;
+  const onTextPress = expanded ? undefined : toggleExpanded;
 
   return (
     <View style={styles.container}>

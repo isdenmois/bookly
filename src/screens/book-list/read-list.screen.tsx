@@ -1,24 +1,30 @@
 import React, { createRef } from 'react';
-import _ from 'lodash';
 import { View } from 'react-native';
-import { Where } from '@nozbe/watermelondb/QueryDescription';
-import { BookSort, BookFilters } from 'types/book-filters';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import { withScroll } from 'utils/scroll-to-top';
-import { Button, Icon, ScreenHeader, Screen } from 'components';
-import { BookList } from './components/book-list';
-import { createQueryState } from './book-list.service';
-import { openModal, settings, t } from 'services';
-import Book from 'store/book';
-import { MainRoutes, MainScreenProps, ModalRoutes } from 'navigation/routes';
+import { type EdgeInsets, SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native-unistyles';
-import { SafeAreaInsetsContext, type EdgeInsets } from 'react-native-safe-area-context';
+
+import type { Where } from '@nozbe/watermelondb/QueryDescription';
+import _ from 'lodash';
+
+import { Button, Icon, Screen, ScreenHeader } from '@/components';
+import type { AppParamList, MainScreenProps } from '@/navigation/routes';
+import { MainRoutes, ModalRoutes } from '@/navigation/routes';
+import { openModal, settings, t } from '@/services';
+import type Book from '@/store/book';
+import type { BookFilters, BookSort } from '@/types/book-filters';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
+import { withScroll } from '@/utils/scroll-to-top';
+
+import { createQueryState } from './book-list.service';
+import { BookList } from './components/book-list';
 
 const READ_LIST_FILTERS = ['title', 'year', 'author', 'type', 'date', 'rating', 'paper', 'isLiveLib', 'audio'];
 
 const READ_LIST_SORTS = ['date', 'title', 'rating', 'author', 'id'];
 
-type Props = MainScreenProps<MainRoutes.ReadList>;
+type Props<RouteName extends MainRoutes.ReadList | MainRoutes.WishList> = MainScreenProps<RouteName>;
+
+type ListParams = NonNullable<AppParamList[MainRoutes.ReadList]>;
 
 interface State {
   query: Where[];
@@ -26,22 +32,28 @@ interface State {
   filters: Partial<BookFilters>;
 }
 
-export class ReadList extends React.Component<Props, State> {
+export class ReadList<
+  RouteName extends MainRoutes.ReadList | MainRoutes.WishList = MainRoutes.ReadList,
+> extends React.Component<Props<RouteName>, State> {
   static contextType = SafeAreaInsetsContext;
   declare context: EdgeInsets | null;
+
+  get params(): ListParams {
+    return (this.props.route.params ?? {}) as ListParams;
+  }
 
   state: State = createQueryState(
     {
       status: BOOK_STATUSES.READ,
-      ...(this.props.route.params?.filters || {}),
+      ...(this.params.filters || {}),
     },
-    this.props.route.params?.sort || { field: 'date', desc: true },
+    this.params.sort || { field: 'date', desc: true },
   );
 
-  readonly = this.props.route.params?.readonly;
+  readonly = this.params.readonly;
   bookListRef = createRef<any>();
 
-  showTopRate = true;
+  showTopRate: boolean | null = true;
   showListBookSelect = false;
   filters = READ_LIST_FILTERS;
   sorts = READ_LIST_SORTS;
@@ -50,11 +62,15 @@ export class ReadList extends React.Component<Props, State> {
   render() {
     const { query, sort, filters } = this.state;
     const readonly = this.readonly;
-    const listId = this.props.route.params?.listId;
+    const listId = this.params.listId;
 
     return (
       <Screen safeBottom>
-        <ScreenHeader title={this.title} query={this.state.filters.title} onSearch={!readonly && this.setSearch} />
+        <ScreenHeader
+          title={this.title}
+          query={this.state.filters.title}
+          onSearch={readonly ? undefined : this.setSearch}
+        />
         <BookList
           query={query}
           sort={sort}
@@ -94,8 +110,10 @@ export class ReadList extends React.Component<Props, State> {
     );
   }
 
-  setFilters = (filters, sort = this.state.sort) => this.setState(createQueryState(filters, sort));
-  setSearch = title => this.setState(createQueryState(this.createTitleFilter(title && title.trim()), this.state.sort));
+  setFilters = (filters: Partial<BookFilters>, sort: BookSort = this.state.sort) =>
+    this.setState(createQueryState(filters, sort));
+  setSearch = (title: string) =>
+    this.setState(createQueryState(this.createTitleFilter(title?.trim()), this.state.sort));
 
   createTitleFilter(title: string) {
     return _.assign({}, this.state.filters, { title });
@@ -116,20 +134,22 @@ export class ReadList extends React.Component<Props, State> {
     if (data.length === 0) return;
     const books = data.map(b => ({
       ..._.pick(b, ['id', 'author', 'thumbnail', 'rating', 'title']),
-      date: b.date.getTime(),
+      date: b.date?.getTime(),
     }));
 
     this.props.navigation.push(MainRoutes.TopRate, { books });
   };
 
   openListBookSelect = () => {
-    const listId = this.props.route.params.listId;
+    const listId = this.params.listId;
 
-    openModal(ModalRoutes.ListBookSelect, { listId });
+    if (listId) {
+      openModal(ModalRoutes.ListBookSelect, { listId });
+    }
   };
 }
 
-export const ReadListScreen = withScroll(ReadList);
+export const ReadListScreen = withScroll<Props<MainRoutes.ReadList>>(ReadList);
 
 const styles = StyleSheet.create(theme => ({
   buttonContainer: {

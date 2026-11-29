@@ -1,9 +1,13 @@
-import React, { createRef, forwardRef, ReactElement, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleProp, useWindowDimensions, ViewStyle } from 'react-native';
+import type React from 'react';
+import type { ReactElement } from 'react';
+import { createRef, forwardRef, useEffect, useMemo, useState } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
+import { ScrollView, type ScrollViewInstance, useWindowDimensions } from 'react-native';
+
+import type { Dimension } from 'recyclerlistview';
 import {
   BaseScrollView,
   DataProvider,
-  Dimension,
   LayoutProvider,
   RecyclerListView,
   WrapGridLayoutManager,
@@ -25,11 +29,11 @@ interface Props<T> {
 }
 
 class ExtendedScrollView extends BaseScrollView {
-  scrollTo(...args) {
+  scrollTo(...args: any[]) {
     this.scrollRef.current?.scrollTo(...args);
   }
 
-  private scrollRef = createRef<ScrollView>();
+  private scrollRef = createRef<ScrollViewInstance>();
 
   render() {
     const { children, ListHeaderComponent, ...props } = this.props as any;
@@ -45,7 +49,7 @@ class ExtendedScrollView extends BaseScrollView {
 
 function RecyclerListComponent<T>(
   { data, itemHeight, itemWidth, paddingHorizontal, ListEmptyComponent, ListFooterComponent, ...props }: Props<T>,
-  ref,
+  ref: React.Ref<any>,
 ) {
   const provider = useDataProvider(data);
   const layoutProvider = useLayoutProvider(itemHeight, itemWidth, paddingHorizontal);
@@ -61,7 +65,7 @@ function RecyclerListComponent<T>(
       layoutProvider={layoutProvider}
       renderAheadOffset={RecyclerListView.defaultProps.renderAheadOffset + itemHeight}
       externalScrollView={ExtendedScrollView}
-      renderFooter={ListFooterComponent ? () => ListFooterComponent : null}
+      renderFooter={ListFooterComponent ? () => ListFooterComponent : undefined}
       styleOverrides={{ overflow: 'visible' }}
       {...props}
     />
@@ -97,12 +101,9 @@ function useLayoutProvider(itemHeight: number, itemWidth?: number, paddingHorizo
 
 class VisibleLayoutProvider extends LayoutProvider {
   newLayoutManager(renderWindowSize: Dimension, isHorizontal?: boolean, cachedLayouts?: any[]) {
-    const lm = ((this as any)._lastLayoutManager = new VisibleLayoutManager(
-      this,
-      renderWindowSize,
-      isHorizontal,
-      cachedLayouts,
-    ));
+    const lm = new VisibleLayoutManager(this, renderWindowSize, isHorizontal, cachedLayouts);
+
+    (this as any)._lastLayoutManager = lm;
 
     return lm;
   }

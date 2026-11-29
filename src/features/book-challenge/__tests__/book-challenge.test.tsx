@@ -1,12 +1,14 @@
-jest.mock('services', () => null);
-jest.mock('store', () => {});
+jest.mock('@/services', () => null);
+jest.mock('@/store', () => {});
+
 import mockdate from 'mockdate';
+
 import {
-  getProgressMessage,
-  getZerocastMessage,
   getForecastMessage,
   getNegativeProgress,
   getProgressDate,
+  getProgressMessage,
+  getZerocastMessage,
 } from '../model';
 
 describe('Book challenge', () => {
@@ -16,7 +18,7 @@ describe('Book challenge', () => {
 
   describe('Challenge messages', () => {
     it('should work on the start of the year', () => {
-      let lastRead = new Date('2021-12-15');
+      const lastRead = new Date('2021-12-15');
       mockdate.set(new Date('2022-01-03'));
 
       expect(getProgressMessage(getProgressDate(0, 70))).toBe(
@@ -28,7 +30,7 @@ describe('Book challenge', () => {
     });
 
     it('should work on the start of the year even when we have negative forecast', () => {
-      let lastRead = new Date('2021-12-15');
+      const lastRead = new Date('2021-12-15');
       mockdate.set(new Date('2022-01-23'));
 
       expect(getProgressMessage(getProgressDate(0, 70))).toBeNull();
@@ -213,7 +215,7 @@ describe('Book challenge', () => {
   });
 
   it('getZerocastMessage', () => {
-    let lastRead = new Date('2020-07-31');
+    const lastRead = new Date('2020-07-31');
     mockdate.set('2020-07-31');
     expect(getZerocastMessage(43, 76, lastRead)).toBe(
       'Прочитайте книгу до 03.08 (раз в 3.6 дня), чтобы выйти в 0 до 19.08',

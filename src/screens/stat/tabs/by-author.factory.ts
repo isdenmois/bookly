@@ -1,8 +1,12 @@
-import { round, IRow, StatTab, TabTransition, openRead, StatBook, withReads } from './shared';
-import _ from 'lodash';
-import { Q } from '@nozbe/watermelondb';
 import { ToastAndroid } from 'react-native';
-import { database } from 'store';
+
+import { Q } from '@nozbe/watermelondb';
+import _ from 'lodash';
+
+import { database } from '@/store';
+
+import type { IRow, StatBook, StatTab, TabTransition } from './shared';
+import { openRead, round, withReads } from './shared';
 
 export interface AuthorRow extends IRow {
   count: number;
@@ -15,10 +19,11 @@ function ByAuthorFactory(books: StatBook[]): AuthorRow[] {
   books.forEach(book => {
     book.authors.forEach(author => {
       if (authors.has(author)) {
-        const row = authors.get(author);
+        const row = authors.get(author)!;
+
         ++row.count;
         row.rating += book.rating;
-        row.items.push(book);
+        row.items?.push(book);
       } else {
         authors.set(author, { id: author, count: 1, rating: book.rating, items: [book] });
       }

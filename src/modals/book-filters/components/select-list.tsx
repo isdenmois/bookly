@@ -1,9 +1,11 @@
 import React from 'react';
-import _ from 'lodash';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { t } from 'services';
-import { Icon } from 'components/icon';
 import { StyleSheet } from 'react-native-unistyles';
+
+import _ from 'lodash';
+
+import { Icon } from '@/components/icon';
+import { t } from '@/services';
 
 interface Props {
   children?: React.ReactNode;

@@ -1,21 +1,25 @@
-import React, { memo, useCallback, useState } from 'react';
-import _ from 'lodash';
+import { memo, useState } from 'react';
 import { TextInput } from 'react-native';
-import { Q } from '@nozbe/watermelondb';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import Author from 'store/author';
-import { database } from 'store';
-import { t } from 'services';
-import { useObservable } from 'utils/use-observable';
-import { EditableListItem } from './editable-list-item';
-import { useFormState } from '../book-filters.form';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+
+import { Q } from '@nozbe/watermelondb';
+import _ from 'lodash';
+
+import { t } from '@/services';
+import { database } from '@/store';
+import type Author from '@/store/author';
+import type { BOOK_STATUSES } from '@/types/book-statuses.enum';
+import { useEvent } from '@/utils/use-event';
+import { useObservable } from '@/utils/use-observable';
+
+import { useFormState } from '../book-filters.form';
+import { EditableListItem } from './editable-list-item';
 
 interface Props {
   status: BOOK_STATUSES;
 }
 
-function getAuthorList([status]) {
+function getAuthorList([status]: [BOOK_STATUSES]) {
   const queries = [
     Q.experimentalNestedJoin('book_authors', 'books'),
     Q.on('book_authors', Q.on('books', 'status', status)),
@@ -31,15 +35,12 @@ export const BookAuthorFilter = memo(({ status }: Props) => {
   const [name, setName] = useState('');
   const [author, setFilter] = useFormState('author');
 
-  const setAuthor = useCallback(
-    id => {
-      const author = _.find(authors, { id }) || null;
+  const setAuthor = useEvent((id: string) => {
+    const author = _.find(authors, { id }) || null;
 
-      setFilter(author && _.pick(author, ['id', 'name']));
-      setName('');
-    },
-    [author, authors],
-  );
+    setFilter(author ? _.pick(author, ['id', 'name']) : undefined);
+    setName('');
+  });
 
   if (name) {
     const toSearch = name.toLowerCase();

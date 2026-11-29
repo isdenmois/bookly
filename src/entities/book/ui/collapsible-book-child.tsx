@@ -1,9 +1,11 @@
-import React, { memo, useCallback, useState } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { memo, useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { ChildBook } from 'types/book-extended';
-import { TouchIcon } from 'components';
-import { Text } from 'components/text';
+
+import { TouchIcon } from '@/components';
+import { Text } from '@/components/text';
+import type { ChildBook } from '@/types/book-extended';
+import { useEvent } from '@/utils/use-event';
 
 interface Props {
   book: ChildBook;
@@ -14,7 +16,7 @@ interface Props {
 
 export const CollapsibleBookChild = memo<Props>(({ book, children, onPress, icon }) => {
   const [collapsed, setCollapsed] = useState(true);
-  const toggleCollapse = useCallback(() => setCollapsed(!collapsed), [collapsed, setCollapsed]);
+  const toggleCollapse = useEvent(() => setCollapsed(!collapsed));
   const Touch: any = book.id ? TouchableOpacity : View;
 
   return (

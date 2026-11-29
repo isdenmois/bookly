@@ -1,7 +1,12 @@
-import { Model, Q, Database } from '@nozbe/watermelondb';
+import type { Database } from '@nozbe/watermelondb';
+import { Model, Q } from '@nozbe/watermelondb';
 import { immutableRelation } from '@nozbe/watermelondb/decorators';
 import field from '@nozbe/watermelondb/decorators/field';
-import { Associations } from '@nozbe/watermelondb/Model';
+import type { Associations } from '@nozbe/watermelondb/Model';
+import type Relation from '@nozbe/watermelondb/Relation';
+
+import type Book from './book';
+import type List from './list';
 
 export default class ListBook extends Model {
   static table = 'list_books';
@@ -10,13 +15,13 @@ export default class ListBook extends Model {
     books: { type: 'belongs_to', key: 'book_id' },
   };
 
-  @field('list_id') lisrId: string;
-  @immutableRelation('lists', 'list_id') list;
-  @immutableRelation('books', 'book_id') book;
+  @field('list_id') listId!: string;
+  @immutableRelation('lists', 'list_id') list!: Relation<List>;
+  @immutableRelation('books', 'book_id') book!: Relation<Book>;
 }
 
-export function prepareListBooks(database, bookId, lists: string[]) {
-  const listBooks = database.collections.get('list_books');
+export function prepareListBooks(database: Database, bookId: string, lists: string[]) {
+  const listBooks = database.collections.get<ListBook>('list_books');
 
   return lists.map(listId =>
     listBooks.prepareCreate(listBook => {
@@ -27,15 +32,15 @@ export function prepareListBooks(database, bookId, lists: string[]) {
   );
 }
 
-export async function prepareRemove(database: Database, bookId, ids) {
+export async function prepareRemove(database: Database, bookId: string, ids: string[]) {
   const listBooks = database.collections.get<ListBook>('list_books');
   const list = await listBooks.query(Q.where('book_id', bookId), Q.where('list_id', Q.oneOf(ids))).fetch();
 
   return list.map(item => item.prepareMarkAsDeleted());
 }
 
-export function prepareAddBooks(database, listId, bookIds) {
-  const listBooks = database.collections.get('list_books');
+export function prepareAddBooks(database: Database, listId: string, bookIds: string[]) {
+  const listBooks = database.collections.get<ListBook>('list_books');
 
   return bookIds.map(bookId =>
     listBooks.prepareCreate(listBook => {
@@ -46,7 +51,7 @@ export function prepareAddBooks(database, listId, bookIds) {
   );
 }
 
-export async function prepareRemoveBooks(database: Database, listId, bookIds) {
+export async function prepareRemoveBooks(database: Database, listId: string, bookIds: string[]) {
   const listBooks = database.collections.get<ListBook>('list_books');
   const list = await listBooks.query(Q.where('list_id', listId), Q.where('book_id', Q.oneOf(bookIds))).fetch();
 

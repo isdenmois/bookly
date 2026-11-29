@@ -1,28 +1,32 @@
 import React from 'react';
-import { Text, View, Linking, ToastAndroid, Clipboard, TouchableOpacity } from 'react-native';
+import { Clipboard, Linking, Text, ToastAndroid, TouchableOpacity, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+
 import _ from 'lodash';
-import { formatDate } from 'utils/date';
-import Book, { Read } from 'store/book';
-import { hasUpdates } from 'utils/has-updates';
-import { BookExtended, ParentBook, Film } from 'types/book-extended';
-import { LiveLibBook } from 'services/api/livelib/book';
-import { BOOK_TYPE_NAMES } from 'types/book-types';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import { livelib } from 'screens/search/search.screen';
+
+import { MainRoutes, ModalRoutes } from '@/navigation/routes';
+import { openInTelegram } from '@/screens/book-select/book-selector';
+import { livelib } from '@/screens/search/search.screen';
+import { database, getNavigation, openModal, t } from '@/services';
+import type { LiveLibBook } from '@/services/api/livelib/book';
+import type Book from '@/store/book';
+import type { Read } from '@/store/book';
+import type { BookExtended, Film, ParentBook } from '@/types/book-extended';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
+import { BOOK_TYPE_NAMES } from '@/types/book-types';
+import { formatDate } from '@/utils/date';
+import { hasUpdates } from '@/utils/has-updates';
+import { thousandsSeparator } from '@/utils/number-format';
+
 import {
   BookDescriptionLine,
   ViewLine,
-  ViewLineTouchable,
-  ViewLineModelRemove,
   ViewLineAction,
+  ViewLineModelRemove,
+  ViewLineTouchable,
   ViewMultiline,
 } from './book-details-lines';
 import { BookLists } from './book-lists';
-import { t, database, openModal, getNavigation } from 'services';
-import { openInTelegram } from 'screens/book-select/book-selector';
-import { thousandsSeparator } from 'utils/number-format';
-import { MainRoutes, ModalRoutes } from 'navigation/routes';
-import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   book: Book & BookExtended & LiveLibBook;
@@ -45,8 +49,8 @@ const paths = [
 ];
 
 export class DetailsTab extends React.Component<Props> {
-  shouldComponentUpdate(props, state) {
-    return hasUpdates(this, props, state, paths);
+  shouldComponentUpdate(props: Props, nextState: Readonly<{}>) {
+    return hasUpdates(this, props, nextState, paths);
   }
 
   get allReads() {
@@ -181,7 +185,7 @@ export class DetailsTab extends React.Component<Props> {
         <Text style={styles.title}>{detail.title}</Text>
 
         {detail.genres.map(g => (
-          <TouchableOpacity key={g.id} onPress={() => this.openGenre(g.ids)} style={styles.value}>
+          <TouchableOpacity key={g.id} onPress={() => this.openGenre(g.ids)}>
             <Text style={styles.value}>{g.title}</Text>
           </TouchableOpacity>
         ))}
@@ -222,7 +226,7 @@ export class DetailsTab extends React.Component<Props> {
       <View style={styles.parentBooks}>
         <Text style={styles.header}>ВХОДИТ В</Text>
 
-        {this.props.book.cycles.map(book => (
+        {(this.props.book.cycles || []).map(book => (
           <ViewLine key={book.id} title={book.type} value={book.title} />
         ))}
       </View>
@@ -299,7 +303,7 @@ export class DetailsTab extends React.Component<Props> {
 
 function formatReadDate(read: Read) {
   const parts = [
-    formatDate(read.date),
+    read.date ? formatDate(read.date) : '',
     'status' in read ? null : `${read.rating} / 10`,
     read.audio && t('common.audiobook'),
     read.withoutTranslation && t('common.original'),

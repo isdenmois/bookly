@@ -1,15 +1,18 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import type { MainRoutes, MainScreenProps } from 'navigation/routes';
 import type { FC } from 'react';
 import { TouchableOpacity } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { setNavigation } from 'services/navigation';
+
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+
+import { Icon } from '@/components/icon';
+import type { HomeTabParamList, MainRoutes, MainScreenProps } from '@/navigation/routes';
+import { setNavigation } from '@/services/navigation';
+
 import { BookshelvesScreen } from './screens/bookshelves.screen';
 import { MainScreen } from './screens/main';
 import { ProfileScreen } from './screens/profile.screen';
 import { HomeSearchScreen } from './screens/search.screen';
 
-const Tab = createBottomTabNavigator();
+const Tab = createBottomTabNavigator<HomeTabParamList>();
 
 type Props = MainScreenProps<MainRoutes.Home>;
 
@@ -50,5 +53,4 @@ export const HomeScreen: FC<Props> = ({ navigation }) => {
 
 const icon =
   (name: string) =>
-  ({ color, size }) =>
-    <Icon name={name} color={color} size={size} />;
+  ({ color, size }: { color: string; size: number }) => <Icon name={name} color={color} size={size} />;

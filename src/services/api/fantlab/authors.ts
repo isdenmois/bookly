@@ -1,28 +1,40 @@
 import _ from 'lodash';
+
 import { api } from '../base/api';
 
 export type Params = { q: string };
 
-function response(data) {
-  const authors = _.find(data, m => m.type === 'autors') || {};
+export interface RemoteAuthor {
+  id: string;
+  name: string;
+  add?: string;
+}
+
+// The response is unvalidated remote JSON, hence `any` at the mapping boundary.
+function response(data: any): RemoteAuthor[] {
+  const authors = _.find(data, (m: any) => m.type === 'autors') || {};
 
   if (authors.matches?.length) {
-    return authors.matches.map(a => ({ id: a.autor_id.toString(), name: a.rusname || a.name, add: createAdd(a) }));
+    return authors.matches.map((a: any) => ({
+      id: a.autor_id.toString(),
+      name: a.rusname || a.name,
+      add: createAdd(a),
+    }));
   }
 
-  const works = _.find(data, m => m.type === 'works') || {};
+  const works = _.find(data, (m: any) => m.type === 'works') || {};
 
   if (works.matches?.length) {
     return _.uniqBy<any>(works.matches, 'autor_id')
-      .filter(a => a.autor_id)
-      .map(a => ({ id: a.autor_id.toString(), name: a.autor_rusname }));
+      .filter((a: any) => a.autor_id)
+      .map((a: any) => ({ id: a.autor_id.toString(), name: a.autor_rusname }));
   }
 
   return [];
 }
 
-function createAdd(author) {
-  const res = [];
+function createAdd(author: any) {
+  const res: (string | number)[] = [];
 
   if (author.country) {
     res.push(author.country);
@@ -42,4 +54,4 @@ function createAdd(author) {
 export default api
   .get<Params>('/searchmain')
   .query('q', q => q.trim().replace(/\s+/g, '+'))
-  .response(response);
+  .response<RemoteAuthor[]>(response);

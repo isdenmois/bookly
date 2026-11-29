@@ -1,24 +1,25 @@
-import React from 'react';
-import { ViewStyle, TextStyle, TouchableOpacity } from 'react-native';
-import { Icon } from 'components/icon';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import { BookData } from 'store/book';
-import { Button } from 'components/button';
-import { Rating } from 'components/rating';
-import { t } from 'services';
+import { memo } from 'react';
+import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { TouchableOpacity } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Button } from '@/components/button';
+import { Icon } from '@/components/icon';
+import { Rating } from '@/components/rating';
+import { t } from '@/services';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
 
 interface Props {
   openChangeStatus: () => void;
-  book: BookData;
-  style?: ViewStyle;
-  ratingStyle?: TextStyle;
-  testID?: string;
   status?: BOOK_STATUSES;
+  rating?: number | null;
+  style?: StyleProp<ViewStyle>;
+  ratingStyle?: StyleProp<TextStyle>;
+  testID?: string;
 }
 
-export function ReadButton(props: Props) {
-  const status = props.book.status;
+export const ReadButton = memo((props: Props) => {
+  const status = props.status;
 
   if (status === BOOK_STATUSES.NOW) {
     return (
@@ -37,7 +38,7 @@ export function ReadButton(props: Props) {
   if (status === BOOK_STATUSES.READ) {
     return (
       <TouchableOpacity testID={props.testID} style={styles.rating} onPress={props.openChangeStatus}>
-        <Rating textStyle={props.ratingStyle} starSize={24} scale={5} value={props.book.rating} />
+        <Rating textStyle={props.ratingStyle} starSize={24} scale={5} value={props.rating ?? 0} />
       </TouchableOpacity>
     );
   }
@@ -53,7 +54,7 @@ export function ReadButton(props: Props) {
       thin
     />
   );
-}
+});
 
 const styles = StyleSheet.create(theme => ({
   rating: {

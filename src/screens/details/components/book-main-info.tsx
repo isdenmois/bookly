@@ -1,20 +1,25 @@
-import React, { memo, useMemo } from 'react';
-import { ImageBackground, Text, TouchableOpacity, View, ToastAndroid, Clipboard } from 'react-native';
-import Book from 'store/book';
-import { BookExtended } from 'types/book-extended';
-import { ReadButton, Thumbnail } from 'components';
-import { getThumbnailUrl } from 'components/thumbnail';
-import { getAvatarBgColor } from 'components/avatar';
-import { withBook } from 'components/book-item';
-import { BookDetailsHeader } from './book-details-header';
-import { getNavigation, openModal, t } from 'services';
-import { openInTelegram } from 'screens/book-select/book-selector';
-import { MainRoutes, ModalRoutes } from 'navigation/routes';
-import { CoordinatorPinned } from 'components/coordinator/coordinator-header';
+import type React from 'react';
+import { memo, useMemo } from 'react';
+import { Clipboard, ImageBackground, Text, ToastAndroid, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
+import { ReadButton, Thumbnail } from '@/components';
+import { getAvatarBgColor } from '@/components/avatar';
+import { withBook } from '@/components/book-item';
+import { CoordinatorPinned } from '@/components/coordinator/coordinator-header';
+import { getThumbnailUrl } from '@/components/thumbnail';
+import { MainRoutes, ModalRoutes } from '@/navigation/routes';
+import { openInTelegram } from '@/screens/book-select/book-selector';
+import { getNavigation, openModal, t } from '@/services';
+import type { LiveLibBook } from '@/services/api/livelib/book';
+import type Book from '@/store/book';
+import type { BookExtended } from '@/types/book-extended';
+import { useEvent } from '@/utils/use-event';
+
+import { BookDetailsHeader } from './book-details-header';
+
 interface Props {
-  book: Book & BookExtended;
+  book: Book & BookExtended & LiveLibBook;
 }
 
 const MARGIN = 30;
@@ -48,15 +53,25 @@ export const BookMainInfo = memo<Props>(
   }),
 );
 
-function AvatarBackground({ children, bookTitle }) {
+function AvatarBackground({ children, bookTitle }: { children: React.ReactNode; bookTitle: string }) {
   const style = useMemo(() => ({ backgroundColor: getAvatarBgColor(bookTitle) }), [bookTitle]);
 
   return <View style={style}>{children}</View>;
 }
 
-function ThumbnailBackground({ children, book }) {
+function ThumbnailBackground({
+  children,
+  book,
+}: {
+  children: React.ReactNode;
+  book: Book & BookExtended & LiveLibBook;
+}) {
   return (
-    <ImageBackground style={styles.imageBackground} blurRadius={1.5} source={{ uri: getThumbnailUrl(book.thumbnail) }}>
+    <ImageBackground
+      style={styles.imageBackground}
+      blurRadius={1.5}
+      source={{ uri: getThumbnailUrl(book.thumbnail || '') }}
+    >
       {children}
     </ImageBackground>
   );
@@ -78,7 +93,7 @@ function Header({ bookTitle, bookId, testID }: { bookTitle: string; bookId: stri
   );
 }
 
-function BookAuthor({ book }) {
+function BookAuthor({ book }: { book: Book & BookExtended & LiveLibBook }) {
   const searchAuthor = () => getNavigation().push(MainRoutes.Search, { query: book.author });
 
   return (
@@ -90,24 +105,24 @@ function BookAuthor({ book }) {
   );
 }
 
-function SecondaryData({ book }) {
-  const openChangeStatus = () => openModal(ModalRoutes.ChangeStatus, { book });
+function SecondaryData({ book }: { book: Book & BookExtended & LiveLibBook }) {
+  const openChangeStatus = useEvent(() => openModal(ModalRoutes.ChangeStatus, { book }));
 
   return (
     <View style={styles.status}>
       <ReadButton
         ratingStyle={styles.whiteRating}
         openChangeStatus={openChangeStatus}
-        book={book}
         status={book.status}
+        rating={book.rating}
         testID='detailsStatusButton'
       />
     </View>
   );
 }
 
-function SecondaryWithThumbnailData({ book }) {
-  const openChangeStatus = () => openModal(ModalRoutes.ChangeStatus, { book });
+function SecondaryWithThumbnailData({ book }: { book: Book & BookExtended & LiveLibBook }) {
+  const openChangeStatus = useEvent(() => openModal(ModalRoutes.ChangeStatus, { book }));
   const openChangeThumbnail = () => {
     if (book.id.startsWith('l_')) {
       return ToastAndroid.show('Возможность доступна только для FantLab книг', ToastAndroid.SHORT);
@@ -128,14 +143,19 @@ function SecondaryWithThumbnailData({ book }) {
     <View style={styles.mainInformationContainer}>
       <View style={styles.secondaryBlock}>
         <View style={styles.ratingButton}>
-          <ReadButton ratingStyle={styles.blackRating} openChangeStatus={openChangeStatus} book={book} />
+          <ReadButton
+            ratingStyle={styles.blackRating}
+            openChangeStatus={openChangeStatus}
+            status={book.status}
+            rating={book.rating}
+          />
         </View>
 
         {!!book.publishing && <Text style={styles.secondary}>{book.publishing}</Text>}
         {!!book.genre && <Text style={styles.secondary}>{book.genre}</Text>}
         {!!book.year && (
           <Text style={styles.secondary}>
-            {book.avgRating ? book.avgRating + ', ' : ''}
+            {book.avgRating ? `${book.avgRating}, ` : ''}
             {book.year}
           </Text>
         )}
@@ -143,7 +163,7 @@ function SecondaryWithThumbnailData({ book }) {
       </View>
 
       <TouchableOpacity onPress={openChangeThumbnail} style={styles.thumbnailContainer}>
-        <Thumbnail style={styles.thumbnail} width={120} height={180} url={book.thumbnail} cache />
+        <Thumbnail style={styles.thumbnail} width={120} height={180} url={book.thumbnail ?? undefined} cache />
       </TouchableOpacity>
     </View>
   );

@@ -1,8 +1,8 @@
 import { Q } from '@nozbe/watermelondb';
 
-import { database } from 'store';
-import Book from 'store/book';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
+import { database } from '@/store';
+import type Book from '@/store/book';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
 
 export const currentBooksQuery = () => {
   return database.collections

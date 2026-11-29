@@ -1,9 +1,11 @@
-import React, { memo } from 'react';
-import { Text, View, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-vector-icons/FontAwesome5';
-import { t } from 'services';
-import { Sort } from '../tabs/shared';
+import { memo } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Icon } from '@/components/icon';
+import { t } from '@/services';
+
+import type { Sort } from '../tabs/shared';
 
 interface Props {
   columns: string[];

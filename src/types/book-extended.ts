@@ -1,4 +1,4 @@
-import { BookData } from 'store/book';
+import type { BookData } from '@/store/book';
 
 export interface BookExtended extends BookData {
   year: number;

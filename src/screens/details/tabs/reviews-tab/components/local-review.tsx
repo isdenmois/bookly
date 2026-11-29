@@ -1,24 +1,26 @@
-import React, { useCallback } from 'react';
 import { Text, View } from 'react-native';
-import { openModal, settings } from 'services';
-import { BookData } from 'store/book';
-import Review from 'store/review';
-import { formatDate } from 'utils/date';
-import { ExpandableText, TouchIcon } from 'components';
-import { confirmRemoveModel } from '../../details-tab/book-details-lines';
-import { ModalRoutes } from 'navigation/routes';
 import { StyleSheet } from 'react-native-unistyles';
 
+import { ExpandableText, TouchIcon } from '@/components';
+import { ModalRoutes } from '@/navigation/routes';
+import { openModal, settings } from '@/services';
+import type Book from '@/store/book';
+import type Review from '@/store/review';
+import { formatDate } from '@/utils/date';
+import { useEvent } from '@/utils/use-event';
+
+import { confirmRemoveModel } from '../../details-tab/book-details-lines';
+
 interface Props {
-  book: BookData;
+  book: Book;
   review: Review;
 }
 
-const navigate = (review, book) => openModal(ModalRoutes.ReviewWrite, { review, book });
+const navigate = (review: Review, book: Book) => openModal(ModalRoutes.ReviewWrite, { review, book });
 
 export function LocalReview({ review, book }: Props) {
-  const openEditReview = useCallback(() => navigate(review, book), []);
-  const deleteReview = useCallback(() => confirmRemoveModel(review, 'удалить отзыв'), []);
+  const openEditReview = useEvent(() => navigate(review, book));
+  const deleteReview = useEvent(() => confirmRemoveModel(review, 'удалить отзыв'));
 
   return (
     <View style={styles.container}>

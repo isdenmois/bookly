@@ -1,9 +1,12 @@
 import React from 'react';
-import { times } from 'rambdax';
-import { View, TextStyle } from 'react-native';
-import { Icon } from 'components/icon';
-import { Text } from 'components/text';
+import type { StyleProp, TextStyle } from 'react-native';
+import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { times } from 'rambdax';
+
+import { Icon } from '@/components/icon';
+import { Text } from '@/components/text';
 
 const SIZE = 10;
 
@@ -12,19 +15,19 @@ interface RatingProps {
   size?: number;
   scale?: number;
   starSize?: number;
-  textStyle?: TextStyle;
+  textStyle?: StyleProp<TextStyle>;
   onChange?: (value: number) => void;
 }
 
 export class Rating extends React.PureComponent<RatingProps> {
   static defaultProps: Partial<RatingProps> = { size: SIZE, starSize: 12 };
 
-  renderStars = times(index => (
+  renderStars = times((index: number) => (
     <Icon
       key={index}
-      size={this.props.starSize}
+      size={this.props.starSize ?? 12}
       style={styles.star}
-      solid={this.isSolid(index)}
+      iconStyle={this.isSolid(index) ? 'solid' : 'regular'}
       name={this.value(index)}
     />
   ));
@@ -34,7 +37,7 @@ export class Rating extends React.PureComponent<RatingProps> {
 
     return (
       <View style={styles.container}>
-        {this.renderStars(scale || size)}
+        {this.renderStars(scale ?? size ?? 0)}
 
         <Text variant='body' style={[styles.text, this.props.textStyle]}>
           {value} / {size}
@@ -43,15 +46,15 @@ export class Rating extends React.PureComponent<RatingProps> {
     );
   }
 
-  isSolid(index) {
-    const max = this.props.scale || this.props.size;
+  isSolid(index: number) {
+    const max = this.props.scale ?? this.props.size ?? SIZE;
 
-    return (index * this.props.size) / max < this.props.value;
+    return (index * (this.props.size ?? SIZE)) / max < this.props.value;
   }
 
-  value(index) {
-    const max = this.props.scale || this.props.size,
-      scale = this.props.size / max,
+  value(index: number) {
+    const max = this.props.scale ?? this.props.size ?? SIZE,
+      scale = (this.props.size ?? SIZE) / max,
       value = this.props.value / scale;
 
     if (index < value && Math.floor(value) === index) {

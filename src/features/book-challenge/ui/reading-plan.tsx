@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
 import { useStore } from '@nanostores/react';
 
-import { Tile } from 'shared/ui';
+import { Text } from '@/components/text';
+import { t } from '@/services/i18n';
+import { Tile } from '@/shared/ui';
 
-import { t } from 'services/i18n';
-import { Text } from 'components/text';
-
-import { $challengeMessage, $negativeProgressDate, $progressDate, $readingForecast } from '../model';
 import { showAlert } from '../lib';
+import { $challengeMessage, $negativeProgressDate, $progressDate, $readingForecast } from '../model';
 
 export const ReadingPlan = () => {
   const forecast = useStore($readingForecast);

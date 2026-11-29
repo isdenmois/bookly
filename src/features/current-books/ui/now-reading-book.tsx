@@ -1,13 +1,13 @@
-import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { Thumbnail } from 'components';
-import { Text } from 'components/text';
-import { BookEdge } from 'entities/book';
-import { MainRoutes, ModalRoutes } from 'navigation/routes';
-import { getNavigation, openModal, t } from 'services';
-import type Book from 'store/book';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
+
+import { Thumbnail } from '@/components';
+import { Text } from '@/components/text';
+import { BookEdge } from '@/entities/book';
+import { MainRoutes, ModalRoutes } from '@/navigation/routes';
+import { getNavigation, openModal, t } from '@/services';
+import type Book from '@/store/book';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
 
 interface Props {
   book: Book;
@@ -21,7 +21,14 @@ export function NowReadingBook({ book }: Props) {
     <View style={styles.container}>
       <TouchableOpacity style={styles.thumbnail} onPress={openBook} testID='currentThumbnail'>
         <View style={styles.imageBackground} />
-        <Thumbnail cache style={styles.image} width={150} height={225} title={book.title} url={book.thumbnail} />
+        <Thumbnail
+          cache
+          style={styles.image}
+          width={150}
+          height={225}
+          title={book.title}
+          url={book.thumbnail ?? undefined}
+        />
 
         <BookEdge />
       </TouchableOpacity>

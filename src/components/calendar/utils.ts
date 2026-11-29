@@ -1,4 +1,4 @@
-import { isSameDate, addDays, getNumberOfDaysInMonth } from 'utils/date';
+import { addDays, getNumberOfDaysInMonth, isSameDate } from '@/utils/date';
 
 export interface DayType {
   id: string;

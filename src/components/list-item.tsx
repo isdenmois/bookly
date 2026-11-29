@@ -1,9 +1,13 @@
-import React, { ReactNode } from 'react';
-import { TouchableOpacity, View, ViewStyle, KeyboardTypeOptions, TextInput } from 'react-native';
+import type { ReactNode } from 'react';
+import React from 'react';
+import type { KeyboardTypeOptions, StyleProp, ViewStyle } from 'react-native';
+import { TextInput, type TextInputInstance, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { t } from '@/services';
+
 import { Text } from './text';
 import { TouchIcon } from './touch-icon';
-import { t } from 'services';
 
 interface Props {
   children?: ReactNode;
@@ -22,8 +26,8 @@ interface Props {
   placeholder?: string;
   clearable?: boolean;
   disabled?: boolean;
-  style?: ViewStyle;
-  rowStyle?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
+  rowStyle?: StyleProp<ViewStyle>;
   testID?: string;
   onPress?: () => void;
   onLongPress?: () => void;
@@ -37,7 +41,7 @@ export class ListItem extends React.Component<Props> {
     border: true,
   };
 
-  input: TextInput;
+  input: TextInputInstance | null = null;
 
   render() {
     const { style, icon, counter, first, opened, border, selected, label, disabled, children, testID } = this.props;
@@ -102,12 +106,12 @@ export class ListItem extends React.Component<Props> {
   }
 
   focus() {
-    if (this.input) {
-      this.input.focus();
-    }
+    this.input?.focus();
   }
 
-  setRef = ref => (this.input = ref);
+  setRef = (ref: TextInputInstance | null) => {
+    this.input = ref;
+  };
 
   onPress = () => {
     this.focus();
@@ -117,7 +121,7 @@ export class ListItem extends React.Component<Props> {
   clear = () => {
     this.focus();
 
-    this.props.onChange(null);
+    this.props.onChange?.('');
   };
 }
 

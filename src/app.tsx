@@ -1,9 +1,10 @@
-import { StatusBarColor } from 'components/status-bar-color';
-import { Root } from 'navigation';
-import { StyleSheet } from 'react-native-unistyles';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Initializator } from 'services/initializator';
+import { StyleSheet } from 'react-native-unistyles';
+
+import { StatusBarColor } from '@/components/status-bar-color';
+import { Root } from '@/navigation';
+import { Initializator } from '@/services/initializator';
 
 export default function App() {
   return (

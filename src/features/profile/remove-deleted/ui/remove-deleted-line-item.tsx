@@ -1,6 +1,9 @@
-import React, { FC } from 'react';
-import { ListItem } from 'components';
+import type { FC } from 'react';
+
 import { useStore } from '@nanostores/react';
+
+import { ListItem } from '@/components';
+
 import { $isRemoving, removeDeleted } from '../model';
 
 export const RemoveDeletedLineItem: FC = () => {

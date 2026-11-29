@@ -6,10 +6,10 @@
  * file (killed in global-teardown.js). A stale server from a crashed run is
  * killed first, which also makes back-to-back `detox test` invocations safe.
  */
-const { spawn } = require('child_process');
-const fs = require('fs');
-const net = require('net');
-const path = require('path');
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const net = require('node:net');
+const path = require('node:path');
 
 const detoxGlobalSetup = require('detox/runners/jest/globalSetup');
 

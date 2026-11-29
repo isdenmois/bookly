@@ -1,15 +1,20 @@
-import React, { ReactNode } from 'react';
-import { Subscription } from 'rxjs/internal/Subscription';
-import _ from 'lodash';
-import { Text, View, FlatList, SectionList } from 'react-native';
+import type { ReactNode } from 'react';
+import React from 'react';
+import { FlatList, SectionList, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
+
+import type { Model } from '@nozbe/watermelondb';
 import { Q } from '@nozbe/watermelondb';
-import { ScrollToTopContext } from 'utils/scroll-to-top';
-import { t } from 'services';
-import { database } from 'store';
-import { Text as AppText } from './text';
+import _ from 'lodash';
+import type { Subscription } from 'rxjs/internal/Subscription';
+
+import { t } from '@/services';
+import { database } from '@/store';
+import { ScrollToTopContext } from '@/utils/scroll-to-top';
+
 import { ActivityIndicator } from './activity-indicator';
 import { Button } from './button';
-import { StyleSheet } from 'react-native-unistyles';
+import { Text as AppText } from './text';
 
 const OMIT_FIELDS = [
   'children',
@@ -27,20 +32,20 @@ const OMIT_FIELDS = [
   'onModelUpdated',
 ];
 
-type ListItemRender = (item: any, index?: number) => ReactNode;
-type DataRender = (item: any) => ReactNode;
+type ListItemRender<Item> = (item: Item, index: number) => ReactNode;
+type DataRender<Item> = (item: Item, index: number) => ReactNode;
 interface GroupBy {
   field: string;
   title: string;
   sort: any;
 }
 
-type Props<P = {}> = {
+type Props<P = {}, Item = any> = {
   api: (props: P) => Promise<any>;
-  children: ListItemRender | DataRender;
-  empty?: any;
+  children: ListItemRender<Item> | DataRender<Item>;
+  empty?: React.ComponentType<{ text?: string }>;
   observe?: string[];
-  renderResult?: DataRender;
+  renderResult?: DataRender<any>;
   emptyText?: string;
   useFlatlist?: boolean;
   contentContainerStyle?: any;
@@ -50,13 +55,19 @@ type Props<P = {}> = {
   collection?: 'books' | 'authors' | 'reviews';
   sort?: string;
   groupBy?: GroupBy;
-  additional: any[];
+  additional?: Item[];
   notSendRequest?: boolean;
   observeColumns?: string[];
 } & Omit<P, 'page'>;
 
-export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
-  static defaultProps: Partial<Props> = {
+interface State {
+  data: any;
+  isLoading: boolean;
+  error: unknown;
+}
+
+export class Fetcher<Params = {}, Item = any> extends React.PureComponent<Props<Params, Item>, State> {
+  static defaultProps: Partial<Props<any, any>> = {
     empty: EmptyResult,
     emptyText: 'Ничего не найдено',
   };
@@ -66,19 +77,20 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
 
   page = 1;
 
-  state = {
+  state: State = {
     data: null,
     isLoading: true,
     error: null,
   };
 
-  subscription: Subscription;
+  subscription: Subscription | null = null;
   appending: boolean = false;
 
   renderItem: any;
 
-  isPropsChanged(prevProps) {
-    let current, prev;
+  isPropsChanged(prevProps: Props<Params, Item>) {
+    let current: object;
+    let prev: object;
 
     if (this.props.observe) {
       current = _.pick(this.props, this.props.observe);
@@ -95,7 +107,7 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
     this.fetchData();
   }
 
-  componentDidUpdate(prevProps: Props) {
+  componentDidUpdate(prevProps: Props<Params, Item>) {
     if (this.isPropsChanged(prevProps)) {
       this.fetchData();
     }
@@ -123,7 +135,7 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
     }
 
     if (this.props.renderResult) {
-      return this.props.renderResult(this.state.data);
+      return this.props.renderResult(this.state.data, 0);
     }
 
     if (Array.isArray(this.state.data)) {
@@ -134,7 +146,7 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
       return this.renderPagination();
     }
 
-    return this.props.children(this.state.data);
+    return this.props.children(this.state.data, 0);
   }
 
   fetchData(append?: boolean) {
@@ -146,13 +158,13 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
 
     this.unsubscribe();
     this.setState({ isLoading: true, data: append ? this.state.data : null, error: null });
-    this.appending = append;
+    this.appending = !!append;
 
     this.props
-      .api({ ...this.props, page: this.page } as any)
+      .api({ ...this.props, page: this.page } as Params & { page: number })
       .then(data => {
         if (this.props.onLoad) {
-          const isBreak = this.props.onLoad(data, append);
+          const isBreak = this.props.onLoad(data, !!append);
 
           if (isBreak) {
             return Promise.reject(false);
@@ -162,9 +174,9 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
         return data;
       })
       .then(
-        data =>
-          new Promise(resolve =>
-            this.setState({ data: append ? this.append(data) : getSortedData(data, sort) }, () => resolve(undefined)),
+        (data: any) =>
+          new Promise<void>(resolve =>
+            this.setState({ data: append ? this.append(data) : getSortedData(data, sort) }, () => resolve()),
           ),
       )
       .then(() => this.mapDatabase())
@@ -172,7 +184,7 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
   }
 
   renderEmpty() {
-    const Component = this.props.empty;
+    const Component = this.props.empty || EmptyResult;
 
     return <Component text={this.props.emptyText} />;
   }
@@ -183,7 +195,7 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
     return <Text>{error instanceof Error ? error.toString() : JSON.stringify(error)}</Text>;
   }
 
-  renderList(list: any[], footer?) {
+  renderList(list: any[], footer?: React.ReactElement | null) {
     if (this.props.additional) {
       list = list.concat(this.props.additional);
     }
@@ -194,7 +206,11 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
       return footer ? res.concat(footer) : res;
     }
 
-    const renderItem = (this.renderItem = this.renderItem || (row => this.props.children(row.item, row.index)));
+    if (!this.renderItem) {
+      this.renderItem = (row: any) => this.props.children(row.item, row.index);
+    }
+
+    const renderItem = this.renderItem;
 
     if (this.props.groupBy) {
       const { field, sort, title } = this.props.groupBy;
@@ -219,7 +235,7 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
         data={list}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
-        ListFooterComponent={footer}
+        ListFooterComponent={footer ?? undefined}
         ref={this.context.setScroll}
       />
     );
@@ -243,7 +259,7 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
     return this.renderList(this.state.data.items, footer);
   }
 
-  append(data) {
+  append(data: any) {
     const items = this.state.data.items.concat(data.items);
 
     return { items, total: data.total };
@@ -254,9 +270,10 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
     this.fetchData(true);
   };
 
-  mapModelsToData = models => {
-    const data = mapData(this.state.data, i => {
+  mapModelsToData = (models: Model[]) => {
+    const data = mapData(this.state.data, (i: any) => {
       const model = findModel(i, models);
+
       if (model) {
         model.__orig = i;
       }
@@ -285,7 +302,7 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
 
   subscribe() {
     const query = database.collections
-      .get(this.props.collection)
+      .get<Model>(this.props.collection as string)
       .query(Q.where('id', Q.oneOf(getIds(this.state.data))));
     const observable = this.props.observeColumns
       ? query.observeWithColumns(this.props.observeColumns)
@@ -295,13 +312,13 @@ export class Fetcher<Params> extends React.PureComponent<Props<Params>> {
   }
 }
 
-function getIds(data) {
+function getIds(data: any) {
   if (_.isArray(data)) {
-    return data.map(row => row.id);
+    return data.map((row: any) => row.id);
   }
 
   if (_.isArray(data.items)) {
-    return data.items.map(row => row.id);
+    return data.items.map((row: any) => row.id);
   }
 
   return [data.id];
@@ -311,7 +328,7 @@ function renderSectionHeader({ section: { title } }: any): React.ReactElement {
   return <Text style={styles.section}>{capitalize(title)}</Text>;
 }
 
-function mapData(data, it) {
+function mapData(data: any, it: (value: any) => any) {
   if (_.isArray(data)) {
     return data.map(it);
   }
@@ -323,12 +340,12 @@ function mapData(data, it) {
   return it(data);
 }
 
-function capitalize(value) {
+function capitalize(value?: string) {
   return value && value[0].toUpperCase() + value.slice(1);
 }
 
-function findModel(item, models) {
-  const record = _.find(models, { id: item.id });
+function findModel(item: any, models: any[]) {
+  const record: any = _.find(models, { id: item.id });
 
   if (record) {
     _.defaults(record, _.omit(item, ['_orig']));
@@ -339,11 +356,11 @@ function findModel(item, models) {
   return record;
 }
 
-function keyExtractor(row) {
+function keyExtractor(row: { id: string }) {
   return row.id.toString();
 }
 
-function getSortedData(data: any, sort: string) {
+function getSortedData(data: any, sort?: string) {
   if (!sort) {
     return data;
   }
@@ -361,7 +378,7 @@ function getSortedData(data: any, sort: string) {
   return data;
 }
 
-function order(array, sort) {
+function order(array: any[], sort: string) {
   if (sort.startsWith('-')) {
     return _.orderBy(array, sort.slice(1), 'desc');
   }
@@ -369,11 +386,11 @@ function order(array, sort) {
   return _.orderBy(array, sort);
 }
 
-export function EmptyResult({ text }) {
+export function EmptyResult({ text }: { text?: string }) {
   return (
     <View style={styles.container}>
       <AppText variant='title' color='textMuted' style={styles.notFoundText}>
-        {t(text)}
+        {t(text || 'Ничего не найдено')}
       </AppText>
     </View>
   );

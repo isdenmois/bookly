@@ -1,8 +1,11 @@
 import React from 'react';
-import _ from 'lodash';
+
 import withObservables from '@nozbe/with-observables';
-import Review from 'store/review';
-import Book from 'store/book';
+import _ from 'lodash';
+
+import type Book from '@/store/book';
+import type Review from '@/store/review';
+
 import { LocalReview } from './local-review';
 
 interface Props {

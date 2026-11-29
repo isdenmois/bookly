@@ -1,6 +1,6 @@
-import type Author from 'store/author';
-import type List from 'store/list';
-import type { BOOK_STATUSES } from 'types/book-statuses.enum';
+import type Author from '@/store/author';
+import type List from '@/store/list';
+import type { BOOK_STATUSES } from '@/types/book-statuses.enum';
 
 export interface BookSort {
   field: string;

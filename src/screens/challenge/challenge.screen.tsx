@@ -1,9 +1,11 @@
-import React, { FC, useEffect } from 'react';
+import type { FC } from 'react';
+import { useEffect } from 'react';
 import { ScrollView } from 'react-native';
-import { Screen } from 'components';
-import { saveSettings } from 'services/settings-sync';
-import { SettingsEditor } from 'screens/settings/components/settings-param-editor';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Screen } from '@/components';
+import { SettingsEditor } from '@/screens/settings/components/settings-param-editor';
+import { saveSettings } from '@/services/settings-sync';
 
 export const ChallengeScreen: FC = () => {
   useEffect(() => saveSettings as () => void, []);

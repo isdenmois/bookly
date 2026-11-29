@@ -1,20 +1,23 @@
 import _ from 'lodash';
-import { settings } from 'services/settings';
+
+import { settings } from '@/services/settings';
 
 const PARAMS_REGEX = /:[{]?([\w]+)[}]?/g;
 const DELIMITERS = /[:{}]+/g;
 
+type UrlParams = Record<string, unknown>;
+
 /**
  * Создает URL строку.
  */
-export function createUrl(url: string, params) {
+export function createUrl(url: string, params: UrlParams) {
   if (url.includes(':userId')) {
-    url = url.replace(':userId', settings.userId);
+    url = url.replace(':userId', settings.userId || '');
   }
 
-  [url, params] = replaceUrlParams(url, params);
+  const [replacedUrl, rest] = replaceUrlParams(url, params);
 
-  return _.isEmpty(params) ? url : `${url}?${queryParams(params)}`;
+  return _.isEmpty(rest) ? replacedUrl : `${replacedUrl}?${queryParams(rest)}`;
 }
 
 export function getUrlParams(url: string): string[] {
@@ -24,11 +27,11 @@ export function getUrlParams(url: string): string[] {
 /**
  * Заменяет параметры в URL
  */
-function replaceUrlParams(url, params) {
+function replaceUrlParams(url: string, params: UrlParams): [string, UrlParams] {
   const urlParams: string[] = getUrlParams(url);
 
   urlParams.forEach(param => {
-    url = url.replace(new RegExp(`:[{]?${param}[}]?`, 'g'), params[param]);
+    url = url.replace(new RegExp(`:[{]?${param}[}]?`, 'g'), String(params[param]));
   });
 
   return [url, _.omit(params, urlParams)];
@@ -37,7 +40,7 @@ function replaceUrlParams(url, params) {
 /**
  * Формирует query-params
  */
-export function queryParams(params) {
+export function queryParams(params: UrlParams) {
   return Object.keys(params)
     .map(key => {
       const value = params[key];
@@ -49,7 +52,7 @@ export function queryParams(params) {
         return `${k}=${v}`;
       }
 
-      return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+      return `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`;
     })
     .join('&');
 }

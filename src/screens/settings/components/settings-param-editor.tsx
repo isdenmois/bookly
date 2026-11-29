@@ -1,15 +1,18 @@
-import React, { useState, useCallback } from 'react';
-import { ListItem } from 'components';
-import { settings, Setting } from 'services/settings';
+import { useState } from 'react';
+
+import { ListItem } from '@/components';
+import type { NumericSetting } from '@/services/settings';
+import { settings } from '@/services/settings';
+import { useEvent } from '@/utils/use-event';
 
 interface Props {
   title: string;
-  param: Setting;
+  param: NumericSetting;
 }
 
 export function SettingsEditor({ title, param }: Props) {
   const [value, setValue] = useState(settings[param].toString());
-  const save = useCallback(() => +value >= 0 && settings.set(param, +value), [value]);
+  const save = useEvent(() => +value >= 0 && settings.set(param, +value));
 
   return (
     <ListItem

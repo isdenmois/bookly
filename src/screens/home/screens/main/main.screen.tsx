@@ -1,13 +1,16 @@
-import React, { FC } from 'react';
+import type { FC } from 'react';
 import { ScrollView, View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native-unistyles';
+
 import { useStore } from '@nanostores/react';
-import { $readBooksCountByChallenge } from 'entities/book';
-import { BookChallenge } from 'features/book-challenge';
-import { CurrentBook } from 'features/current-books';
-import { ReadBooksTile } from 'features/read-books';
-import { YearStatisticsTile } from 'features/statistics';
+
+import { $readBooksCountByChallenge } from '@/entities/book';
+import { BookChallenge } from '@/features/book-challenge';
+import { CurrentBook } from '@/features/current-books';
+import { ReadBooksTile } from '@/features/read-books';
+import { YearStatisticsTile } from '@/features/statistics';
+
 import { OpenStatisticsTile } from './open-statistics-tile';
 
 export const MainScreen: FC = () => {

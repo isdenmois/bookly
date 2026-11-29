@@ -1,19 +1,32 @@
-import React from 'react';
-import FA5, { FontAwesome5IconProps } from 'react-native-vector-icons/FontAwesome5';
-import type { ColorValue } from 'react-native';
+import type { ComponentProps } from 'react';
+import type { ColorValue, TextProps } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import type { ColorToken } from 'styles';
+
+import { FontAwesome5 } from '@react-native-vector-icons/fontawesome5';
+
+import type { ColorToken } from '@/styles';
 
 export type ThemedColor = ColorToken | (string & {}) | ColorValue;
 
-export type IconProps = Omit<FontAwesome5IconProps, 'color'> & {
-  /** Semantic token (recommended) or a raw colour for third-party values. */
+type FontAwesome5Props = ComponentProps<typeof FontAwesome5>;
+type SolidProps = Omit<Extract<FontAwesome5Props, { iconStyle: 'solid' }>, 'color' | 'iconStyle'>;
+type RegularProps = Omit<Extract<FontAwesome5Props, { iconStyle: 'regular' }>, 'color' | 'iconStyle'>;
+
+export type IconProps = Omit<TextProps, 'color'> & {
+  name: string;
+  size?: number;
   color?: ThemedColor;
+  /** Font weight of the glyph; defaults to `solid`, which is what the app uses everywhere. */
+  iconStyle?: 'solid' | 'regular';
 };
 
 function resolveColor(colors: Record<string, unknown>, color?: ThemedColor) {
   if (!color) {
     return undefined;
+  }
+
+  if (typeof color !== 'string') {
+    return color;
   }
 
   const token = colors[color];
@@ -22,8 +35,13 @@ function resolveColor(colors: Record<string, unknown>, color?: ThemedColor) {
 }
 
 /** The one icon used across the app. Resolves theme tokens without leaking palette names. */
-export function Icon({ color, ...props }: IconProps) {
+export function Icon({ color, iconStyle = 'solid', ...props }: IconProps) {
   const { theme } = useUnistyles();
+  const resolvedColor = resolveColor(theme.colors, color);
 
-  return <FA5 {...props} color={resolveColor(theme.colors, color)} />;
+  if (iconStyle === 'regular') {
+    return <FontAwesome5 iconStyle='regular' {...(props as RegularProps)} color={resolvedColor} />;
+  }
+
+  return <FontAwesome5 iconStyle='solid' {...(props as SolidProps)} color={resolvedColor} />;
 }

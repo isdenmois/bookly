@@ -1,9 +1,11 @@
 import _ from 'lodash';
+
 import { api } from '../base/api';
 
+// The response is unvalidated remote JSON, hence `any` at the mapping boundary.
 const response = {
-  items: l =>
-    _.map(l.items, r => ({
+  items: (l: any) =>
+    _.map(l.items, (r: any) => ({
       id: `f_${r.response_id}`,
       body: r.response_text,
       likes: +r.response_votes || 0,
@@ -21,7 +23,7 @@ interface Params {
   sortBy: string;
 }
 
-export default api.get<Params>('/work/:bookId/responses', true).query('sort', 'sortBy').response(response);
+export default api.get<Params>('/work/:bookId/responses', true).query('sort', 'sortBy').response<ReviewList>(response);
 
 export interface ReviewList {
   items: RemoteReview[];

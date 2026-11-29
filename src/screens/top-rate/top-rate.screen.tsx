@@ -1,23 +1,27 @@
-import React, { Component } from 'react';
-import _ from 'lodash';
-import { Text, View, TouchableOpacity, ScrollView, FlatList } from 'react-native';
-import { Thumbnail, ScreenHeader, Screen } from 'components';
-import { getNavigation, t } from 'services';
-import Book from 'store/book';
-import { merge } from './top-rate-sort';
-import { MainRoutes, MainScreenProps } from 'navigation/routes';
+import { Component } from 'react';
+import { FlatList, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import _ from 'lodash';
+
+import { Screen, ScreenHeader, Thumbnail } from '@/components';
+import type { MainScreenProps } from '@/navigation/routes';
+import { MainRoutes } from '@/navigation/routes';
+import { getNavigation, t } from '@/services';
+import type { TopRateBook } from '@/types/top-rate';
+
+import { merge } from './top-rate-sort';
 
 type Props = MainScreenProps<MainRoutes.TopRate>;
 
 interface State {
-  result: Book[];
-  pair: Book[];
-  pollEnabled: boolean;
+  result: TopRateBook[] | null;
+  pair: TopRateBook[] | null;
+  pollEnabled: boolean | null;
 }
 
 export class TopRateScreen extends Component<Props, State> {
-  state = {
+  state: State = {
     result: null,
     pair: null,
     pollEnabled: null,
@@ -25,14 +29,16 @@ export class TopRateScreen extends Component<Props, State> {
 
   match = _.noop;
 
-  compare = (a: Book, b: Book) => {
+  compare = (a: TopRateBook, b: TopRateBook) => {
     this.setState({ pair: [a, b], pollEnabled: true });
 
     return new Promise<0 | 1>(resolve => {
       this.match = resolve;
     }).then(index => {
       this.setState({ pollEnabled: null });
-      return this.state.pair[index].id === a.id;
+      const pair = this.state.pair;
+
+      return !!pair && pair[index].id === a.id;
     });
   };
 
@@ -55,8 +61,8 @@ export class TopRateScreen extends Component<Props, State> {
         <Screen safeBottom>
           {pair && (
             <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-              <BookMatch book={pair[0]} onSelect={pollEnabled && this.matchA} />
-              <BookMatch book={pair[1]} onSelect={pollEnabled && this.matchB} />
+              <BookMatch book={pair[0]} onSelect={pollEnabled ? this.matchA : undefined} />
+              <BookMatch book={pair[1]} onSelect={pollEnabled ? this.matchB : undefined} />
             </View>
           )}
         </Screen>
@@ -137,7 +143,12 @@ export class TopRateScreen extends Component<Props, State> {
   matchB = () => this.match(1);
 }
 
-function BookMatch({ book, onSelect }) {
+interface BookMatchProps {
+  book: TopRateBook;
+  onSelect?: () => void;
+}
+
+function BookMatch({ book, onSelect }: BookMatchProps) {
   return (
     <TouchableOpacity onPress={onSelect}>
       <BookItem book={book} width={150} height={250} fontSize={16} />
@@ -145,14 +156,30 @@ function BookMatch({ book, onSelect }) {
   );
 }
 
-function BookItem({ book, width, height, fontSize, n = null, openable = false }) {
+interface BookItemProps {
+  book: TopRateBook;
+  width: number;
+  height: number;
+  fontSize: number;
+  n?: number | null;
+  openable?: boolean;
+}
+
+function BookItem({ book, width, height, fontSize, n = null, openable = false }: BookItemProps) {
   const Cmp: any = openable ? TouchableOpacity : View;
-  const onPress = openable ? () => getNavigation().push(MainRoutes.Details, { bookId: book.id }) : null;
+  const onPress = openable ? () => getNavigation().push(MainRoutes.Details, { bookId: book.id }) : undefined;
 
   return (
     <Cmp style={[styles.book, { width }]} onPress={onPress}>
       {n !== null && <Text style={styles.n}>#{n}</Text>}
-      <Thumbnail style={styles.thumbnail} width={width} height={height} title={book.title} url={book.thumbnail} cache />
+      <Thumbnail
+        style={styles.thumbnail}
+        width={width}
+        height={height}
+        title={book.title}
+        url={book.thumbnail ?? undefined}
+        cache
+      />
       <Text style={[styles.title, { fontSize }]} numberOfLines={1}>
         {book.title}
       </Text>

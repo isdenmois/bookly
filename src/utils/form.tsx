@@ -1,23 +1,19 @@
-import { Button, Dialog } from 'components';
-import React, {
-  ComponentProps,
-  createContext,
-  ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import type { ComponentProps, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
 import { View } from 'react-native';
-import { createState, State } from './state';
 
-const FormContext = createContext(null);
+import { Button, Dialog } from '@/components';
+import { useEvent } from '@/utils/use-event';
+
+import type { State } from './state';
+import { createState } from './state';
+
+const FormContext = createContext<IFormContext<any> | null>(null);
 
 interface FormProps<T> {
   defaultValues: T;
-  onSubmit(form: T);
+  onSubmit: (form: T) => void;
   children: ReactNode;
 }
 
@@ -25,7 +21,7 @@ interface IFormContext<T> {
   state: State<T>;
   form: State<T>;
   useValue<K extends keyof T>(field: K, defaultValue?: T[K]): T[K];
-  submit();
+  submit: () => void;
 }
 
 export function Form<T>({ defaultValues, onSubmit, children }: FormProps<T>) {
@@ -64,34 +60,45 @@ export function useFormState<T, K extends keyof T>(field: K, defaultValue?: T[K]
   const { useValue, state } = form;
 
   const value = useValue<K>(field, defaultValue);
-  const setValue = useCallback((newValue: T[K]) => state.set(field, newValue), []);
+  const setValue = useEvent((newValue: T[K]) => state.set(field, newValue));
 
   return [value, setValue, form] as const;
 }
 
 export function useForm<T = {}>(): IFormContext<T> {
-  return useContext(FormContext);
+  const context = useContext(FormContext);
+
+  if (!context) {
+    throw new Error('Form context is not available');
+  }
+
+  return context as IFormContext<T>;
 }
 
 type FormDialogProps = Omit<ComponentProps<typeof Dialog>, 'onApply'>;
 export function FormDialog(props: FormDialogProps) {
   const changed = useRef(false);
-  const { state, submit } = useContext(FormContext);
+  const { state, submit } = useForm();
 
   useEffect(() => {
     return state.watchAll(() => (changed.current = true));
-  }, []);
+  }, [state]);
 
-  return <Dialog {...props} onApply={changed.current && submit} />;
+  return <Dialog {...props} onApply={changed.current ? submit : undefined} />;
 }
 
-export function SubmitButton({ style, label }) {
+interface SubmitButtonProps {
+  style?: StyleProp<ViewStyle>;
+  label: string;
+}
+
+export function SubmitButton({ style, label }: SubmitButtonProps) {
   const [changed, setChanged] = useState(false);
-  const { state, submit } = useContext(FormContext);
+  const { state, submit } = useForm();
 
   useEffect(() => {
     return state.watchAll(() => setChanged(true));
-  }, []);
+  }, [state]);
 
   if (!changed) return null;
 

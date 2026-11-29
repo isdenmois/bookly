@@ -1,4 +1,5 @@
 import { UnistylesRuntime } from 'react-native-unistyles';
+
 import { applyThemeMode } from '../mode';
 
 describe('applyThemeMode', () => {

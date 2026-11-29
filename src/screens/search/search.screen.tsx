@@ -1,12 +1,16 @@
 import React from 'react';
 import { View } from 'react-native';
-import { api } from 'services';
-import Book from 'store/book';
-import { BookItem, Button, Fetcher, Icon, SearchBar, Screen } from 'components';
-import { MainRoutes, MainScreenProps } from 'navigation/routes';
+import { type EdgeInsets, SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native-unistyles';
-import { SafeAreaInsetsContext, type EdgeInsets } from 'react-native-safe-area-context';
-import { SafeAreaTop } from 'components/safe-area-top';
+
+import { BookItem, Button, Fetcher, Icon, Screen, SearchBar } from '@/components';
+import { SafeAreaTop } from '@/components/safe-area-top';
+import type { MainScreenProps } from '@/navigation/routes';
+import { MainRoutes } from '@/navigation/routes';
+import { api } from '@/services';
+import type { SearchBooksResult } from '@/services/api/fantlab/search-books';
+import type { LiveLibSearchResult } from '@/services/api/livelib/books-search';
+import type Book from '@/store/book';
 
 type Props = MainScreenProps<MainRoutes.Search>;
 
@@ -65,7 +69,7 @@ export class SearchScreen extends React.Component<Props, State> {
   }
 
   renderResult = (book: Book) => {
-    let extra;
+    let extra: { paper: true } | undefined;
     if (this.props.route.params.paper && !book.status) {
       book.paper = true;
       extra = { paper: true };
@@ -76,17 +80,17 @@ export class SearchScreen extends React.Component<Props, State> {
 
   toggleSearchSource = () => this.setState({ source: this.state.source === fantlab ? livelib : fantlab });
 
-  checkLoad = (data, append) => {
+  checkLoad = (data: SearchBooksResult | LiveLibSearchResult, append: boolean): boolean => {
     // Ничего не найдено -- выходим
-    if (append || !data?.items?.length) return;
+    if (append || !data?.items?.length) return false;
     // Найдено больше 1 -- выходим
-    if (!this.props.route.params.forceOpen && data.items.length > 1) return;
+    if (!this.props.route.params.forceOpen && data.items.length > 1) return false;
     // Изменяли параметры поиска -- выходим
-    if (this.props.route.params.query !== this.state.q) return;
-    if (this.props.route.params.source !== this.state.source) return;
+    if (this.props.route.params.query !== this.state.q) return false;
+    if (this.props.route.params.source !== this.state.source) return false;
 
     const foundOne = data.items.length === 1;
-    const item = data.items.find(i => isEqual(i.title, this.state.q, foundOne));
+    const item = data.items.find((i: { id: string; title: string }) => isEqual(i.title, this.state.q, foundOne));
 
     if (item) {
       this.props.navigation.replace(MainRoutes.Details, {
@@ -95,9 +99,11 @@ export class SearchScreen extends React.Component<Props, State> {
       });
       return true;
     }
+
+    return false;
   };
   goBack = () => this.props.navigation.goBack();
-  setQuery = query => this.setState({ query });
+  setQuery = (query: string) => this.setState({ query });
   search = () => this.setState({ q: this.state.query });
 }
 

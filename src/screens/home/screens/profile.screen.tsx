@@ -1,19 +1,20 @@
-import { useStore } from '@nanostores/react';
-import { Button, ListItem, Screen } from 'components';
-import { Text } from 'components/text';
-
-import { $isAuthorsEnabled } from 'entities/settings';
-import { RemoveDeletedLineItem } from 'features/profile/remove-deleted';
-import { MainRoutes, type MainScreenProps } from 'navigation/routes';
-import React, { type FC } from 'react';
+import type { FC } from 'react';
 import { ScrollView, View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { database, settings, t } from 'services';
-import { clearCache } from 'services/api/base/create-api';
-import { resetSettings } from 'services/settings';
+import { StyleSheet } from 'react-native-unistyles';
 
-type Props = MainScreenProps<MainRoutes.Home>;
+import { useStore } from '@nanostores/react';
+
+import { Button, ListItem, Screen } from '@/components';
+import { Text } from '@/components/text';
+import { $isAuthorsEnabled } from '@/entities/settings';
+import { RemoveDeletedLineItem } from '@/features/profile/remove-deleted';
+import { type HomeTabScreenProps, MainRoutes } from '@/navigation/routes';
+import { database, settings, t } from '@/services';
+import { clearCache } from '@/services/api/base/create-api';
+import { resetSettings } from '@/services/settings';
+
+type Props = HomeTabScreenProps<'profile'>;
 
 export const ProfileScreen: FC<Props> = ({ navigation }) => {
   const isAuthorsEnabled = useStore($isAuthorsEnabled);

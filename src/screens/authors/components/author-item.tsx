@@ -1,16 +1,17 @@
-import React from 'react';
-import { Text, View, TouchableOpacity, ToastAndroid } from 'react-native';
-import Author, { createAuthor } from 'store/author';
-import { Thumbnail, TouchIcon } from 'components';
-import { getNavigation, database } from 'services';
-import { MainRoutes } from 'navigation/routes';
+import { Text, ToastAndroid, TouchableOpacity, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Thumbnail, TouchIcon } from '@/components';
+import { MainRoutes } from '@/navigation/routes';
+import { database, getNavigation } from '@/services';
+import type Author from '@/store/author';
+import { createAuthor } from '@/store/author';
 
 interface Props {
   author: Author;
 }
 
-const getUrl = author => `https://data.fantlab.ru/images/autors/small/${author.id}`;
+const getUrl = (author: Author) => `https://data.fantlab.ru/images/autors/small/${author.id}`;
 
 export function AuthorItem({ author }: Props) {
   const icon = author.fav ? 'times' : 'plus';
@@ -38,7 +39,7 @@ export function AuthorItem({ author }: Props) {
 }
 
 async function toggleAuthorFav(author: Author) {
-  const fav = author.fav ? null : true;
+  const fav = !author.fav;
   const add = getAdd(author);
 
   try {
@@ -48,12 +49,12 @@ async function toggleAuthorFav(author: Author) {
       await createAuthor(database, { id: author.id, name: author.name, add, fav });
     }
   } catch (e) {
-    ToastAndroid.show('Не удалось выполнить действи: ' + e?.message, ToastAndroid.LONG);
+    ToastAndroid.show(`Не удалось выполнить действи: ${e instanceof Error ? e.message : String(e)}`, ToastAndroid.LONG);
   }
 }
 
-function getAdd(author) {
-  return author.add || author.__orig?.add;
+function getAdd(author: Author & { __orig?: { add?: string } }) {
+  return author.add || author.__orig?.add || '';
 }
 
 const styles = StyleSheet.create(theme => ({

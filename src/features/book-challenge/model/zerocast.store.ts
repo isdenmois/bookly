@@ -1,61 +1,96 @@
 import { computed } from 'nanostores';
 
-import { $lastReadDate, $readBooksCountByChallenge } from 'entities/book';
-import { $challengeCount } from 'entities/settings';
+import { $lastReadDate, $readBooksCountByChallenge } from '@/entities/book';
+import { $challengeCount } from '@/entities/settings';
+import { t } from '@/services/i18n';
+import { dayOfYear, daysAmount } from '@/utils/date';
 
-import { t } from 'services/i18n';
-import { dayOfYear, daysAmount } from 'utils/date';
+import { dateFromDayOfYear, formatDate } from '../lib';
+import { getSpeed, roundSpeed } from './speed';
 
-import { formatDate } from '../lib';
-import { getSpeed } from 'features/book-challenge/model/speed';
+const MIN_ZEROCAST_SPEED = 3.5;
+const FAST_SPEED = 10;
+const MEDIUM_SPEED = 6;
+const LOW_SPEED = 4.1;
+const DEFAULT_SPEED = 3;
+const STEP_BOUNDARY = 1e-6;
 
 export const $zerocastMessage = computed(
   [$readBooksCountByChallenge, $challengeCount, $lastReadDate],
   getZerocastMessage,
 );
 
-export function getZerocastMessage(readCount: number, totalBooks: number, lastRead: Date): string {
+export function getZerocastSpeed(readCount: number, totalBooks: number, last: number): number | null {
   const total = daysAmount();
-  const today = dayOfYear();
-  const last = dayOfYear(lastRead);
-  const remainDays = total - last;
-  const getForecast = d => ((last + d) / total) * totalBooks;
-  let speed = getSpeed(remainDays, totalBooks - readCount);
+  const forecast = (last / total) * totalBooks;
+  const speed = getSpeed(total - last, totalBooks - readCount);
 
-  if (speed < 3.5 || readCount >= Math.floor(getForecast(0))) return null;
-
-  if (speed > 10) {
-    speed = speed / 2;
-  } else if (speed > 6) {
-    speed = speed - 2;
-  } else if (speed > 4.1) {
-    speed = speed - 1;
-  } else {
-    speed = 3;
+  if (speed < MIN_ZEROCAST_SPEED || readCount >= Math.floor(forecast)) {
+    return null;
   }
 
+  if (speed > FAST_SPEED) return speed / 2;
+  if (speed > MEDIUM_SPEED) return speed - 2;
+  if (speed > LOW_SPEED) return speed - 1;
+
+  return DEFAULT_SPEED;
+}
+
+export function getZerocastDates(speed: number, last: number, readCount: number, totalBooks: number) {
+  const total = daysAmount();
+  const today = dayOfYear();
   const top = speed * (total * readCount - last * totalBooks);
   const bottom = speed * totalBooks - total;
   const add = top / bottom;
-  let zero = add + last + 1;
-  let due = last + speed;
+  const zeroStart = add + last + 1;
+  const dueStart = last + speed;
+
+  if (!(today > dueStart)) {
+    return { due: dueStart, zero: zeroStart };
+  }
+
+  const steps = Math.ceil((today - dueStart) / speed);
+  const jump = steps * speed;
+
+  // Multiplication and repeated addition can disagree on which side of `today` the last step lands.
+  if (isNear(today, dueStart + jump) || isNear(today, dueStart + (steps - 1) * speed)) {
+    return getZerocastDatesStepByStep(speed, dueStart, zeroStart);
+  }
+
+  return { due: dueStart + jump, zero: zeroStart + jump };
+}
+
+function getZerocastDatesStepByStep(speed: number, due: number, zero: number) {
+  const today = dayOfYear();
 
   while (today > due) {
     due += speed;
     zero += speed;
   }
 
-  const dueDate = new Date();
-  const zeroDate = new Date();
+  return { due, zero };
+}
 
-  zeroDate.setMonth(0, zero);
-  dueDate.setMonth(0, due);
-  speed = Math.round(speed * 10) / 10;
+const isNear = (one: number, other: number) => Math.abs(one - other) < STEP_BOUNDARY;
+
+export function getZerocastMessage(
+  readCount: number,
+  totalBooks: number,
+  lastRead: Date | null | undefined,
+): string | null {
+  const last = dayOfYear(lastRead ?? undefined);
+  const speed = getZerocastSpeed(readCount, totalBooks, last);
+
+  if (speed === null) {
+    return null;
+  }
+
+  const { due, zero } = getZerocastDates(speed, last, readCount, totalBooks);
 
   return t('home.challenge.zerocast', {
-    date: formatDate(dueDate),
-    rate: speed,
-    zero: formatDate(zeroDate),
+    date: formatDate(dateFromDayOfYear(due)),
+    rate: roundSpeed(speed),
+    zero: formatDate(dateFromDayOfYear(zero)),
     postProcess: 'rp',
   });
 }

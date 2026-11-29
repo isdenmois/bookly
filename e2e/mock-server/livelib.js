@@ -1,11 +1,16 @@
-const router = require('express').Router();
 const mocks = require('../stubs/livelib.json');
 
-router.get('/search/books', (req, res) => {
-  const q = req.query.q;
-  const data = mocks.search.filter(w => w.name.toLowerCase().includes(String(q).toLowerCase()));
+/** GET routes, matched against the path after the /livelib prefix. */
+const routes = [
+  [
+    '/search/books',
+    ({ query }) => {
+      const q = String(query.q).toLowerCase();
+      const data = mocks.search.filter(w => w.name.toLowerCase().includes(q));
 
-  res.send({ data, count: data.length });
-});
+      return { data, count: data.length };
+    },
+  ],
+];
 
-exports.livelibRouter = router;
+exports.livelibRoutes = routes;

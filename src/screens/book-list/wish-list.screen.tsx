@@ -1,8 +1,10 @@
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import { settings } from 'services';
-import { withScroll } from 'utils/scroll-to-top';
-import { ReadList } from './read-list.screen';
+import type { MainRoutes } from '@/navigation/routes';
+import { settings } from '@/services';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
+import { withScroll } from '@/utils/scroll-to-top';
+
 import { createQueryState } from './book-list.service';
+import { ReadList } from './read-list.screen';
 
 const defaultFilters = {
   status: BOOK_STATUSES.WISH,
@@ -12,8 +14,7 @@ const WISH_LIST_FILTERS = ['title', 'author', 'type', 'paper', 'isLiveLib', 'lis
 
 export const WISH_LIST_SORTS = ['title', 'author', 'id', 'createdAt'];
 
-@withScroll
-export class WishListScreen extends ReadList {
+class WishListScreenClass extends ReadList<MainRoutes.WishList> {
   // TODO: initial filters
   state = createQueryState(
     {
@@ -44,3 +45,5 @@ export class WishListScreen extends ReadList {
     return filters;
   }
 }
+
+export const WishListScreen = withScroll(WishListScreenClass);

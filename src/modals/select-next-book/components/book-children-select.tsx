@@ -1,12 +1,11 @@
-import React, { FC } from 'react';
+import type { FC } from 'react';
 import { View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 
-import { useSuspendApi } from 'shared/lib/fetcher';
-
-import { api } from 'services';
+import { api } from '@/services';
+import { useSuspendApi } from '@/shared/lib/fetcher';
 
 import { CollapsibleSelectableChildren } from './collapsible-selectable-children';
-import { StyleSheet } from 'react-native-unistyles';
 
 interface Props {
   bookId: string;
@@ -15,7 +14,11 @@ interface Props {
 export const BookChildrenSelect: FC<Props> = ({ bookId }) => {
   const book = useSuspendApi(api.book, { bookId }, [bookId]);
 
-  return <View style={styles.container}>{!!book && <CollapsibleSelectableChildren book={book} />}</View>;
+  return (
+    <View style={styles.container}>
+      {!!book && <CollapsibleSelectableChildren book={{ ...book, id: bookId, type: book.type ?? '' }} />}
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({

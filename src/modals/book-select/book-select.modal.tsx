@@ -1,19 +1,21 @@
 import React from 'react';
 import { Text, TouchableOpacity } from 'react-native';
-import { BOOK_STATUSES } from 'types/book-statuses.enum';
-import Book from 'store/book';
-import { t } from 'services';
-import { ModalRoutes, ModalScreenProps } from 'navigation/routes';
-import { Dialog } from 'components';
-import { BookSelectHeader } from './components/header';
-import { BookList } from './components/book-list';
 import { StyleSheet } from 'react-native-unistyles';
+
+import { Dialog } from '@/components';
+import type { ModalRoutes, ModalScreenProps } from '@/navigation/routes';
+import { t } from '@/services';
+import type Book from '@/store/book';
+import { BOOK_STATUSES } from '@/types/book-statuses.enum';
+
+import { BookList } from './components/book-list';
+import { BookSelectHeader } from './components/header';
 
 type Props = ModalScreenProps<ModalRoutes.BookSelect>;
 
 interface State {
   search: string;
-  selected: Book;
+  selected: Book | null;
 }
 
 export class BookSelectModal extends React.Component<Props, State> {
@@ -25,7 +27,7 @@ export class BookSelectModal extends React.Component<Props, State> {
     return (
       <Dialog testID='bookSelectModal' modalStyle={styles.borderRadius}>
         <BookSelectHeader search={this.state.search} onChange={this.setSearch} />
-        <BookList search={search} selected={!!selected && selected.id} onSelect={this.selectBook} />
+        <BookList search={search} selected={selected ? selected.id : undefined} onSelect={this.selectBook} />
         {selected && (
           <TouchableOpacity
             style={[styles.button, styles.borderRadius]}
@@ -39,13 +41,17 @@ export class BookSelectModal extends React.Component<Props, State> {
     );
   }
 
-  selectBook = selected => this.setState({ selected });
+  selectBook = (selected: Book | string) => {
+    if (typeof selected !== 'string') {
+      this.setState({ selected });
+    }
+  };
 
   updateBook() {
-    return this.state.selected.setStatus(BOOK_STATUSES.NOW);
+    return this.state.selected?.setStatus(BOOK_STATUSES.NOW);
   }
 
-  setSearch = search => this.setState({ search });
+  setSearch = (search: string) => this.setState({ search });
 
   setBookSelected = () => {
     this.updateBook();

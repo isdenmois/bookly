@@ -1,14 +1,17 @@
-import { LIVELIB_APIKEY } from 'services/config';
 import _ from 'lodash';
+
+import { LIVELIB_APIKEY } from '@/services/config';
+
 import { api } from '../base/api';
-import { ReviewList } from '../fantlab/review-list';
+import type { ReviewList } from '../fantlab/review-list';
 
 type Params = { bookId: string; page?: number };
 
 const fields = 'count_pluses,creation_datetime,id,rating,text,user(pic_100,login)';
 
-function response(r): ReviewList {
-  const items = _.map(r.data, i => ({
+// The response is unvalidated remote JSON, hence `any` at the mapping boundary.
+function response(r: any): ReviewList {
+  const items = _.map(r.data, (i: any) => ({
     id: `l_${i.id}`,
     body: i.text,
     likes: i.count_pluses,
@@ -31,4 +34,4 @@ export default api
     andyll: LIVELIB_APIKEY,
     fields,
   }))
-  .response(response);
+  .response<ReviewList>(response);

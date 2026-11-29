@@ -1,8 +1,11 @@
-import { atom, onMount, ReadableAtom } from 'nanostores';
+import type { ReadableAtom } from 'nanostores';
+import { atom, onMount } from 'nanostores';
 import type { Observable } from 'rxjs';
 
-export const fromRx = <T>(observable: () => Observable<T>, initialValue?: T): ReadableAtom<T> => {
-  const store = atom<T>(initialValue);
+export function fromRx<T>(observable: () => Observable<T>, initialValue: T): ReadableAtom<T>;
+export function fromRx<T>(observable: () => Observable<T>): ReadableAtom<T | undefined>;
+export function fromRx<T>(observable: () => Observable<T>, initialValue?: T): ReadableAtom<T | undefined> {
+  const store = atom<T | undefined>(initialValue);
 
   onMount(store, () => {
     const s = observable().subscribe(value => {
@@ -14,4 +17,4 @@ export const fromRx = <T>(observable: () => Observable<T>, initialValue?: T): Re
   });
 
   return store;
-};
+}

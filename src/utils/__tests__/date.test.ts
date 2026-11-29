@@ -1,4 +1,5 @@
 import mockdate from 'mockdate';
+
 import * as util from '../date';
 
 describe('date utils', () => {
