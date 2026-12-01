@@ -74,7 +74,7 @@ export const RemoteReview = memo<Props>(({ review }) => {
           </TouchableOpacity>
           <Text style={styles.date}>{isLivelib ? review.date : formatDate(review.date)}</Text>
         </View>
-        <Icon style={styles.icon} name='star' size={16} color='textPrimary' />
+        <Icon style={styles.icon} name='star' size={16} color='textPrimary' iconStyle='regular' />
         <Text style={styles.rating}>{review.rating}</Text>
 
         <LikeComponent style={styles.like} onPress={vote}>

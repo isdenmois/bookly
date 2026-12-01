@@ -44,7 +44,7 @@ export function ExpandableText(props: Props) {
 
       {expanded && (
         <TouchableOpacity onPress={toggleExpanded} style={styles.up}>
-          <Icon name='chevron-up' />
+          <Icon color='textMuted' name='chevron-up' />
         </TouchableOpacity>
       )}
     </View>

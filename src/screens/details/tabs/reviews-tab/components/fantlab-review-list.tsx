@@ -1,5 +1,4 @@
 import type { FC } from 'react';
-import { useCallback } from 'react';
 
 import { Fetcher } from '@/components';
 import { api } from '@/services';
@@ -13,9 +12,10 @@ interface Props {
   type: string;
 }
 
+const renderReview = (review: IRemoteReview) => <RemoteReview key={review.id} review={review} />;
+
 export const FantlabReviewList: FC<Props> = ({ bookId, sort, type }) => {
   const apiProp = type === 'Fantlab' ? api.reviewList : api.lReviews;
-  const renderReview = useCallback((review: IRemoteReview) => <RemoteReview key={review.id} review={review} />, []);
 
   return (
     <Fetcher api={apiProp} bookId={bookId} sortBy={sort}>

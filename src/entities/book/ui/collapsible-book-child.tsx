@@ -35,7 +35,7 @@ export const CollapsibleBookChild = memo<Props>(
               style={styles.collapseIcon}
               name={collapsed ? 'plus-square' : 'minus'}
               size={18}
-              color='link'
+              color={collapsed ? 'textSecondary' : 'textPrimary'}
               onPress={toggleCollapse}
             />
           )}

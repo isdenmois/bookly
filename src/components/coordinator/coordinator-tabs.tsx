@@ -5,7 +5,7 @@ import { Dimensions } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Route } from 'react-native-tab-view';
-import { TabBar, TabView } from 'react-native-tab-view';
+import { TabBar, TabBarItem, type TabBarItemProps, TabView } from 'react-native-tab-view';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { Portal } from '@gorhom/portal';
@@ -26,6 +26,10 @@ const initialLayout = {
 };
 
 const WINDOW_HEIGHT = Dimensions.get('window').height;
+
+const renderTabBarItem = <T extends Route>(props: TabBarItemProps<T>) => (
+  <TabBarItem {...props} labelStyle={styles.label} />
+);
 
 export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, top }) => {
   const { theme } = useUnistyles();
@@ -64,12 +68,12 @@ export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, 
       <AnimatedTabBar top={barTop}>
         <TabBar
           {...props}
+          renderTabBarItem={renderTabBarItem}
           scrollEnabled
           getLabelText={getLabelText}
           activeColor={theme.colors.textPrimary}
           inactiveColor={theme.colors.textPrimary}
           indicatorStyle={styles.indicator}
-          labelStyle={styles.label}
           tabStyle={styles.tabBar}
           style={styles.tab}
         />

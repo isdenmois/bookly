@@ -26,7 +26,7 @@ export const ReadButton = memo((props: Props) => {
       <Button
         testID={props.testID}
         label={t('button.current')}
-        icon={<Icon name='clock' size={18} color='accent' />}
+        icon={<Icon name='clock' size={18} color='accent' iconStyle='regular' />}
         style={[props.style, styles.orange]}
         textStyle={styles.textOrange}
         onPress={props.openChangeStatus}

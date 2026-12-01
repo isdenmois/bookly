@@ -161,7 +161,7 @@ export class ChangeStatusModal extends React.Component<Props, State> {
             <ListItem
               rowStyle={styles.row}
               onPress={this.showDatePicker}
-              icon={<Icon name='calendar-alt' style={styles.icon} size={20} color='textPrimary' />}
+              icon={<Icon name='calendar-alt' style={styles.icon} size={20} color='textPrimary' iconStyle='regular' />}
               value={formatDate(this.state.date)}
             />
           )}
@@ -170,7 +170,7 @@ export class ChangeStatusModal extends React.Component<Props, State> {
             <>
               <ListItem
                 rowStyle={styles.row}
-                icon={<Icon name='star' style={styles.icon} size={20} color='textPrimary' />}
+                icon={<Icon name='star' style={styles.icon} size={20} color='textPrimary' iconStyle='regular' />}
               >
                 <RatingSelect value={this.state.rating} onChange={this.setRating} />
               </ListItem>
