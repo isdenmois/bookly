@@ -17,3 +17,7 @@ export const $hasSelected = computed($selectedIds, ids => ids.length > 0);
 export const $bookAddingInProgress = atom(false);
 
 export const $selectedLists = atom(new Set<string>());
+
+export const $readIds = atom(new Set<string>());
+
+export const $readIdsLoaded = atom(false);
