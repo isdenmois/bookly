@@ -234,7 +234,11 @@ export class DetailsTab extends React.Component<Props> {
   }
 
   openBook(book: Book | ParentBook) {
-    getNavigation().push(MainRoutes.Details, { bookId: String(book.id), initialTab: 'children' });
+    getNavigation().push(MainRoutes.Details, {
+      bookId: String(book.id),
+      initialTab: 'children',
+      targetBookId: this.props.book.id,
+    });
   }
 
   openEditions = () => {

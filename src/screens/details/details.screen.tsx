@@ -78,7 +78,14 @@ export class DetailsScreen extends React.Component<Props> {
     initialTab = Math.max(initialTab, 0);
 
     return (
-      <BookDetails tabs={tabs} initialTab={initialTab} book={book} isExist={isExist} fantlabId={params.fantlabId} />
+      <BookDetails
+        tabs={tabs}
+        initialTab={initialTab}
+        book={book}
+        isExist={isExist}
+        fantlabId={params.fantlabId}
+        targetBookId={params.targetBookId}
+      />
     );
   };
 

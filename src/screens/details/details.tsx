@@ -15,10 +15,14 @@ interface Props {
   book: Book & BookExtended & LiveLibBook;
   isExist: boolean;
   fantlabId?: string;
+  targetBookId?: string;
 }
 
-export const BookDetails: FC<Props> = ({ tabs, book, initialTab, isExist, fantlabId }) => {
-  const extraProps = useMemo(() => ({ book, isExist, fantlabId }), [book, fantlabId, isExist]);
+export const BookDetails: FC<Props> = ({ tabs, book, initialTab, isExist, fantlabId, targetBookId }) => {
+  const extraProps = useMemo(
+    () => ({ book, isExist, fantlabId, targetBookId }),
+    [book, fantlabId, isExist, targetBookId],
+  );
 
   return (
     <CoordinatorLayout>

@@ -101,7 +101,7 @@ export const CoordinatorTabs: FC<Props> = ({ tabs, initialTab, extraProps = {}, 
   };
 
   useEffect(() => {
-    onTabChange(tabs[0].key);
+    onTabChange(tabs[initialTab]?.key ?? tabs[0].key);
   }, []);
 
   return (

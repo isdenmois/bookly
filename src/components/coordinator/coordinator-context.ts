@@ -10,7 +10,7 @@ interface ICoordinatorContext {
   scrollY: SharedValue<number>;
   onScroll: any;
   onScrollEnd: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
-  getRoot(): any;
+  getRoot(key?: string): any;
   scrollTo(offset: number, animated?: boolean): void;
   ref: (node: any, key: string) => void;
 }

@@ -4,10 +4,10 @@ import type { ViewInstance } from 'react-native';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
+import { findAncestorIds } from '@/entities/book';
 import { api } from '@/services';
 import { useSuspendApi } from '@/shared/lib/fetcher';
 
-import { findAncestorIds } from '../model';
 import { CollapsibleSelectableChildren } from './collapsible-selectable-children';
 
 interface Props {

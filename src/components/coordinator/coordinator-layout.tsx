@@ -64,8 +64,8 @@ export function CoordinatorLayout({ children }: { children: ReactNode }) {
     }
   };
 
-  const getCurrentScrollView = () => {
-    return listRefArr.current.find(item => item.key === tableKey.current)?.value;
+  const getCurrentScrollView = (key?: string) => {
+    return listRefArr.current.find(item => item.key === (key ?? tableKey.current))?.value;
   };
 
   const scrollTo = (y: number, animated?: boolean) => {

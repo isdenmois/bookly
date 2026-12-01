@@ -67,7 +67,13 @@ type MainParamList = {
         listName?: string;
       }
     | undefined;
-  [MainRoutes.Details]: { bookId: string; extra?: Partial<BookData>; fantlabId?: string; initialTab?: string };
+  [MainRoutes.Details]: {
+    bookId: string;
+    extra?: Partial<BookData>;
+    fantlabId?: string;
+    initialTab?: string;
+    targetBookId?: string;
+  };
   [MainRoutes.Editions]: { editionIds: number[]; translators: EditionTranslators };
   [MainRoutes.BookSelect]: undefined;
   [MainRoutes.Stat]: undefined;
