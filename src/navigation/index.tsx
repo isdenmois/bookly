@@ -2,9 +2,9 @@ import type { FC } from 'react';
 import { useEffect, useMemo } from 'react';
 import { useUnistyles } from 'react-native-unistyles';
 
-import type { LinkingOptions, NavigatorScreenParams, Theme } from '@react-navigation/native';
+import type { Theme } from '@react-navigation/native';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { syncService } from '@/services';
 import { useSetting } from '@/services/settings';
@@ -13,27 +13,8 @@ import { onChanges } from '@/store';
 import { stackAnimation } from './animation';
 import { AuthNavigator } from './auth-navigator';
 import { MainNavigator } from './main-navigator';
-import { type AppParamList, MainRoutes } from './routes';
 
-const Stack = createStackNavigator<{ App: undefined; Auth: undefined }>();
-
-type LinkingParamList = {
-  App: NavigatorScreenParams<AppParamList>;
-  Auth: undefined;
-};
-
-const linking: LinkingOptions<LinkingParamList> = {
-  prefixes: [],
-  config: {
-    screens: {
-      App: {
-        screens: {
-          [MainRoutes.Home]: '',
-        },
-      },
-    },
-  },
-};
+const Stack = createNativeStackNavigator<{ App: undefined; Auth: undefined }>();
 
 const AppNavigator: FC = () => {
   useEffect(() => {
@@ -69,15 +50,14 @@ export const Root = () => {
   }, [theme, rt.themeName]);
 
   return (
-    <NavigationContainer linking={linking} theme={navigationTheme}>
+    <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator
         id='root'
         screenOptions={{
           headerShown: false,
-          cardOverlayEnabled: false,
-          gestureEnabled: false,
           animation: stackAnimation,
           animationTypeForReplace: userId ? 'push' : 'pop',
+          contentStyle: { backgroundColor: theme.colors.background },
         }}
       >
         {!!userId && <Stack.Screen name='App' component={AppNavigator} />}

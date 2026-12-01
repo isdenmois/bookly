@@ -1,10 +1,10 @@
-import { createStackNavigator } from '@react-navigation/stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { LoginScreen } from '@/screens/login/login.screen';
 
 import { stackAnimation } from './animation';
 
-const AuthStack = createStackNavigator<{ login: undefined }>();
+const AuthStack = createNativeStackNavigator<{ login: undefined }>();
 
 export const AuthNavigator = () => {
   return (

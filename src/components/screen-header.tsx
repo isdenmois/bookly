@@ -25,7 +25,14 @@ export function headerRightButton(name: string, onPress: () => void) {
 }
 
 export const headerBackImage = ({ tintColor }: { tintColor?: string }) => (
-  <TouchIcon name='arrow-left' size={18} color={tintColor} onPress={goBack} onLongPress={goToHome} />
+  <TouchIcon
+    name='arrow-left'
+    size={18}
+    color={tintColor}
+    onPress={goBack}
+    onLongPress={goToHome}
+    paddingHorizontal={11}
+  />
 );
 
 export const ScreenHeader = memo((props: Props) => {

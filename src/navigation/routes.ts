@@ -1,7 +1,7 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/core';
 import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
-import type { StackNavigationProp, StackScreenProps } from '@react-navigation/stack';
+import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import type Book from '@/store/book';
 import type { BookData } from '@/store/book';
@@ -86,8 +86,11 @@ type MainParamList = {
   [MainRoutes.Lists]: undefined;
 };
 
-export type MainScreenProps<RouteName extends MainRoutes> = StackScreenProps<MainParamList & ModalParamList, RouteName>;
-export type MainNavigationProp<RouteName extends MainRoutes> = StackNavigationProp<
+export type MainScreenProps<RouteName extends MainRoutes> = NativeStackScreenProps<
+  MainParamList & ModalParamList,
+  RouteName
+>;
+export type MainNavigationProp<RouteName extends MainRoutes> = NativeStackNavigationProp<
   MainParamList & ModalParamList,
   RouteName
 >;
@@ -135,11 +138,11 @@ export type ModalParamList = {
 /** Both groups live in one stack navigator (`main-navigator.tsx`). */
 export type AppParamList = MainParamList & ModalParamList;
 
-export type ModalScreenProps<RouteName extends ModalRoutes> = StackScreenProps<AppParamList, RouteName>;
-export type ModalNavigationProp<RouteName extends ModalRoutes> = StackNavigationProp<AppParamList, RouteName>;
+export type ModalScreenProps<RouteName extends ModalRoutes> = NativeStackScreenProps<AppParamList, RouteName>;
+export type ModalNavigationProp<RouteName extends ModalRoutes> = NativeStackNavigationProp<AppParamList, RouteName>;
 
-export type ScreenProps = StackScreenProps<RootParamList, RootRoutes.Main>;
-export type ScreenNavigation = StackNavigationProp<RootParamList, RootRoutes.Main>;
+export type ScreenProps = NativeStackScreenProps<RootParamList, RootRoutes.Main>;
+export type ScreenNavigation = NativeStackNavigationProp<RootParamList, RootRoutes.Main>;
 
 export enum HomeTabRoutes {
   Main = 'main',
@@ -160,4 +163,4 @@ export type HomeTabScreenProps<RouteName extends keyof HomeTabParamList> = Compo
   MainScreenProps<MainRoutes.Home>
 >;
 
-export const useNav = () => useNavigation<StackNavigationProp<RootParamList, RootRoutes.Main>>();
+export const useNav = () => useNavigation<NativeStackNavigationProp<RootParamList, RootRoutes.Main>>();

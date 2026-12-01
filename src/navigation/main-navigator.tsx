@@ -1,6 +1,10 @@
 import { useUnistyles } from 'react-native-unistyles';
 
-import { createStackNavigator, type StackNavigationOptions } from '@react-navigation/stack';
+import {
+  createNativeStackNavigator,
+  type NativeStackHeaderBackProps,
+  type NativeStackNavigationOptions,
+} from '@react-navigation/native-stack';
 
 import { headerBackImage } from '@/components/screen-header';
 import { BookActionsModal } from '@/modals/book-actions';
@@ -34,10 +38,14 @@ import { TopRateScreen } from '@/screens/top-rate/top-rate.screen';
 import { WorkListScreen } from '@/screens/work-list/work-list.screen';
 import { t } from '@/services';
 
-import { stackAnimation } from './animation';
+import { modalAnimation, stackAnimation } from './animation';
 import { type AppParamList, MainRoutes, ModalRoutes } from './routes';
 
-const Stack = createStackNavigator<AppParamList>();
+const Stack = createNativeStackNavigator<AppParamList>();
+
+/** Back arrow of the JS header: keep it only where there is somewhere to go back to. */
+const headerLeft = ({ canGoBack, tintColor }: NativeStackHeaderBackProps) =>
+  canGoBack ? headerBackImage({ tintColor }) : null;
 
 export function MainNavigator() {
   const { theme } = useUnistyles();
@@ -47,9 +55,10 @@ export function MainNavigator() {
       <Stack.Group
         screenOptions={{
           headerTintColor: theme.colors.textPrimary,
-          headerBackImage,
+          headerBackVisible: false,
+          headerLeft,
           headerShadowVisible: false,
-          cardStyle: { flex: 1, backgroundColor: theme.colors.background },
+          contentStyle: { backgroundColor: theme.colors.background },
           animation: stackAnimation,
         }}
       >
@@ -106,14 +115,11 @@ export function MainNavigator() {
   );
 }
 
-const modalOptions: StackNavigationOptions = {
-  detachPreviousScreen: false,
-  presentation: 'modal',
+const modalOptions: NativeStackNavigationOptions = {
+  presentation: 'transparentModal',
   headerShown: false,
-  animation: stackAnimation,
-  cardStyle: {
+  animation: modalAnimation,
+  contentStyle: {
     backgroundColor: 'transparent',
   },
-  cardOverlayEnabled: true,
-  cardShadowEnabled: false,
 };
