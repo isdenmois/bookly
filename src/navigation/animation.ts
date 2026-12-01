@@ -10,4 +10,4 @@ import { IS_E2E } from '@/services/config';
 export const stackAnimation: NativeStackNavigationOptions['animation'] = IS_E2E ? 'none' : 'default';
 
 /** Modals keep their old sheet-like entrance; e2e builds drop it like every other transition. */
-export const modalAnimation: NativeStackNavigationOptions['animation'] = IS_E2E ? 'none' : 'slide_from_bottom';
+export const modalAnimation: NativeStackNavigationOptions['animation'] = IS_E2E ? 'none' : 'fade';
