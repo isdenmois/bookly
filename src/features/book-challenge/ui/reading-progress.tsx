@@ -10,6 +10,8 @@ import { $readBooksCountByChallenge } from '@/entities/book';
 import { $challengeCount } from '@/entities/settings';
 import { useEvent } from '@/utils/use-event';
 
+import { getReadingProgress } from '../lib';
+
 const STROKE_WIDTH = 10;
 let priorSize = 139;
 
@@ -24,7 +26,10 @@ export const ReadingProgress: FC = () => {
   const radius = size / 2 - STROKE_WIDTH / 2;
   const circumference = 2 * Math.PI * radius;
 
-  const offset = (1 - readCount / challengeCount) * circumference;
+  const { filled, overflow } = getReadingProgress(readCount, challengeCount);
+  const offset = (1 - filled) * circumference;
+  const overflowLength = overflow * circumference;
+  const labelColor = overflow > 0 ? theme.colors.accent : theme.colors.textPrimary;
   const onLayout = useEvent((e: LayoutChangeEvent) => {
     const width = e.nativeEvent.layout.width;
 
@@ -58,13 +63,26 @@ export const ReadingProgress: FC = () => {
           transform={`rotate(-90 ${center} ${center})`}
         />
 
+        {overflow > 0 && (
+          <Circle
+            stroke={theme.colors.accent}
+            cx={center}
+            cy={center}
+            r={radius}
+            strokeWidth={STROKE_WIDTH}
+            strokeDasharray={`${overflowLength} ${circumference}`}
+            fill='transparent'
+            transform={`rotate(-90 ${center} ${center})`}
+          />
+        )}
+
         <Text
           x={center}
           y={center}
           fontSize={24}
           textAnchor='middle'
-          stroke={theme.colors.textPrimary}
-          fill={theme.colors.textPrimary}
+          stroke={labelColor}
+          fill={labelColor}
           strokeWidth='1px'
           dy='.3em'
         >
